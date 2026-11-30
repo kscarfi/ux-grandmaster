@@ -68,7 +68,7 @@ Then the full table:
 
 - Severity follows `critiquing-designs` (Critical, High, Medium, Low).
 - "Where" is `file:line`, or the screen and element when found visually.
-- Cite the source: a WCAG criterion, a Nielsen heuristic, a platform guideline page, or a named principle. See [references/authorities.md](../using-ux-grandmaster/references/authorities.md).
+- Cite the source: a WCAG criterion, a Nielsen heuristic, a platform guideline page, or a named principle. See [references/authorities.md](references/authorities.md).
 - Separate standards (WCAG, platform requirements) from recommendations.
 - Add **quick wins**: fixes under an hour with visible impact, such as labels, empty states, error copy and focus styles.
 

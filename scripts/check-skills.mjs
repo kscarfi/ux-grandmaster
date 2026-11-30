@@ -66,6 +66,20 @@ for (const name of skillNames) {
   for (const [, rel] of text.matchAll(/\]\((references\/[^)]+)\)/g)) {
     if (!existsSync(join(ROOT, "skills", name, rel))) problems.push(`${file}: broken link ${rel}`);
   }
+  // Each skill must stand alone: no links outside its own folder (Agent Skills valid-refs).
+  for (const [, rel] of text.matchAll(/\]\((\.\.\/[^)]+)\)/g)) {
+    problems.push(`${file}: link ${rel} leaves the skill folder; copy the file into references/`);
+  }
+  // Shared references copied into a skill must match the original in using-ux-grandmaster.
+  const shared = join(skillsDir, "using-ux-grandmaster", "references");
+  if (name !== "using-ux-grandmaster" && existsSync(join(skillsDir, name, "references"))) {
+    for (const f of readdirSync(join(skillsDir, name, "references"))) {
+      const orig = join(shared, f);
+      if (existsSync(orig) && readFileSync(orig, "utf8") !== readFileSync(join(skillsDir, name, "references", f), "utf8")) {
+        problems.push(`skills/${name}/references/${f}: differs from skills/using-ux-grandmaster/references/${f}; keep the copies identical`);
+      }
+    }
+  }
   // Backticked skill names must exist.
   for (const [, ref] of text.matchAll(/`([a-z]+(?:-[a-z]+)+)`/g)) {
     if (/^(using|framing|researching|analyzing|synthesizing|writing|mapping|diverging|designing|critiquing|auditing|verifying|receiving|preparing|measuring|building)-/.test(ref) && !skillNames.includes(ref)) {

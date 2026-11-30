@@ -46,7 +46,7 @@ Go through every item. Fix failures, then render again.
 - [ ] Every control has a visible label or an accessible name; focus is visible; color is never the only signal.
 
 **Taste**
-- [ ] None of the patterns in [taste.md](../using-ux-grandmaster/references/taste.md): no default gradients, glass cards, emoji icons, three identical feature cards, fake device chrome, hype copy.
+- [ ] None of the patterns in [taste.md](references/taste.md): no default gradients, glass cards, emoji icons, three identical feature cards, fake device chrome, hype copy.
 - [ ] Consistent spacing scale, radii, icon style and type scale.
 
 ## 3. Fresh eyes for anything that matters
