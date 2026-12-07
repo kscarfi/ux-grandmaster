@@ -24,6 +24,5 @@
   "documentationUrl": "https://github.com/kscarfi/ux-grandmaster#readme",
   "supportUrl": "https://github.com/kscarfi/ux-grandmaster/issues",
   "privacyPolicyUrl": "https://kscarfi.github.io/ux-grandmaster/privacy/",
-  "termsOfServiceUrl": "https://github.com/kscarfi/ux-grandmaster/blob/main/LICENSE",
-  "commands": "./.claude-plugin/commands/"
+  "termsOfServiceUrl": "https://github.com/kscarfi/ux-grandmaster/blob/main/LICENSE"
 }
