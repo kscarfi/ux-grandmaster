@@ -31,7 +31,7 @@ Each pass fixes a class of problems. Do them in this order, because later passes
 6. **Details.** Fewer borders (use spacing or background instead), consistent icon style and size, real images with consistent treatment, focus and hover states that are visible.
 7. **States.** Empty, loading and error states designed with the same care (`designing-all-states`).
 
-Avoid the patterns in [taste.md](../using-ux-grandmaster/references/taste.md).
+Avoid the patterns in [taste.md](references/taste.md).
 
 ## 3. Respect the platform
 
