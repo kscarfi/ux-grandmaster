@@ -14,7 +14,7 @@
 // Usage: node scripts/check-platforms.mjs
 
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,6 +22,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const results = [];
 const record = (name, status, detail = "") => results.push({ name, status, detail });
+const walk = (d) =>
+  readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
 
 // Clean copy: exactly the files git would publish, so stray local files
 // (.DS_Store, launch notes, build output) never hide or cause a finding.
@@ -89,7 +91,19 @@ if (claude.status !== 0) {
   } else {
     const dir = join(stage, "dist", "claude-directory");
     const v = spawnSync("claude", ["plugin", "validate", "--profile", "directory", "--strict", dir], { encoding: "utf8" });
-    record("Claude directory edition", v.status === 0 ? "pass" : "fail", v.status === 0 ? "" : v.stdout + v.stderr);
+    // Portal rules for organizations that are not Verified, which the CLI does not
+    // check: only text and image files, nothing in .claude-plugin/ but the manifest
+    // (1.2.0 was refused for .claude-plugin/commands/ on 2026-12-07), and files
+    // only where Claude Code or the listing reads them.
+    const files = walk(dir).map((f) => f.slice(dir.length + 1));
+    const rules = [];
+    for (const f of files) {
+      if (f.startsWith(".claude-plugin/") && f !== ".claude-plugin/plugin.json") rules.push(`${f}: only plugin.json may be in .claude-plugin/`);
+      if (!/\.(md|txt|json|ya?ml|png|jpe?g|gif|webp|ico)$/i.test(f) && f !== "LICENSE") rules.push(`${f}: file type not accepted from organizations that are not Verified`);
+      if (!/^(\.claude-plugin|skills|agents|commands|assets)\//.test(f) && !["README.md", "LICENSE"].includes(f)) rules.push(`${f}: not in a folder Claude Code or the listing reads`);
+    }
+    const ok = v.status === 0 && rules.length === 0;
+    record("Claude directory edition", ok ? "pass" : "fail", ok ? "" : [...rules, v.status === 0 ? "" : v.stdout + v.stderr].join("\n"));
   }
 }
 

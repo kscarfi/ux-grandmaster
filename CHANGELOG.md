@@ -4,6 +4,10 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Fixed
+
+- The Claude directory edition puts the short commands in `commands/` instead of `.claude-plugin/commands/`. The directory refused 1.2.0 because it accepts no file in `.claude-plugin/` but the manifest from organizations that are not Verified. `check-platforms` now checks the directory's file rules (location, type, nothing extra in `.claude-plugin/`), which `claude plugin validate --profile directory` does not.
+
 ## [1.2.0] - 2026-12-07
 
 ### Changed

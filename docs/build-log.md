@@ -18,6 +18,7 @@ A public record of how UX Grandmaster is built: the decisions, and every mistake
 | 11 | Three skills linked to `../using-ux-grandmaster/references/`, outside their own folder, and the submission gave the plugin path as `/`. The intake's vally lint and install test failed. | The awesome-copilot intake comment. | 1.1.1 copies the shared references into each skill; `check-skills` rejects links that leave a skill folder; vally lint now runs in `npm run check`. |
 | 12 | Pushed the `v1.1.1` tag onto the previous commit. A failed `sed` stopped an `&&` chain before the commit, but the tag command was on the next line and ran anyway. | Reading `git log` after the push. | No release used the tag yet; with Kemal's approval it was moved to the release commit. Tags are now created in their own command after checking the commit. |
 | 13 | Built the short commands as skills that only point to another skill (2026-11-19 decision). | The awesome-copilot reviewer's note on approval. | 1.2.0 makes them platform commands; `check-skills` fails a skill with under 8 lines of method. |
+| 14 | Put the Claude directory edition's commands in `.claude-plugin/commands/`. `claude plugin validate --profile directory --strict` passed, but the portal refused the version: from organizations that are not Verified it accepts nothing in `.claude-plugin/` but the manifest. | The portal's automatic directory policy check. | The directory edition uses `commands/`; `check-platforms` now checks the portal's file rules and failed on the refused build. |
 
 ## 2026-11-19
 

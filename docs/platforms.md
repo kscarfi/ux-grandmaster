@@ -16,7 +16,7 @@ Status values:
 | `skills/<name>/SKILL.md` | Every platform | Must follow the [Agent Skills specification](https://agentskills.io/specification). |
 | `agents/<name>.md` | Claude Code, Cursor, Antigravity, Gemini CLI (preview) | Source of truth for subagents. Copied to other names where a platform needs them. |
 | `.claude-plugin/` (manifest, marketplace, hooks) | Claude Code; also read by Copilot (legacy), Factory Droid and Codex as a fallback marketplace | Claude Code reads this manifest before the root one. |
-| `.claude-plugin/commands/*.md` | Claude Code | Short commands, named in the Claude manifest's `commands` field so Claude Code does not scan the TOML files in `commands/`. User-only (`disable-model-invocation: true`). |
+| `.claude-plugin/commands/*.md` | Claude Code | Short commands, named in the Claude manifest's `commands` field so Claude Code does not scan the TOML files in `commands/`. User-only (`disable-model-invocation: true`). The Claude directory edition puts them in `commands/` instead, because the directory accepts nothing in `.claude-plugin/` but the manifest. |
 | `commands/*.toml` | Gemini CLI, Qwen Code | The same short commands in TOML. Generated with the Markdown ones from one list in `scripts/build-platforms.mjs`. |
 | `assets/icon.png` | Agent Plugins clients and the Claude plugin directory | Square PNG. Agent Plugins recommends 512 px; the Claude directory accepts 512 to 2048 px. |
 
@@ -83,6 +83,7 @@ Each of these cost a review round once. Check them before every submission.
 - **No pointer skills.** A skill that only sends the agent to another skill is noise in the skill list; make it a platform command. `check-skills` fails a skill with under 8 lines of method.
 - **awesome-copilot issue form:** open it from the "External plugin submission" form, never with a plain issue (the intake only runs on the form's hidden marker). Leave "Plugin path" empty for a plugin at the repository root: `/` fails with "Plugin path escapes repository directory". Give the release tag as `refs/tags/vX.Y.Z` and the full 40-character SHA of that tag's commit (`git rev-parse vX.Y.Z^{commit}`).
 - **Tags:** create a tag only after the release commit exists, in its own command, and check it with `git rev-parse` before pushing.
+- **Claude directory edition, files:** nothing in `.claude-plugin/` but `plugin.json`; only Markdown, text, JSON, YAML and images; files only in `skills/`, `agents/`, `commands/`, `assets/`, plus `README.md` and `LICENSE`. `claude plugin validate --profile directory` does not check these portal rules; `check-platforms` does. 1.2.0 was refused once for `.claude-plugin/commands/`.
 - **Claude directory warnings that are expected:** the portal lists `icon`, `documentationUrl`, `supportUrl`, `privacyPolicyUrl` and `termsOfServiceUrl` as unrecognized `plugin.json` fields. They are the directory's own listing fields (plugins reference, "Directory listing fields"); Claude Code ignores them at load time, and the portal's warning says to keep listing fields. `claude plugin validate --strict` passes with them.
 
 ## Directory submissions (2026-12-07)

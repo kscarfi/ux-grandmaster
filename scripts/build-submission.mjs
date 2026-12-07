@@ -95,10 +95,14 @@ async function buildClaudeDirectory() {
     name: m.name, displayName: m.displayName, version: m.version, description: m.description,
     author: m.author, homepage: m.homepage, repository: m.repository, license: m.license, keywords: m.keywords,
     icon: m.icon, documentationUrl: m.documentationUrl, supportUrl: m.supportUrl, privacyPolicyUrl: m.privacyPolicyUrl, termsOfServiceUrl: m.termsOfServiceUrl,
-    commands: m.commands,
   };
-  // Short commands are Markdown, so they are allowed in a text-only edition.
-  cpSync(join(ROOT, ".claude-plugin", "commands"), join(stage, ".claude-plugin", "commands"), { recursive: true });
+  // Short commands are Markdown, which a text-only edition may hold, but the
+  // directory refuses any file in .claude-plugin/ other than the manifest
+  // ("move other files out of .claude-plugin", portal, 2026-12-07). So they go
+  // in the default commands/ folder, which Claude Code scans without a manifest
+  // key. (The full edition keeps them in .claude-plugin/commands/ because its
+  // commands/ folder holds the Gemini TOML files.)
+  cpSync(join(ROOT, ".claude-plugin", "commands"), join(stage, "commands"), { recursive: true });
   writeFileSync(join(stage, ".claude-plugin", "plugin.json"), JSON.stringify(manifest, null, 2) + "\n");
 
   const EDITION_NOTE =
