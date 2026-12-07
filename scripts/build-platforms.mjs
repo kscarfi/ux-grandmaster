@@ -33,13 +33,42 @@ const BOOTSTRAP = `UX Grandmaster is installed: a design methodology plugin (fra
 
 When a request involves designing, building, reviewing, critiquing, auditing or polishing anything a user sees (a screen, page, flow, component, app or UX copy), shares a Figma or design tool link, a UI screenshot, research notes or UX data, or concerns design teams (DesignOps, ResearchOps, AI in design, collaboration, leadership, careers), the first step is to load the "using-ux-grandmaster" skill, before writing any design, code or review. That skill sizes the task and picks one skill or a chain of skills from the message and the attached files. A request like "design a screen" with no information about its users starts with framing questions, not a finished screen. Requests with no user-facing part (backend, data pipelines, infrastructure) do not use it.`;
 
+// Short commands. They are platform commands, not skills: a skill that only
+// points at another skill adds noise to the skill list (awesome-copilot review,
+// 2026-12-07). Generated for platforms with a command format: Claude Code
+// (Markdown, .claude-plugin/commands/) and Gemini CLI / Qwen Code (TOML, commands/).
+// On other platforms the user asks in words and using-ux-grandmaster routes it.
 const COMMANDS = {
-  brief: "Frame a design problem and write an approved design brief",
-  research: "Plan design research or run sourced desk research",
-  critique: "Get an independent, severity-ranked critique of a design",
-  a11y: "Audit a design or page against WCAG 2.2 AA",
-  handoff: "Prepare a developer handoff spec with acceptance criteria",
-  "ux-check": "Find UX and accessibility problems in this code, with file and line",
+  brief: {
+    description: "Frame a design problem and write an approved design brief",
+    hint: "[design problem]",
+    body: "Use UX Grandmaster's `framing-design-problems` skill on the request below. When the user confirms the problem statement and the success metric, continue with `writing-design-briefs` and save the approved brief to `design/brief.md`.",
+  },
+  research: {
+    description: "Plan design research or run sourced desk research",
+    hint: "[topic or question]",
+    body: "Use UX Grandmaster's `researching-users-and-markets` skill on the topic below. If no topic is given, ask for the research question first. If the user shares data files instead of a topic, use `analyzing-ux-data`.",
+  },
+  critique: {
+    description: "Get an independent, severity-ranked critique of a design",
+    hint: "[file, URL, Figma link or screenshot]",
+    body: "Use UX Grandmaster's `critiquing-designs` skill on the design named below. If none is named, use the design most recently worked on in this session, and say which one. Return the severity-ranked table.",
+  },
+  a11y: {
+    description: "Audit a design or page against WCAG 2.2 AA",
+    hint: "[file, URL or token file]",
+    body: "Use UX Grandmaster's `auditing-accessibility` skill on the target named below. If none is named, use the design most recently worked on in this session, and say which one. Start the report with the one-line verdict.",
+  },
+  handoff: {
+    description: "Prepare a developer handoff spec with acceptance criteria",
+    hint: "[screen or flow]",
+    body: "Use UX Grandmaster's `verifying-before-handoff` skill on the design named below; if it does not pass, report what blocks handoff and stop. When it passes, use `preparing-handoff` and save the spec under `design/handoff/`.",
+  },
+  "ux-check": {
+    description: "Find UX and accessibility problems in this code, with file and line",
+    hint: "[folder, file or URL]",
+    body: "Use UX Grandmaster's `reviewing-ux-in-code` skill on the target named below. With no target, review the current change (`git diff` against the main branch) if there is one, otherwise the whole project. Keep it fast: scan the code, confirm each candidate in the code, check the platform guidelines, and report the top fixes first with file and line. Offer to apply them.",
+  },
 };
 
 const json = (o) => JSON.stringify(o, null, 2) + "\n";
@@ -90,10 +119,26 @@ const NETWORK_HOSTS = [
   "docs.flutter.dev", "reactnative.dev", "www.nngroup.com", "baymard.com", "design-system.service.gov.uk",
   "registry.npmjs.org", "cdn.playwright.dev", "playwright.download.prss.microsoft.com",
 ];
+// Claude Code commands live in .claude-plugin/commands/, named in the manifest, so
+// Claude Code does not scan the Gemini TOML files in commands/ (a manifest path
+// replaces the default commands/ scan).
 put(
   claudeManifestPath,
-  json({ ...META, ...DIRECTORY_LINKS, hooks: "./.claude-plugin/hooks.json", network: { hosts: NETWORK_HOSTS }, userConfig: claudeExisting.userConfig }),
+  json({
+    ...META,
+    ...DIRECTORY_LINKS,
+    commands: "./.claude-plugin/commands/",
+    hooks: "./.claude-plugin/hooks.json",
+    network: { hosts: NETWORK_HOSTS },
+    userConfig: claudeExisting.userConfig,
+  }),
 );
+for (const [name, c] of Object.entries(COMMANDS)) {
+  put(
+    `.claude-plugin/commands/${name}.md`,
+    `---\ndescription: ${c.description}\nargument-hint: "${c.hint}"\ndisable-model-invocation: true\n---\n\n${c.body}\n\nRequest: $ARGUMENTS\n`,
+  );
+}
 put(
   ".claude-plugin/marketplace.json",
   json({
@@ -198,11 +243,8 @@ put(
   json({ name: META.name, version: META.version, description: META.description, contextFileName: "GEMINI.md" }),
 );
 put("GEMINI.md", `# UX Grandmaster\n\n${BOOTSTRAP}\n\nSkills are in the \`skills/\` folder of this extension.\n`);
-for (const [name, description] of Object.entries(COMMANDS)) {
-  put(
-    `commands/${name}.toml`,
-    `description = "${description}"\nprompt = """\nUse the "${name}" skill from UX Grandmaster on this request: {{args}}\n"""\n`,
-  );
+for (const [name, c] of Object.entries(COMMANDS)) {
+  put(`commands/${name}.toml`, `description = "${c.description}"\nprompt = """\n${c.body}\n\nRequest: {{args}}\n"""\n`);
 }
 
 // Factory Droid

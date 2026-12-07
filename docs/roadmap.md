@@ -50,7 +50,7 @@ Node.js ES modules behind one entry point, `scripts/uxg.mjs`, each with tests (`
 | Hand off and measure | `preparing-handoff`, `measuring-design-impact` |
 | For developers and existing products | `reviewing-ux-in-code`, `improving-ui`, `following-platform-guidelines` |
 | Systems and meta | `building-design-systems`, `writing-grandmaster-skills` |
-| Short commands | `brief`, `research`, `critique`, `a11y`, `handoff`, `ux-check` |
+| Short commands | `brief`, `research`, `critique`, `a11y`, `handoff`, `ux-check`: platform commands (Claude Code, Gemini CLI, Qwen Code), not skills, since 1.2.0 |
 
 Every skill states what to do when subagents, hooks or MCP tools are missing.
 

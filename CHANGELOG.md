@@ -4,6 +4,29 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-07
+
+### Changed
+
+- The short commands `brief`, `research`, `critique`, `a11y`, `handoff` and `ux-check` are platform commands now, not skills. They were skills that only pointed to another skill, which adds noise to every agent's skill list (suggested in the awesome-copilot review). Claude Code gets them as user-only Markdown commands in `.claude-plugin/commands/` (`/ux-grandmaster:<name>`), Gemini CLI and Qwen Code as TOML commands in `commands/` (`/<name>`), both generated from one list. Other agents route requests in words through `using-ux-grandmaster`.
+- The Gemini and Qwen commands carry their own instructions instead of naming a skill that no longer exists.
+- The Claude directory edition includes the short commands and an install line in its README.
+
+### Added
+
+- `scripts/check-platforms.mjs` (part of `npm run check`): the Agent Plugins 1.0.0 manifest check and vally lint (`@microsoft/vally` 0.20.0, a dev dependency, the version the intake pins) that the awesome-copilot intake runs, and `claude plugin validate --strict` on the full plugin and on the directory edition, all on a clean copy of what a commit contains.
+- `npm run check:install`: install smoke tests on the agent CLIs found on the machine (GitHub Copilot CLI, Gemini CLI, Claude Code), each in an empty home folder.
+- `check-skills` now fails pointer skills (under 8 lines of method), relative links that do not resolve, and backticked skill names that do not exist in skills, references, agents, commands, rules and the session note.
+- A submission checklist in `docs/platforms.md`.
+
+### Fixed
+
+- `docs/platforms.md` described session hooks for Cursor, Codex and Copilot that the plugin does not ship. Only Claude Code runs the hook; the others get the same text from the always-on rule, the context file or the skill description.
+
+### Removed
+
+- The skills `a11y`, `brief`, `critique`, `handoff`, `research` and `ux-check` (now commands; see Changed).
+
 ## [1.1.1] - 2026-11-30
 
 ### Fixed
@@ -46,7 +69,8 @@ First public release.
 - For developers: `uxg scan` finds UX problems in code with file and line; `reviewing-ux-in-code`, `improving-ui` and `following-platform-guidelines` (Apple, Android, Android XR, Meta Horizon OS, Windows, web) skills; `ux-check` short command.
 - Platform manifests for Claude Code, Agent Plugins clients, Cursor, Antigravity, Gemini CLI and Factory Droid, generated from one source.
 
-[Unreleased]: https://github.com/kscarfi/ux-grandmaster/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/kscarfi/ux-grandmaster/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/kscarfi/ux-grandmaster/releases/tag/v1.2.0
 [1.1.1]: https://github.com/kscarfi/ux-grandmaster/releases/tag/v1.1.1
 [1.1.0]: https://github.com/kscarfi/ux-grandmaster/releases/tag/v1.1.0
 [1.0.0]: https://github.com/kscarfi/ux-grandmaster/releases/tag/v1.0.0

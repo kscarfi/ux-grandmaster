@@ -95,7 +95,10 @@ async function buildClaudeDirectory() {
     name: m.name, displayName: m.displayName, version: m.version, description: m.description,
     author: m.author, homepage: m.homepage, repository: m.repository, license: m.license, keywords: m.keywords,
     icon: m.icon, documentationUrl: m.documentationUrl, supportUrl: m.supportUrl, privacyPolicyUrl: m.privacyPolicyUrl, termsOfServiceUrl: m.termsOfServiceUrl,
+    commands: m.commands,
   };
+  // Short commands are Markdown, so they are allowed in a text-only edition.
+  cpSync(join(ROOT, ".claude-plugin", "commands"), join(stage, ".claude-plugin", "commands"), { recursive: true });
   writeFileSync(join(stage, ".claude-plugin", "plugin.json"), JSON.stringify(manifest, null, 2) + "\n");
 
   const EDITION_NOTE =
@@ -131,14 +134,14 @@ async function buildClaudeDirectory() {
   }
   writeFileSync(
     join(stage, "skills", "using-ux-grandmaster", "references", "claude-code.md"),
-    "# Claude Code\n\n- **Subagents:** start them with the Agent tool (named Task in some versions): `ux-grandmaster:design-critic`, `ux-grandmaster:accessibility-auditor`, `ux-grandmaster:research-scout`, `ux-grandmaster:usability-walker`.\n- **Questions:** use the question tool (AskUserQuestion) for one framing question at a time.\n- **Short commands:** `/ux-grandmaster:brief`, `/ux-grandmaster:research`, `/ux-grandmaster:critique`, `/ux-grandmaster:a11y`, `/ux-grandmaster:handoff`, `/ux-grandmaster:ux-check`.\n- **Figma:** use the Figma MCP tools if they are connected.\n",
+    "# Claude Code\n\n- **Subagents:** start them with the Agent tool (named Task in some versions): `ux-grandmaster:design-critic`, `ux-grandmaster:accessibility-auditor`, `ux-grandmaster:research-scout`, `ux-grandmaster:usability-walker`.\n- **Questions:** use the question tool (AskUserQuestion) for one framing question at a time.\n- **Short commands:** the user can type `/ux-grandmaster:brief`, `/ux-grandmaster:research`, `/ux-grandmaster:critique`, `/ux-grandmaster:a11y`, `/ux-grandmaster:handoff` or `/ux-grandmaster:ux-check`. Each one starts the matching skill.\n- **Figma:** use the Figma MCP tools if they are connected.\n",
   );
 
   cpSync(join(ROOT, "assets", "icon.png"), join(stage, "assets", "icon.png"));
   cpSync(join(ROOT, "LICENSE"), join(stage, "LICENSE"));
   writeFileSync(
     join(stage, "README.md"),
-    `# UX Grandmaster\n\nA design methodology for AI agents. UX Grandmaster makes Claude work like a senior product designer: it frames the problem before designing, uses evidence, designs inside your design system and your platform's guidelines, gets an independent critique, checks accessibility against WCAG 2.2 AA, and refines everything it generates before you see it.\n\nFor designers at every level, developers checking their own apps, researchers, and design leaders: ${readdirSync(join(stage, "skills")).length} skills and 4 subagents, chosen automatically from your message and what you attach (a Figma link, a screenshot, code, interview notes, a CSV).\n\nThis is the directory edition: skills and agents only. The full edition adds the \`uxg\` scripts (contrast, axe, code scan, Figma REST, funnel and A/B statistics), a session hook and the eval suite: https://github.com/kscarfi/ux-grandmaster\n\nDesigned and directed by Kemal Salih Carfi. MIT License.\n`,
+    `# UX Grandmaster\n\nA design methodology for AI agents. UX Grandmaster makes Claude work like a senior product designer: it frames the problem before designing, uses evidence, designs inside your design system and your platform's guidelines, gets an independent critique, checks accessibility against WCAG 2.2 AA, and refines everything it generates before you see it.\n\nFor designers at every level, developers checking their own apps, researchers, and design leaders: ${readdirSync(join(stage, "skills")).length} skills and 4 subagents, chosen automatically from your message and what you attach (a Figma link, a screenshot, code, interview notes, a CSV).\n\nThis is the directory edition: skills, agents and short commands only. The full edition adds the \`uxg\` scripts (contrast, axe, code scan, Figma REST, funnel and A/B statistics), a session hook and the eval suite: https://github.com/kscarfi/ux-grandmaster\n\nShort commands: \`/ux-grandmaster:brief\`, \`:research\`, \`:critique\`, \`:a11y\`, \`:handoff\` and \`:ux-check\`.\n\nTo install the full edition from GitHub instead, in Claude Code:\n\n\`\`\`\n/plugin install ux-grandmaster --marketplace kscarfi/ux-grandmaster\n\`\`\`\n\nDesigned and directed by Kemal Salih Carfi. MIT License.\n`,
   );
 
   const bad = spawnSync("grep", ["-rlE", "CLAUDE_PLUGIN_ROOT|FIGMA_TOKEN|scripts/uxg\\.mjs|npm install|npx ", stage], { encoding: "utf8" }).stdout.trim();

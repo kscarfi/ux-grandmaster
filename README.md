@@ -138,7 +138,7 @@ A one-line copy fix skips all of it. "Redesign our onboarding" starts at framing
 | Leadership and growth | `leading-design-teams`, `growing-design-careers` |
 | Design systems and meta | `building-design-systems`, `writing-grandmaster-skills` |
 
-**Short commands:** `brief`, `research`, `critique`, `a11y`, `handoff`, `ux-check`. In Claude Code they run as `/ux-grandmaster:<name>`.
+**Short commands:** `brief`, `research`, `critique`, `a11y`, `handoff` and `ux-check` start the matching skill. In Claude Code type `/ux-grandmaster:<name>`; in Gemini CLI and Qwen Code, `/<name>`. Other agents have no plugin commands: ask in words, and UX Grandmaster picks the skill.
 
 **Subagents for fresh eyes:** `design-critic`, `accessibility-auditor`, `research-scout`, `usability-walker`. A design is never graded by the agent that made it. On agents without subagents, the skills say so in the report and use a fresh-eyes checklist.
 

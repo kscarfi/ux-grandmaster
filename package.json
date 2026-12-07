@@ -1,6 +1,6 @@
 {
   "name": "ux-grandmaster",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "private": true,
   "description": "A design methodology plugin for AI agents: frame, research, design, critique, verify.",
   "license": "MIT",
@@ -14,12 +14,14 @@
   },
   "scripts": {
     "test": "node --test \"scripts/test/*.test.mjs\"",
-    "check": "npm test && node scripts/check-skills.mjs && node scripts/build-platforms.mjs --check && npm run scan:secrets",
+    "check": "npm test && node scripts/check-skills.mjs && node scripts/build-platforms.mjs --check && node scripts/check-platforms.mjs && npm run scan:secrets",
+    "check:install": "node scripts/check-install.mjs",
     "build:platforms": "node scripts/build-platforms.mjs",
     "scan:secrets": "if command -v gitleaks >/dev/null 2>&1; then gitleaks dir . --no-banner && gitleaks git . --no-banner; else echo \"gitleaks not installed: secret scan skipped\"; fi",
     "build:directory": "node scripts/build-submission.mjs claude-directory"
   },
   "devDependencies": {
+    "@microsoft/vally": "0.20.0",
     "colorjs.io": "0.7.1"
   }
 }

@@ -10,6 +10,12 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PORTABLE_KEYS = new Set(["name", "description", "license", "compatibility", "metadata", "allowed-tools"]);
 const MAX_DESCRIPTION = 1024; // Agent Skills specification
 const MAX_LINES = 500; // Agent Skills specification recommendation
+// A skill must carry its own method. A body this short is a pointer to another
+// skill, which belongs in a platform command instead (awesome-copilot review, 2026-12-07).
+const MIN_BODY_LINES = 8;
+// Skill names start with a gerund ("auditing-accessibility"), so a backticked
+// gerund phrase is a skill reference and must exist.
+const SKILL_REF = /`([a-z]+ing(?:-[a-z0-9]+)+)`/g;
 const HYPE = /\b(revolutionary|seamless(ly)?|magical|effortless(ly)?|supercharge|game-?changing)\b/i;
 const problems = [];
 
@@ -61,10 +67,16 @@ for (const name of skillNames) {
   const lines = text.split("\n").length;
   if (lines > MAX_LINES) problems.push(`${file}: ${lines} lines, keep under ${MAX_LINES}`);
   checkProse(text, file);
+  const body = text.replace(/^---\n[\s\S]*?\n---\n/, "");
+  const bodyLines = body.split("\n").filter((l) => l.trim() && !l.startsWith("#")).length;
+  if (bodyLines < MIN_BODY_LINES) {
+    problems.push(`${file}: only ${bodyLines} lines of method; a skill that points to another skill belongs in a platform command`);
+  }
 
-  // Links to references must exist.
-  for (const [, rel] of text.matchAll(/\]\((references\/[^)]+)\)/g)) {
-    if (!existsSync(join(ROOT, "skills", name, rel))) problems.push(`${file}: broken link ${rel}`);
+  // Relative links must resolve inside the skill folder.
+  for (const [, target] of text.matchAll(/\]\(([^)#\s]+)(?:#[^)]*)?\)/g)) {
+    if (/^[a-z]+:/i.test(target) || target.startsWith("../")) continue;
+    if (!existsSync(join(ROOT, "skills", name, target))) problems.push(`${file}: broken link ${target}`);
   }
   // Each skill must stand alone: no links outside its own folder (Agent Skills valid-refs).
   for (const [, rel] of text.matchAll(/\]\((\.\.\/[^)]+)\)/g)) {
@@ -80,16 +92,36 @@ for (const name of skillNames) {
       }
     }
   }
-  // Backticked skill names must exist.
-  for (const [, ref] of text.matchAll(/`([a-z]+(?:-[a-z]+)+)`/g)) {
-    if (/^(using|framing|researching|analyzing|synthesizing|writing|mapping|diverging|designing|critiquing|auditing|verifying|receiving|preparing|measuring|building)-/.test(ref) && !skillNames.includes(ref)) {
-      problems.push(`${file}: refers to unknown skill \`${ref}\``);
-    }
-  }
+  checkSkillRefs(text, file);
   const refs = join(skillsDir, name, "references");
   if (existsSync(refs)) {
-    for (const f of readdirSync(refs)) checkProse(readFileSync(join(refs, f), "utf8"), join("skills", name, "references", f));
+    for (const f of readdirSync(refs)) {
+      const t = readFileSync(join(refs, f), "utf8");
+      checkProse(t, join("skills", name, "references", f));
+      checkSkillRefs(t, join("skills", name, "references", f));
+    }
   }
+}
+
+// Backticked skill names must exist, wherever they appear.
+function checkSkillRefs(text, file) {
+  for (const [, ref] of text.matchAll(SKILL_REF)) {
+    if (!skillNames.includes(ref)) problems.push(`${file}: refers to unknown skill \`${ref}\``);
+  }
+}
+
+// Commands, always-on rules, context files and the session note name skills too.
+const extra = [
+  ...[".claude-plugin/commands", "commands"].flatMap((d) =>
+    existsSync(join(ROOT, d)) ? readdirSync(join(ROOT, d)).map((f) => join(d, f)) : [],
+  ),
+  "rules/AGENTS.md",
+  "GEMINI.md",
+  "hooks/session-start.mjs",
+  "README.md",
+];
+for (const f of extra) {
+  if (existsSync(join(ROOT, f))) checkSkillRefs(readFileSync(join(ROOT, f), "utf8"), f);
 }
 
 for (const f of readdirSync(join(ROOT, "agents"))) {
@@ -99,6 +131,7 @@ for (const f of readdirSync(join(ROOT, "agents"))) {
   if (!fm.name || !fm.description) problems.push(`${file}: needs name and description`);
   if (fm.name && `${fm.name}.md` !== f) problems.push(`${file}: name "${fm.name}" does not match file name`);
   checkProse(text, file);
+  checkSkillRefs(text, file);
 }
 
 for (const f of ["README.md", "evals/README.md", "evals/RESULTS.md", "docs/build-log.md", "docs/platforms.md", "docs/roadmap.md", "docs/library.md", "CONTRIBUTING.md", "SECURITY.md"]) {

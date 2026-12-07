@@ -2,6 +2,23 @@
 
 A public record of how UX Grandmaster is built: the decisions, and every mistake the AI builder made with how it was caught. Newest entries at the top.
 
+## 2026-12-07
+
+### Decisions
+
+- **Short commands become platform commands (1.2.0).** The 2026-11-19 decision built them as skills. The awesome-copilot reviewer approved 1.1.1 but pointed out that these skills only redirect to other skills. They are now user-only Markdown commands for Claude Code (`.claude-plugin/commands/`) and TOML commands for Gemini CLI and Qwen Code, generated from one list. Agents without plugin commands route the same requests in words.
+- **Directory listing fields stay.** The Claude directory portal warns about `icon`, `documentationUrl`, `supportUrl`, `privacyPolicyUrl` and `termsOfServiceUrl`. The plugins reference documents them as the directory's own listing fields, and the warning itself says to keep listing fields, so they stay.
+- **Submission checks run locally.** `npm run check` now runs the checks the awesome-copilot intake and the Claude directory run, so a submission fails on this machine first.
+
+### AI mistakes and how they were caught
+
+| # | Mistake | How it was caught | Fix |
+|---|---|---|---|
+| 10 | Opened the first awesome-copilot submission (#6565) as a plain issue with the form's text, not through the issue form. The intake automation only runs on the form's hidden marker, so nothing ran and a maintainer closed it as not planned. | Checking the closed issue: no labels and no intake comment, unlike other submissions. | Resubmitted as #6666 with the marker. The submission checklist in `docs/platforms.md` says to use the form. |
+| 11 | Three skills linked to `../using-ux-grandmaster/references/`, outside their own folder, and the submission gave the plugin path as `/`. The intake's vally lint and install test failed. | The awesome-copilot intake comment. | 1.1.1 copies the shared references into each skill; `check-skills` rejects links that leave a skill folder; vally lint now runs in `npm run check`. |
+| 12 | Pushed the `v1.1.1` tag onto the previous commit. A failed `sed` stopped an `&&` chain before the commit, but the tag command was on the next line and ran anyway. | Reading `git log` after the push. | No release used the tag yet; with Kemal's approval it was moved to the release commit. Tags are now created in their own command after checking the commit. |
+| 13 | Built the short commands as skills that only point to another skill (2026-11-19 decision). | The awesome-copilot reviewer's note on approval. | 1.2.0 makes them platform commands; `check-skills` fails a skill with under 8 lines of method. |
+
 ## 2026-11-19
 
 ### Decisions

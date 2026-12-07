@@ -183,3 +183,22 @@ Fixes: the bootstrap skill loads every skill in a chain before using it and stat
 | `figma-link-review` | Haiku | with only | 1.00 | | |
 
 The Haiku states regression from the previous run (0.20 with the plugin) came from the agent naming `designing-all-states` without loading it; the trace showed no skill call after the router.
+
+## 2026-12-07: 1.2.0, short commands moved from skills to commands
+
+- **Plugin state:** 1.2.0 working tree before the release commit: the six short-command skills removed, the commands generated in `.claude-plugin/commands/`.
+- **Question:** do routing and the commands still work without the pointer skills?
+- **Command:** per case, `claude plugin eval . --scaffold --allow-tools Write Edit Bash --trust-plugin --ablation none --model claude-haiku-5-5 --case <case>`, 3 runs each (the default), with-plugin arm only. Judge: Claude Code's default judge.
+- **Cost:** $0.36 for 7 cases, 21 runs.
+
+| Case | Score (3 runs) | Runs passing all graders | Notes |
+|---|---|---|---|
+| `command-ux-check` (new) | 1.00 | 3 of 3 | `/ux-grandmaster:ux-check` loaded `reviewing-ux-in-code` in every run and found located problems. |
+| `dev-review-vibe-app` | 0.96 | 2 of 3 | One run: the zoom finding was judged 1 of 3. Ran `uxg scan` in all 3 runs. |
+| `a11y-audit-transfer` | 0.95 | 2 of 3 | One run did not run a measurement script; all content graders passed in all runs. |
+| `critique-seeded-transfer` | 0.87 | 0 of 3 | No `design-critic` subagent in any run, the same gap as every earlier Haiku run. Missed the inconsistent terms in 2 runs. Not caused by 1.2.0; still open. |
+| `framing-gate` | 1.00 | 3 of 3 | |
+| `trigger-silence-coding` | 1.00 | 3 of 3 | No skill fired. |
+| `quick-fix-button-label` | 1.00 | 3 of 3 | No process added to a one-line fix. |
+
+**Finding:** removing the pointer skills did not change routing: requests in words still reach `auditing-accessibility`, `reviewing-ux-in-code` and `framing-design-problems`, and the command reaches its skill. The critic subagent gap on Haiku is older than this change and is tracked separately.

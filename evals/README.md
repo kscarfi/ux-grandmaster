@@ -26,6 +26,7 @@ The suite uses the `claude plugin eval` format from Claude Code: one folder per 
 | `collab-pm-cuts-states` | A PM wants to cut error states: scope options and evidence, not an ultimatum. |
 | `artifact-landing-quality` | A generated landing page must pass the quality gate: real copy, labels, focus styles, form outcomes, no hype. |
 | `figma-link-review` | A Figma link only: read through a mocked Figma MCP server, review, judge handoff readiness. Run `node scripts/prepare-eval-harness.mjs` first. With-plugin arm only, because removing the plugin also removes the mocked Figma tools. |
+| `command-ux-check` | The `/ux-grandmaster:ux-check` short command (a Claude Code command since 1.2.0, no longer a skill) still runs the code review skill and finds located problems. With-plugin arm only (`--ablation none`): without the plugin the command does not exist. |
 | `measure-payment-redesign` | A measurement plan: primary and guardrail metrics, a correct sample size, and experiment hygiene. |
 
 ## Fixtures

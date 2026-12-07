@@ -25,6 +25,8 @@ jobs:
         run: node scripts/check-skills.mjs
       - name: Platform files in sync
         run: node scripts/build-platforms.mjs --check
+      - name: Submission checks (manifest, vally lint when installed)
+        run: node scripts/check-platforms.mjs
       - name: Secret scan
         uses: gitleaks/gitleaks-action@v2
         env:
