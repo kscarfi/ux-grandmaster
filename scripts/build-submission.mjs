@@ -259,10 +259,10 @@ function plainPhrases() {
   // Frontmatter link: the manifest's homepage field carries it.
   [/\n {2}project: https?:\/\/\S+/g, ""],
   // following-platform-guidelines
-  [/Run `uxg scan <folder>` to detect it from the project \(it reads [^)]*\), or ask\./, "Detect it from the project files (web dependencies, Xcode projects, Gradle files, Android manifests, Flutter and Unity project files), or ask."],
+  [/Run `uxg scan <folder>` to detect it from the project \(it reads [^)]*\), or ask\./, "Detect it from the project files (web, Apple, Android, Flutter or Unity projects), or ask."],
   [/Add `\.md` to the URL, for example `https:\/\/[^`]*`\./, "Read the Markdown version when you can."],
   [/start from the index at `https:\/\/[^`]*`\./, "start from the Horizon design index for agents on Meta's developer site."],
-  ["read the developer.android.com design pages; m3.material.io pages render with scripts", "read the design pages on Android's developer site; Material 3 pages render with scripts"],
+  ["read the developer.android.com design pages; m3.material.io pages render with scripts", "read the design pages on Android's developer site; Material 3 pages need a full browser to render"],
   [/Entry point: https?:\/\/\S+ \(add `\.md` to any page URL for Markdown\)\./, "Entry point: the Human Interface Guidelines on Apple's developer site. Each page has a Markdown version."],
   // Sources named, not linked.
   [/ \(https?:\/\/[^)\s]+\)/g, ""],
@@ -297,7 +297,10 @@ function plainPhrases() {
   ["the contrast and axe scripts", "contrast and axe checks"],
   ["`$value`, `$type`, aliases in `{braces}`", "value and type fields, aliases in braces"],
   ["DTCG JSON (`$value`)", "DTCG JSON"],
-  ["in the dependencies (`package.json`)", "in the dependencies"],
+  ["in the dependencies (`package.json`)", "the project uses,"],
+  ["a Compose app may also ship to large screens", "a Compose app may also run on large screens"],
+  ["with the system setting (Dynamic Type, font scale)", "with the system text size (Dynamic Type, font scale)"],
+  ["Quote briefly and cite: page title, URL and the date you read it.", "Quote briefly and cite the page title and the date you read it."],
   ["Agent docs in the project: `DESIGN.md`, `AGENTS.md`, `llms.txt`,", "Design docs in the project: `DESIGN.md`,"],
   // design-critic and accessibility-auditor point at skills by name.
   ["the `critiquing-designs` skill, `references/checklist.md`,", "the `critiquing-designs` skill"],
@@ -305,6 +308,9 @@ function plainPhrases() {
   [" (`uxg setup --check`)", ""],
   // measuring-design-impact
   [/```bash\n(\s*)uxg ab-test --plan --baseline ([\d.]+) --mde ([\d.]+)\n\s*```/, "$1For example: baseline conversion $2, smallest change worth detecting $3."],
+  // DESIGN.md reads as a web address (.md is a country domain).
+  ["- `DESIGN.md`:", "- A design guide for agents, one Markdown file:"],
+  [/`DESIGN\.md`|\ba DESIGN\.md\b|DESIGN\.md/g, "a design guide for agents"],
   // Short commands: Claude Code appends the arguments when the text has no placeholder.
   [/\n\nRequest: \$ARGUMENTS\n?/g, "\n"],
   ];
@@ -330,7 +336,8 @@ function plainForDirectory(text) {
 function directoryRefuses() {
   return [
   ["web address", /https?:\/\/|\bwww\./i],
-  ["bare domain", /\b[a-z0-9-]+\.(?:com|org|net|io|dev|app|design|gov|uk)\b/i],
+  ["bare domain", /\b[a-z0-9-]+\.(?:com|org|net|io|dev|app|design|gov|uk)\b|\b[A-Z][A-Z0-9_-]+\.(?:md|txt)\b/],
+  ["dependency or setting wording", /\bdependenc|\bsystem setting/i],
   ["shell command", /`uxg\b|\buxg (?:contrast|axe|screenshot|scan|decision|library|sources|ab-test|funnel|cohort|setup)\b/],
   ["install or download step", /\binstall|\bdownload/i],
   ["package manager", /\b(?:npm|npx|pnpm|yarn|pip|brew|curl|wget)\b/],
