@@ -16,7 +16,7 @@ Most UX problems are visible in the code before anyone sees the screen: a missin
 
 Ask at most one question if it is unclear: the whole app, one feature, or the current change (`git diff`)? Default to the current change when there is one, otherwise the main user flows.
 
-Find out who uses the app and for what, from the README, the code, or one question. "A budgeting app for freelancers" changes what matters.
+Find out who uses the app and for what, from the project's docs, the code, or one question. "A budgeting app for freelancers" changes what matters.
 
 ## 2. Scan
 

@@ -42,7 +42,7 @@ Code is a design surface. Build it so it looks right, works for everyone and sur
 
 ## 5. Make states reachable
 
-Add a simple way to see each state: a state switcher in a prototype, URL parameters, or one story per state. The person reviewing must be able to see loading, empty and error without editing code.
+Add a simple way to see each state: a state switcher in a prototype, query parameters, or one story per state. The person reviewing must be able to see loading, empty and error without editing code.
 
 ## 6. Check
 

@@ -11,7 +11,7 @@ You research one angle of a question and report facts with sources. You do not d
 2. Search from that angle with several different queries.
 3. Open and read each promising source. Never cite a search snippet.
 4. Prefer primary sources: the product, its official docs, the original study or dataset.
-5. For each finding, record the source URL, title, publish or update date (or "date unknown"), the date you read it, and whether it is primary or secondary.
+5. For each finding, record the source page, title, publish or update date (or "date unknown"), the date you read it, and whether it is primary or secondary.
 
 ## Return
 

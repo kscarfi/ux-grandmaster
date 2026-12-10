@@ -1,6 +1,6 @@
 ---
 description: Find UX and accessibility problems in this code, with file and line
-argument-hint: "[folder, file or URL]"
+argument-hint: "[folder, file or page]"
 disable-model-invocation: true
 ---
 

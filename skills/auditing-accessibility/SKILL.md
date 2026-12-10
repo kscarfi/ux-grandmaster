@@ -14,7 +14,7 @@ WCAG 2.2 AA is the floor, not the goal. Every pass and fail in the audit is back
 
 ## 1. Dispatch the auditor
 
-Start the `accessibility-auditor` subagent with: the files or URL, the brief (who uses it, on which devices), the design system tokens if any, and this task: "Audit against WCAG 2.2 AA. Return pass, fail or not tested per criterion, with evidence."
+Start the `accessibility-auditor` subagent with: the files or page, the brief (who uses it, on which devices), the design system tokens if any, and this task: "Audit against WCAG 2.2 AA. Return pass, fail or not tested per criterion, with evidence."
 
 In Claude Code, use the Agent or Task tool with subagent type `ux-grandmaster:accessibility-auditor`. Use the fallback only when no subagent tool exists.
 

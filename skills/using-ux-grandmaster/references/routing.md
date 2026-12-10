@@ -11,7 +11,7 @@ Look at every file, link and paste first. The input often decides the route bett
 | A Figma link, Figma file or FigJam board | `designing-in-figma` | the skill for the user's goal: critique, accessibility, copy, handoff, code |
 | A link or tool from Penpot, Sketch, Canva, Framer, Webflow, Storybook or another design tool | `working-with-design-tools` | same as Figma |
 | A screenshot or image of a UI | `critiquing-designs` | `auditing-accessibility`, `improving-ui` |
-| A URL of a live site or app | `reviewing-ux-in-code` (render it with screenshots, run an axe-core check) | `critiquing-designs`, `auditing-accessibility` |
+| A live site or app | `reviewing-ux-in-code` (render it with screenshots, run an axe-core check) | `critiquing-designs`, `auditing-accessibility` |
 | A code repository, pull request or diff with UI | `reviewing-ux-in-code` | `improving-ui`, `following-platform-guidelines` |
 | Interview notes, transcripts, usability test notes, survey answers, support tickets, app reviews | `synthesizing-research` | `writing-design-briefs` |
 | A CSV, analytics export or event log | `analyzing-ux-data` | `measuring-design-impact` |

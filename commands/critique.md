@@ -1,6 +1,6 @@
 ---
 description: Get an independent, severity-ranked critique of a design
-argument-hint: "[file, URL, Figma link or screenshot]"
+argument-hint: "[file, page, Figma link or screenshot]"
 disable-model-invocation: true
 ---
 

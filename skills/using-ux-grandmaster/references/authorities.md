@@ -1,6 +1,6 @@
 # UX authorities
 
-When a finding or decision needs support, cite the strongest source that applies. Read the source; do not cite from memory. Paraphrase, quote briefly, and give the title, URL and date read.
+When a finding or decision needs support, cite the strongest source that applies. Read the source; do not cite from memory. Paraphrase, quote briefly, and give the title, page and date read.
 
 ## Order of strength
 
