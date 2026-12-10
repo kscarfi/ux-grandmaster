@@ -148,7 +148,7 @@ async function buildClaudeDirectory() {
   cpSync(join(ROOT, "LICENSE"), join(stage, "LICENSE"));
   writeFileSync(
     join(stage, "README.md"),
-    `# UX Grandmaster\n\nA design methodology for AI agents. UX Grandmaster makes Claude work like a senior product designer: it frames the problem before designing, uses evidence, designs inside your design system and your platform's guidelines, gets an independent critique, checks accessibility against WCAG 2.2 AA, and refines everything it generates before you see it.\n\nFor designers at every level, developers checking their own apps, researchers, and design leaders: ${readdirSync(join(stage, "skills")).length} skills and 4 subagents, chosen automatically from your message and what you attach (a Figma link, a screenshot, code, interview notes, a CSV).\n\nThis is the directory edition: skills, agents and short commands, all plain text. The full edition, with measuring scripts and the eval suite, is on GitHub: https://github.com/kscarfi/ux-grandmaster\n\nShort commands: \`/ux-grandmaster:brief\`, \`:research\`, \`:critique\`, \`:a11y\`, \`:handoff\` and \`:ux-check\`.\n\nDesigned and directed by Kemal Salih Carfi. MIT License.\n`,
+    `# UX Grandmaster\n\nA design methodology for AI agents. UX Grandmaster makes Claude work like a senior product designer: it frames the problem before designing, uses evidence, designs inside your design system and your platform's guidelines, gets an independent critique, checks accessibility against WCAG 2.2 AA, and refines everything it generates before you see it.\n\nFor designers at every level, developers checking their own apps, researchers, and design leaders: ${readdirSync(join(stage, "skills")).filter((n) => n !== "writing-grandmaster-skills").length} skills and 4 subagents, chosen automatically from your message and what you attach (a Figma file, a screenshot, code, interview notes, a CSV).\n\nThis is the directory edition: skills, agents and short commands, all plain text. The full edition, with measuring scripts and the eval suite, is on the project's GitHub page.\n\nShort commands: \`/ux-grandmaster:brief\`, \`:research\`, \`:critique\`, \`:a11y\`, \`:handoff\` and \`:ux-check\`.\n\nDesigned and directed by Kemal Salih Carfi. MIT License.\n`,
   );
 
   // Contributor skill: it runs the eval suite, which this edition does not ship.
@@ -311,6 +311,12 @@ function plainPhrases() {
   // DESIGN.md reads as a web address (.md is a country domain).
   ["- `DESIGN.md`:", "- A design guide for agents, one Markdown file:"],
   [/`DESIGN\.md`|\ba DESIGN\.md\b|DESIGN\.md/g, "a design guide for agents"],
+  // Naming the README or a link field (url, homepage) makes the check read the
+  // addresses there too, so the skills say "page" and "the project's docs".
+  ["URL parameters", "query parameters"],
+  ["A URL of a live site or app", "A live site or app"],
+  ["from the README, the code", "from the project's docs, the code"],
+  [/\bURLs?\b/g, "page"],
   // Short commands: Claude Code appends the arguments when the text has no placeholder.
   [/\n\nRequest: \$ARGUMENTS\n?/g, "\n"],
   ];
@@ -337,6 +343,7 @@ function directoryRefuses() {
   return [
   ["web address", /https?:\/\/|\bwww\./i],
   ["bare domain", /\b[a-z0-9-]+\.(?:com|org|net|io|dev|app|design|gov|uk)\b|\b[A-Z][A-Z0-9_-]+\.(?:md|txt)\b/],
+  ["names the README or a link field", /\b(?:readme|urls?|homepage|changelog)\b/i],
   ["dependency or setting wording", /\bdependenc|\bsystem setting/i],
   ["shell command", /`uxg\b|\buxg (?:contrast|axe|screenshot|scan|decision|library|sources|ab-test|funnel|cohort|setup)\b/],
   ["install or download step", /\binstall|\bdownload/i],
@@ -357,8 +364,9 @@ export function directoryTextFindings(stage) {
     const text = readFileSync(file, "utf8");
     for (const [what, re] of directoryRefuses()) {
       // The top-level README and the manifest's link fields may hold the project address.
-      if (what === "web address" && (rel === "README.md" || rel === ".claude-plugin/plugin.json")) continue;
-      if (what === "bare domain" && (rel === "README.md" || rel === ".claude-plugin/plugin.json")) continue;
+      if (what === "web address" && rel === ".claude-plugin/plugin.json") continue;
+      if (what === "bare domain" && rel === ".claude-plugin/plugin.json") continue;
+      if (what === "names the README or a link field" && rel === ".claude-plugin/plugin.json") continue;
       const m = re.exec(text);
       if (m) found.push(`  ${rel}: ${what} ("${text.slice(Math.max(0, m.index - 30), m.index + 40).replace(/\n/g, " ")}")`);
     }
