@@ -34,7 +34,7 @@ A one-page policy the team can follow:
 
 ## 3. Shared building blocks
 
-Collect what works so every designer benefits: prompts and skills for recurring tasks, design system context the AI can read (a DESIGN.md, a component manifest, an MCP server, see `building-design-systems`), and examples of good output. UX Grandmaster itself is one such layer; extend it with `writing-grandmaster-skills`.
+Collect what works so every designer benefits: prompts and skills for recurring tasks, design system context the AI can read (a design guide for agents, a component manifest, an MCP server, see `building-design-systems`), and examples of good output. UX Grandmaster itself is one such layer; extend it with `writing-grandmaster-skills`.
 
 ## 4. Measure
 

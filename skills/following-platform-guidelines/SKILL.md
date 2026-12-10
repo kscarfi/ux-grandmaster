@@ -14,7 +14,7 @@ People learn conventions from their device. An app that follows them feels obvio
 
 ## 1. Know the platform
 
-Detect it from the project files (web dependencies, Xcode projects, Gradle files, Android manifests, Flutter and Unity project files), or ask. Many apps target several: a React Native app is iOS and Android; a Compose app may also ship to large screens and Android XR.
+Detect it from the project files (web, Apple, Android, Flutter or Unity projects), or ask. Many apps target several: a React Native app is iOS and Android; a Compose app may also run on large screens and Android XR.
 
 ## 2. Read the current guidance
 
@@ -23,11 +23,11 @@ Guidelines change every year. Read the official page for the topic at hand; do n
 How to read them:
 
 - **Apple HIG:** every page has a Markdown version. Read the Markdown version when you can. Read the page for the component or pattern you are designing.
-- **Android and Material:** read the design pages on Android's developer site; Material 3 pages render with scripts, so prefer the Android pages or a browser tool for them.
+- **Android and Material:** read the design pages on Android's developer site; Material 3 pages need a full browser to render, so prefer the Android pages or a browser tool for them.
 - **Meta Horizon OS:** start from the Horizon design index for agents on Meta's developer site.
 - **No web access:** use the numbers in the reference file and say they were checked on its date.
 
-Quote briefly and cite: page title, URL and the date you read it. Paraphrase the rest.
+Quote briefly and cite the page title and the date you read it. Paraphrase the rest.
 
 ## 3. What to check on every platform
 
@@ -35,7 +35,7 @@ Quote briefly and cite: page title, URL and the date you read it. Paraphrase the
 |---|---|
 | Navigation | Does it use the platform's navigation pattern (tab bar, navigation stack, sidebar, ornaments, focus-based TV navigation)? Does back behave as people expect? |
 | Targets and input | Are targets at least the platform minimum for its input (touch, pointer, eyes and pinch, controller, remote, crown)? |
-| Type | Does text scale with the system setting (Dynamic Type, font scale)? Are sizes above the platform minimum? |
+| Type | Does text scale with the system text size (Dynamic Type, font scale)? Are sizes above the platform minimum? |
 | Components | Are native or system-library components used where they exist, with their standard behavior? |
 | Accessibility | Labels for VoiceOver, TalkBack or screen readers; contrast; reduced motion; focus order. |
 | Platform features | Safe areas, dark mode, haptics, widgets, notifications, permissions asked in context. |

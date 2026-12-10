@@ -1,6 +1,6 @@
 ---
 name: building-design-systems
-description: Builds, extends or audits a design system - token architecture (primitive, semantic, component), DTCG token files, themes and brands, components with documented rules, governance checks in CI, and an agent-ready layer (DESIGN.md, a component manifest, an MCP server). Use when the user wants to create, refactor, audit, document or scale a design system or its tokens.
+description: Builds, extends or audits a design system - token architecture (primitive, semantic, component), DTCG token files, themes and brands, components with documented rules, governance checks in CI, and an agent-ready layer (a design guide for agents, a component manifest, an MCP server). Use when the user wants to create, refactor, audit, document or scale a design system or its tokens.
 license: MIT
 metadata:
   author: Kemal Salih Carfi
@@ -43,7 +43,7 @@ For each component, document: purpose, when to use and when not to, anatomy, pro
 
 AI agents build screens now. Give them:
 
-- `DESIGN.md`: principles, token rules, layout, copy, accessibility and a component list, generated from the source so it cannot drift.
+- A design guide for agents, one Markdown file: principles, token rules, layout, copy, accessibility and a component list, generated from the source so it cannot drift.
 - A machine-readable component manifest: props, variants, rules and an example per component.
 - An index file for agents that points to the above.
 - An MCP server with tools such as `get_tokens`, `get_component`, `search_components` and `validate_ui`, so agents can look up and check instead of guessing.

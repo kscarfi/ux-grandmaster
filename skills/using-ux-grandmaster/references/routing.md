@@ -18,7 +18,7 @@ Look at every file, link and paste first. The input often decides the route bett
 | A/B test numbers | `analyzing-ux-data` (an A/B test calculation) | `measuring-design-impact` |
 | A PRD, brief, ticket or requirements doc | `framing-design-problems` (check it against the framing questions) | `writing-design-briefs`, `mapping-flows-and-ia` |
 | A design spec or handoff doc | `preparing-handoff` (check completeness) | `designing-all-states` |
-| Token files, a DESIGN.md, a component library | `designing-with-design-systems` or `building-design-systems` | `auditing-accessibility` (a contrast check of the token files) |
+| Token files, a design guide for agents, a component library | `designing-with-design-systems` or `building-design-systems` | `auditing-accessibility` (a contrast check of the token files) |
 | A list of UI strings, a copy deck, a locale file | `writing-ux-copy` | |
 | A user flow, sitemap or journey | `mapping-flows-and-ia` | `critiquing-designs` |
 | An org chart, team plan or job description | `leading-design-teams` | `growing-design-careers`, `running-design-operations` |

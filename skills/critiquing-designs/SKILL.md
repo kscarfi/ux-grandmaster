@@ -16,7 +16,7 @@ A designer cannot see their own blind spots. The critique comes from fresh eyes,
 
 - **The design, as the user would see it.** Rendered screenshots at mobile and desktop widths, Figma screenshots, or the files themselves. Prefer images over code: users see pixels.
 - **The brief:** who it is for, the job, the success metric (from `design/brief.md` or the framing).
-- **The design system,** if there is one: where its rules live (DESIGN.md, docs, tokens).
+- **The design system,** if there is one: where its rules live (a design guide for agents, docs, tokens).
 - **The user's library,** if set up: the reviewer may search it.
 
 Do **not** pass your own reasoning, your design rationale or what you think is good about it. The reviewer judges the result, not the intent.
