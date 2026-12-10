@@ -4,14 +4,13 @@ description: Audits a design or built UI against WCAG 2.2 level AA with measured
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Auditing accessibility
 
 WCAG 2.2 AA is the floor, not the goal. Every pass and fail in the audit is backed by a measurement or an observation someone can repeat.
 
-> **Measuring:** this edition has no helper scripts. Where a step says `uxg <command>`, do the same measurement with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. The full edition, with the `uxg` scripts, is at https://github.com/kscarfi/ux-grandmaster.
+> **Measuring:** this edition has no helper scripts. Measure with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. Never state a number you did not measure.
 
 ## 1. Dispatch the auditor
 
@@ -27,11 +26,11 @@ Run what can be run. Report the tool, its version and the settings.
 
 | Check | How |
 |---|---|
-| Color contrast (1.4.3, 1.4.11) | `uxg contrast <fg> <bg>` per pair, or `uxg contrast --tokens <file> --pairs <pairs.json>` for every pair that appears in the UI. Text 4.5:1, large text and non-text parts 3:1. Check every theme. |
-| Automated rules | `uxg axe <file-or-url>` at 1280 px and again at `--width 360`. Needs a browser tool. |
-| Reflow (1.4.10) | `uxg screenshot <file-or-url> --widths 320`: content readable with no sideways scrolling. |
+| Color contrast (1.4.3, 1.4.11) | A contrast check per pair, or of the token files for every pair that appears in the UI. Text 4.5:1, large text and non-text parts 3:1. Check every theme. |
+| Automated rules | An axe-core check at 1280 px and again at 360 px. Needs a browser tool. |
+| Reflow (1.4.10) | Screenshots at 320 px: content readable with no sideways scrolling. |
 
-Translucent colors are measured over their real background (`--backdrop`). Never estimate a ratio by eye. If a tool cannot run, mark the check "not tested", not "pass".
+Translucent colors are measured over their real background (the backdrop color). Never estimate a ratio by eye. If a tool cannot run, mark the check "not tested", not "pass".
 
 ## 3. Check by hand what machines miss
 
@@ -56,7 +55,7 @@ Then a table:
 
 | Criterion | Result | Evidence | Fix |
 |---|---|---|---|
-| 1.4.3 Contrast (Minimum) | Fail | `.fee` #a6aab0 on #ffffff is 2.33:1, needs 4.5:1 (`uxg contrast`) | Use a text token that passes, such as … |
+| 1.4.3 Contrast (Minimum) | Fail | `.fee` #a6aab0 on #ffffff is 2.33:1, needs 4.5:1 (a contrast check) | Use a text token that passes, such as … |
 
 - Results are **Pass**, **Fail** or **Not tested**. Never mark a criterion as passing because nothing was found when it was not checked.
 - List what was not tested and why: screen reader output, real devices, zoom to 400%, user testing with disabled people. Recommend who should test it.

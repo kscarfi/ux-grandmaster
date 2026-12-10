@@ -4,7 +4,6 @@ description: Helps design and research teams adopt and run AI tools responsibly 
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Operating AI in design

@@ -4,23 +4,22 @@ description: Designs inside the team's existing design system instead of inventi
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Designing with design systems
 
 The design system is the team's decisions, already made. Use it before your own taste.
 
-> **Measuring:** this edition has no helper scripts. Where a step says `uxg <command>`, do the same measurement with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. The full edition, with the `uxg` scripts, is at https://github.com/kscarfi/ux-grandmaster.
+> **Measuring:** this edition has no helper scripts. Measure with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. Never state a number you did not measure.
 
 ## 1. Find the system
 
 Look, in this order, and stop when you find it:
 
 1. A design system MCP server in your tools (tools named like `get_tokens`, `get_component`, `search_components`, `validate_ui`).
-2. Agent docs in the project: `DESIGN.md`, `AGENTS.md`, `llms.txt`, a `design-system/` or `docs/` folder.
-3. Token files: CSS custom properties, DTCG JSON (`$value`), Tailwind config, Style Dictionary sources, Figma variables.
-4. A component library in the dependencies (`package.json`) and its docs or Storybook.
+2. Design docs in the project: `DESIGN.md`, a `design-system/` or `docs/` folder.
+3. Token files: CSS custom properties, DTCG JSON, Tailwind config, Style Dictionary sources, Figma variables.
+4. A component library in the dependencies and its docs or Storybook.
 5. Figma: libraries, variables and components through the Figma tools, if available.
 
 If you find none, ask the user once whether a system exists. If not, design with a small, explicit set of tokens (color roles, a spacing scale, a type scale, radii) and say that it is a temporary set.
@@ -48,7 +47,7 @@ Use the closest existing pattern in the meantime and mark it in the code.
 
 - If the system has a validator (a `validate_ui` tool, a lint rule), run it and fix every issue.
 - Search your output for raw values: hex colors, `px` numbers outside tokens, font names.
-- Run `uxg contrast` on any new color pair, in every theme.
-- Log deviations from the system with `uxg decision add`.
+- Run a contrast check on any new color pair, in every theme.
+- Log deviations from the system in the decision log.
 
 For building or changing the system itself, use `building-design-systems`.

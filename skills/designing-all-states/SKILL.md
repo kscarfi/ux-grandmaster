@@ -4,7 +4,6 @@ description: Designs every state of a screen or component, not just the happy pa
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Designing all states

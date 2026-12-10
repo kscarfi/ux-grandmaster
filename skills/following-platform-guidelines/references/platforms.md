@@ -4,18 +4,18 @@ Checked on 2026-11-20. Numbers are quoted from the official page named next to t
 
 ## Apple
 
-Entry point: https://developer.apple.com/design/human-interface-guidelines (add `.md` to any page URL for Markdown).
+Entry point: the Human Interface Guidelines on Apple's developer site. Each page has a Markdown version.
 
-| Platform | Page |
-|---|---|
-| iOS | https://developer.apple.com/design/human-interface-guidelines/designing-for-ios |
-| iPadOS | https://developer.apple.com/design/human-interface-guidelines/designing-for-ipados |
-| macOS | https://developer.apple.com/design/human-interface-guidelines/designing-for-macos |
-| watchOS | https://developer.apple.com/design/human-interface-guidelines/designing-for-watchos |
-| tvOS | https://developer.apple.com/design/human-interface-guidelines/designing-for-tvos |
-| visionOS | https://developer.apple.com/design/human-interface-guidelines/designing-for-visionos |
-| CarPlay | https://developer.apple.com/design/human-interface-guidelines/carplay |
-| Games | https://developer.apple.com/design/human-interface-guidelines/designing-for-games |
+Pages to read on the official site, by name:
+
+- iOS
+- iPadOS
+- macOS
+- watchOS
+- tvOS
+- visionOS
+- CarPlay
+- Games
 
 Key numbers (HIG Accessibility and Buttons pages):
 
@@ -33,19 +33,19 @@ Key numbers (HIG Accessibility and Buttons pages):
 
 ## Android and Material Design
 
-| Topic | Page |
-|---|---|
-| Material Design 3 | https://m3.material.io |
-| Android design hub | https://developer.android.com/design/ui |
-| Phones | https://developer.android.com/design/ui/mobile |
-| Large screens and foldables | https://developer.android.com/design/ui/large-screens |
-| Wear OS | https://developer.android.com/design/ui/wear |
-| TV | https://developer.android.com/design/ui/tv |
-| Cars | https://developer.android.com/design/ui/cars |
-| Android XR | https://developer.android.com/design/ui/xr |
-| AI glasses | https://developer.android.com/design/ui/ai-glasses |
-| Widgets | https://developer.android.com/design/ui/widget |
-| Accessibility | https://developer.android.com/guide/topics/ui/accessibility |
+Pages to read on the official site, by name:
+
+- Material Design 3
+- Android design hub
+- Phones
+- Large screens and foldables
+- Wear OS
+- TV
+- Cars
+- Android XR
+- AI glasses
+- Widgets
+- Accessibility
 
 Key numbers:
 
@@ -57,11 +57,11 @@ Key numbers:
 
 ## Meta Horizon OS (Quest)
 
-| Topic | Page |
-|---|---|
-| Design hub | https://developers.meta.com/horizon/design/ |
-| Design index for agents | https://developers.meta.com/horizon/llmstxt/design/llms.txt |
-| Android app design requirements | https://developers.meta.com/horizon/documentation/android-apps/design-requirements |
+Pages to read on the official site, by name:
+
+- Design hub
+- Design index for agents
+- Android app design requirements
 
 Key numbers (Android app design requirements):
 
@@ -71,26 +71,26 @@ Key numbers (Android app design requirements):
 
 ## Windows
 
-| Topic | Page |
-|---|---|
-| Windows app design | https://learn.microsoft.com/en-us/windows/apps/design/ |
-| Fluent 2 | https://fluent2.microsoft.design |
+Pages to read on the official site, by name:
+
+- Windows app design
+- Fluent 2
 
 ## Web
 
-| Topic | Page |
-|---|---|
-| WCAG 2.2 | https://www.w3.org/TR/WCAG22/ |
-| WCAG at a glance | https://www.w3.org/WAI/standards-guidelines/wcag/glance/ |
-| WAI-ARIA Authoring Practices (patterns for menus, dialogs, tabs) | https://www.w3.org/WAI/ARIA/apg/ |
-| MDN Accessibility | https://developer.mozilla.org/en-US/docs/Web/Accessibility |
-| web.dev Learn Accessibility | https://web.dev/learn/accessibility |
+Pages to read on the official site, by name:
+
+- WCAG 2.2
+- WCAG at a glance
+- WAI-ARIA Authoring Practices (patterns for menus, dialogs, tabs)
+- MDN Accessibility
+- Learn Accessibility, Google's web course
 
 ## Cross-platform frameworks
 
-| Framework | Page |
-|---|---|
-| Flutter accessibility | https://docs.flutter.dev/ui/accessibility-and-internationalization/accessibility |
-| React Native accessibility | https://reactnative.dev/docs/accessibility |
+Pages to read on the official site, by name:
+
+- Flutter accessibility
+- React Native accessibility
 
 A cross-platform app still follows each platform's conventions for navigation, gestures, text scaling and accessibility.

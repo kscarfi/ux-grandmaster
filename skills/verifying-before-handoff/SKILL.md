@@ -4,18 +4,17 @@ description: Proves a design is done before saying so. Use before telling the us
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Verifying before handoff
 
 "It should look right" is not evidence. Look at the output, then report what you saw.
 
-> **Measuring:** this edition has no helper scripts. Where a step says `uxg <command>`, do the same measurement with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. The full edition, with the `uxg` scripts, is at https://github.com/kscarfi/ux-grandmaster.
+> **Measuring:** this edition has no helper scripts. Measure with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. Never state a number you did not measure.
 
 ## 1. Render everything
 
-- **Code:** `uxg screenshot <file-or-url> --widths 360,768,1280`, plus `--theme dark` if the product has a dark theme. Use `--full-page` for long pages. Render each state (loading, empty, error) through whatever switch the page has.
+- **Code:** screenshots at 360, 768 and 1280 px, plus the dark theme if the product has a dark theme. Use full-page captures for long pages. Render each state (loading, empty, error) through whatever switch the page has.
 - **Figma or canvas:** take a screenshot of every frame with the tool you have.
 - If nothing can render on this platform, say so plainly and list what the user must look at themselves.
 
@@ -42,6 +41,6 @@ If any check fails, fix it and repeat from step 1. Do not report "done with a fe
 
 Say what was verified and how, in a few lines:
 
-> Verified at 360, 768 and 1280 px, light and dark: default, loading, empty and error states. Critique: 0 critical, 2 medium open (listed). Accessibility: meets WCAG 2.2 AA by `uxg contrast` and `uxg axe`; screen reader not tested.
+> Verified at 360, 768 and 1280 px, light and dark: default, loading, empty and error states. Critique: 0 critical, 2 medium open (listed). Accessibility: meets WCAG 2.2 AA by a contrast check and an axe-core check; screen reader not tested.
 
 Include the screenshot paths so the user can look too. Then go to `preparing-handoff`.

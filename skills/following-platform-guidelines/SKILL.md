@@ -4,18 +4,17 @@ description: Applies the official design guidelines of the platform an app runs 
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Following platform guidelines
 
 People learn conventions from their device. An app that follows them feels obvious; one that fights them feels broken. Read the platform owner's current guidelines and cite them.
 
-> **Measuring:** this edition has no helper scripts. Where a step says `uxg <command>`, do the same measurement with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. The full edition, with the `uxg` scripts, is at https://github.com/kscarfi/ux-grandmaster.
+> **Measuring:** this edition has no helper scripts. Measure with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. Never state a number you did not measure.
 
 ## 1. Know the platform
 
-Run `uxg scan <folder>` to detect it from the project (it reads package.json, Xcode projects, Gradle files, Android manifests, pubspec.yaml and Unity packages), or ask. Many apps target several: a React Native app is iOS and Android; a Compose app may also ship to large screens and Android XR.
+Detect it from the project files (web dependencies, Xcode projects, Gradle files, Android manifests, Flutter and Unity project files), or ask. Many apps target several: a React Native app is iOS and Android; a Compose app may also ship to large screens and Android XR.
 
 ## 2. Read the current guidance
 
@@ -23,9 +22,9 @@ Guidelines change every year. Read the official page for the topic at hand; do n
 
 How to read them:
 
-- **Apple HIG:** every page has a Markdown version. Add `.md` to the URL, for example `https://developer.apple.com/design/human-interface-guidelines/buttons.md`. Read the page for the component or pattern you are designing.
-- **Android and Material:** read the developer.android.com design pages; m3.material.io pages render with scripts, so prefer the Android pages or a browser tool for them.
-- **Meta Horizon OS:** start from the index at `https://developers.meta.com/horizon/llmstxt/design/llms.txt`.
+- **Apple HIG:** every page has a Markdown version. Read the Markdown version when you can. Read the page for the component or pattern you are designing.
+- **Android and Material:** read the design pages on Android's developer site; Material 3 pages render with scripts, so prefer the Android pages or a browser tool for them.
+- **Meta Horizon OS:** start from the Horizon design index for agents on Meta's developer site.
 - **No web access:** use the numbers in the reference file and say they were checked on its date.
 
 Quote briefly and cite: page title, URL and the date you read it. Paraphrase the rest.
@@ -52,4 +51,4 @@ For visionOS, Android XR and Meta Horizon OS, also check: content placed in a co
 - A team's design system can deviate from platform style on purpose (brand, cross-platform consistency). Follow the system, but keep platform behavior: navigation, gestures, text scaling and accessibility.
 - When iOS and Android expect different things, adapt behavior per platform even if the visual design is shared.
 
-Log deliberate deviations with `uxg decision add --evidence-type standard`.
+Log deliberate deviations in the decision log.

@@ -1,17 +1,16 @@
 ---
 name: designing-in-figma
-description: Works with Figma files through the Figma MCP server or, when no server is connected, the Figma REST API - reading frames, layers, text, variables, components, comments and screenshots, then running the right UX Grandmaster work on them (critique, accessibility, copy review, design system audit, handoff, code). Use whenever the user shares a figma.com link, mentions a Figma file, frame, FigJam board or Slides deck, or asks to design, inspect, review or update something in Figma.
+description: Works with Figma files through the Figma MCP server - reading frames, layers, text, variables, components, comments and screenshots, then running the right UX Grandmaster work on them (critique, accessibility, copy review, design system audit, handoff, code). Use whenever the user shares a Figma link, mentions a Figma file, frame, FigJam board or Slides deck, or asks to design, inspect, review or update something in Figma.
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Designing in Figma
 
 Figma holds the team's real components, variables and decisions. Read them before judging or designing, and never claim to have edited a file you cannot edit.
 
-> **Measuring:** this edition has no helper scripts. Where a step says `uxg <command>`, do the same measurement with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. The full edition, with the `uxg` scripts, is at https://github.com/kscarfi/ux-grandmaster.
+> **Measuring:** this edition has no helper scripts. Measure with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. Never state a number you did not measure.
 
 ## 1. Find your access, in this order
 
@@ -31,7 +30,7 @@ Say what you can do with what you read, and start the matching skill. When the r
 | What the user wants | Skills |
 |---|---|
 | Feedback on a design | `critiquing-designs` with the screenshots |
-| Accessibility | `auditing-accessibility`: contrast with `uxg contrast` on the colors from the variables or the inventory, plus structure and text sizes |
+| Accessibility | `auditing-accessibility`: contrast with a contrast check on the colors from the variables or the inventory, plus structure and text sizes |
 | Copy review | `writing-ux-copy` on the text layers |
 | Missing states | `designing-all-states` against the frames that exist |
 | Design system drift | `designing-with-design-systems`: raw colors and one-off sizes from the inventory, detached components |

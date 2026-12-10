@@ -4,14 +4,13 @@ description: Runs design research - desk and web research, competitive teardowns
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Researching users and markets
 
 Research is only as good as its sources. Every claim has a source, a date and a confidence level.
 
-> **Measuring:** this edition has no helper scripts. Where a step says `uxg <command>`, do the same measurement with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. The full edition, with the `uxg` scripts, is at https://github.com/kscarfi/ux-grandmaster.
+> **Measuring:** this edition has no helper scripts. Measure with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. Never state a number you did not measure.
 
 ## 1. Start from the question
 
@@ -25,8 +24,8 @@ Write the research question and what decision it informs: "How do neobanks let p
 4. **Prefer primary sources:** the product itself, its official docs, the original study or dataset. A blog post about a study is secondary.
 5. **Triangulate key claims.** A claim the design depends on needs at least two independent sources, one of them primary.
 6. **Date everything:** when the source was published or updated, and when you read it. Products change; say so when a source may be out of date.
-7. **Log sources** as you go: `uxg sources add --claim <id> --url <url> --title <title> --summary <your words> --type primary|secondary --published <date> [--key]`. Run `uxg sources check` before reporting.
-8. **Check the user's library** for principles and earlier research: `uxg library search "<topic>"`.
+7. **Log sources** as you go: an entry in the source log (claim, title, your summary, primary or secondary, publication date). Run a check of the source log before reporting.
+8. **Check the user's library** for principles and earlier research: a search of the user's design library.
 
 ## 3. Competitive teardown
 

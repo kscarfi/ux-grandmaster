@@ -4,14 +4,13 @@ description: Explores 2 to 4 genuinely different design directions before commit
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Diverging concepts
 
 The first idea is rarely the best one, and three versions of the first idea are still one idea. Diverge on purpose, then let the user converge.
 
-> **Measuring:** this edition has no helper scripts. Where a step says `uxg <command>`, do the same measurement with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. The full edition, with the `uxg` scripts, is at https://github.com/kscarfi/ux-grandmaster.
+> **Measuring:** this edition has no helper scripts. Measure with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. Never state a number you did not measure.
 
 ## 1. Pick the axis
 
@@ -41,7 +40,7 @@ Keep it low fidelity: words, flows and rough wireframes, not polished screens. P
 
 ## 3. Show them so they can be compared
 
-Put the directions side by side. If you can make files, a single local HTML page with one column per direction works well as a visual companion; open it with `uxg screenshot` to check it renders. On a design canvas or in Figma, use one frame per direction, side by side.
+Put the directions side by side. If you can make files, a single local HTML page with one column per direction works well as a visual companion; take screenshots of it to check it renders. On a design canvas or in Figma, use one frame per direction, side by side.
 
 ## 4. No rigged votes
 
@@ -51,4 +50,4 @@ Put the directions side by side. If you can make files, a single local HTML page
 
 ## 5. Gate
 
-Ask the user to pick a direction, combine specific parts, or ask for another round. Do not design one direction in detail before they choose. Log the choice and the reason with `uxg decision add`.
+Ask the user to pick a direction, combine specific parts, or ask for another round. Do not design one direction in detail before they choose. Log the choice and the reason in the decision log.

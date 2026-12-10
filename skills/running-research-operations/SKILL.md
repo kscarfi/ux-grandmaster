@@ -4,7 +4,6 @@ description: Helps set up and run ResearchOps - participant recruiting and panel
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Running research operations

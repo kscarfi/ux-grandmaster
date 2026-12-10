@@ -4,7 +4,6 @@ description: Starts and routes every design, UX, research and design-leadership 
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Using UX Grandmaster
@@ -51,7 +50,7 @@ For existing code and products: `reviewing-ux-in-code` finds UX problems with fi
 
 Beyond single projects: `collaborating-across-disciplines` and `presenting-design-work` for working with product, engineering and leadership; `running-design-operations`, `running-research-operations` and `operating-ai-in-design` for how teams work; `leading-design-teams` and `growing-design-careers` for leaders and for every designer's growth. Tools: `designing-in-figma` and `working-with-design-tools` for Figma, Penpot, Sketch, Canva, Framer and other connected tools.
 
-Other skills: `receiving-design-feedback` when someone reacts to a design, `building-design-systems` for work on the system itself, `writing-grandmaster-skills` to change UX Grandmaster.
+Other skills: `receiving-design-feedback` when someone reacts to a design, `building-design-systems` for work on the system itself.
 
 ## 4. Announce, then work
 
@@ -59,9 +58,9 @@ At the start, say in one line which skill you are using and at what scale: "Usin
 
 ## 5. Rules that apply everywhere
 
-1. **Evidence over opinion.** Tie each design decision to research, data, a standard, a platform guideline or a named principle, cited from the strongest source available: see [references/authorities.md](references/authorities.md) (product evidence, WCAG, platform owners, Nielsen Norman Group, Baymard, GOV.UK, research). Log important ones with `uxg decision add`. When you have no evidence, say it is an assumption.
+1. **Evidence over opinion.** Tie each design decision to research, data, a standard, a platform guideline or a named principle, cited from the strongest source available: see [references/authorities.md](references/authorities.md) (product evidence, WCAG, platform owners, Nielsen Norman Group, Baymard, UK government guidance, research). Log important ones in the decision log. When you have no evidence, say it is an assumption.
 2. **Designs never grade themselves.** Critique and accessibility audits run in a fresh subagent that did not make the design. When subagents are not available, follow the fallback in `critiquing-designs`.
-3. **Measured, not claimed.** Contrast, axe and analytics numbers come from `uxg` scripts or another tool you actually ran. Never write a number you did not compute or read from a source.
+3. **Measured, not claimed.** Contrast, axe and analytics numbers come from a tool you actually ran. Never write a number you did not compute or read from a source.
 4. **System and platform first.** Find and use the team's design system and follow the target platform's guidelines before designing. Propose additions; do not invent what the system or the platform already has.
 5. **Look before you say done.** Render or screenshot every screen and look at it before calling it finished.
 6. **Simulated users are not users.** Walkthroughs, personas and AI critiques are heuristics. Label them that way and never present them as user research.
@@ -69,28 +68,23 @@ At the start, say in one line which skill you are using and at what scale: "Usin
 8. **Nothing generated is shown unrefined.** Every generated visual design, page, artifact, canvas or deck passes `refining-generated-designs` before the user sees it.
 9. **Advice is short and ranked.** For questions about teams, process, collaboration or careers, recommend at most three changes, each tied to the problem the person named, with an owner, a first step and a sign that it works. Put other ideas in one "later" line.
 
-## 6. Tools: the `uxg` helper
+## 6. Measuring
 
-The full edition of UX Grandmaster ships a command-line helper, `uxg`. This edition does not. The table says what each command measures, so you can do the same with the tools you have.
+This edition has no helper scripts. Measure with the tools you have (a short script you write, a browser or design tool check), say how each number was produced, and never state a number you did not measure.
 
-> **Measuring:** this edition has no helper scripts. Where a step says `uxg <command>`, do the same measurement with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. The full edition, with the `uxg` scripts, is at https://github.com/kscarfi/ux-grandmaster.
-
-| Command | Use it for |
+| Measurement | Use it for |
 |---|---|
-| `scan` | Likely UX and accessibility problems in a codebase, with file and line, plus the platform guidelines that apply |
-| `figma` | Reads a Figma file through the REST API when no Figma MCP server is connected |
-| `contrast` | WCAG 2.2 ratio and APCA for colors, token files or a list of pairs |
-| `axe` | axe-core accessibility checks in a real browser |
-| `screenshot` | PNG renders at several widths, to look at before saying done |
-| `funnel`, `cohort`, `ab-test` | Funnel conversion, retention, experiment results and sample size |
-| `sources` | Research source log with date and triangulation checks |
-| `decision` | Decision log in `design/decisions.md` |
-| `library` | Search the user's own design library, with page citations |
-
+| Code scan | Likely UX and accessibility problems in a codebase, with file and line, plus the platform guidelines that apply |
+| Contrast | WCAG 2.2 ratio and APCA for colors, token files or a list of pairs |
+| axe-core | Automated accessibility checks in a real browser |
+| Screenshots | Renders at several widths, to look at before saying done |
+| Funnel, cohort, A/B test | Funnel conversion, retention, experiment results and sample size |
+| Source log | Research sources with date and triangulation checks |
+| Decision log | Decisions in `design/decisions.md` |
 
 ## 7. The user's design library
 
-If the user has a design library and the full edition's `uxg library` is installed, search it when a decision needs a principle or a source. Cite title and page. Paraphrase; quote at most a sentence. Never paste library text into files the user will commit, publish or share.
+If the user has a design library and a way to search it, search it when a decision needs a principle or a source. Cite title and page. Paraphrase; quote at most a sentence. Never paste library text into files the user will commit, publish or share.
 
 ## 8. Platform notes
 

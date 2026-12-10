@@ -4,7 +4,6 @@ description: Works with any design tool connected through MCP or an API - Penpot
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Working with design tools
@@ -48,4 +47,4 @@ Only when the user asked for changes and a write tool exists:
 
 ## 5. Claude Design and other AI canvases
 
-Treat generated canvases like any other design: install or reference the design system first (`designing-on-canvas`), then refine (`refining-generated-designs`), critique (`critiquing-designs`) and audit (`auditing-accessibility`) before presenting.
+Treat generated canvases like any other design: load or reference the design system first (`designing-on-canvas`), then refine (`refining-generated-designs`), critique (`critiquing-designs`) and audit (`auditing-accessibility`) before presenting.

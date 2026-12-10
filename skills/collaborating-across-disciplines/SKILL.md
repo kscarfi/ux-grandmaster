@@ -4,7 +4,6 @@ description: Helps designers work well with every partner - product managers, en
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Collaborating across disciplines
@@ -18,7 +17,7 @@ Run a short kickoff with product, engineering and design (and research, content 
 - The problem, the users and the success metric (`framing-design-problems`), agreed by all.
 - Constraints: time, technology, legal, brand.
 - Roles: who decides what. A simple split works for most teams: product owns *what and why* and the priority, design owns *how it works and feels for users*, engineering owns *how it is built* and its feasibility, and the trio decides scope together. Write exceptions down.
-- How you will work: check-in rhythm, where work is shared, how decisions are logged (`uxg decision`).
+- How you will work: check-in rhythm, where work is shared, how decisions are logged.
 
 ## 2. With product managers
 
@@ -32,7 +31,7 @@ Run a short kickoff with product, engineering and design (and research, content 
 - Involve an engineer during exploration; feasibility surprises at handoff are expensive.
 - Design with the real components and tokens (`designing-with-design-systems`); ask what is cheap and what is costly.
 - Hand off with every state, responsive rules and acceptance criteria (`preparing-handoff`), then stay available: pair on tricky parts instead of throwing files over a wall.
-- Review the build before release with a design QA pass against the acceptance criteria; file issues with screenshots and severity. For a running app, `reviewing-ux-in-code` and `uxg scan` help both sides.
+- Review the build before release with a design QA pass against the acceptance criteria; file issues with screenshots and severity. For a running app, `reviewing-ux-in-code` and a scan of the code help both sides.
 - Respect engineering constraints, and explain user impact when a shortcut would hurt people.
 
 ## 4. With other partners

@@ -4,7 +4,6 @@ description: Helps set up and improve DesignOps - how a design team works, gets 
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Running design operations
@@ -56,7 +55,7 @@ Examples of changes that fit:
 
 ## 4. Templates
 
-Offer ready-to-use artifacts when they fit: intake form, critique agenda, design review checklist, decision log (`uxg decision`), project kickoff agenda, handoff checklist, tool inventory with owners and costs, team health survey. Write them in the team's language and keep each to one page.
+Offer ready-to-use artifacts when they fit: intake form, critique agenda, design review checklist, decision log, project kickoff agenda, handoff checklist, tool inventory with owners and costs, team health survey. Write them in the team's language and keep each to one page.
 
 ## 5. Measure and revisit
 

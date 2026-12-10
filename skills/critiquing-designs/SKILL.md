@@ -4,21 +4,20 @@ description: Gets an independent, severity-ranked critique of a design from a re
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Critiquing designs
 
 A designer cannot see their own blind spots. The critique comes from fresh eyes, is ranked by severity, and every issue comes with a principle and a fix.
 
-> **Measuring:** this edition has no helper scripts. Where a step says `uxg <command>`, do the same measurement with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. The full edition, with the `uxg` scripts, is at https://github.com/kscarfi/ux-grandmaster.
+> **Measuring:** this edition has no helper scripts. Measure with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. Never state a number you did not measure.
 
 ## 1. Gather what the reviewer needs, and nothing else
 
-- **The design, as the user would see it.** Rendered screenshots at mobile and desktop widths (`uxg screenshot <file-or-url>`), Figma screenshots, or the files themselves. Prefer images over code: users see pixels.
+- **The design, as the user would see it.** Rendered screenshots at mobile and desktop widths, Figma screenshots, or the files themselves. Prefer images over code: users see pixels.
 - **The brief:** who it is for, the job, the success metric (from `design/brief.md` or the framing).
 - **The design system,** if there is one: where its rules live (DESIGN.md, docs, tokens).
-- **The user's library,** if set up: the reviewer may search it with `uxg library search`.
+- **The user's library,** if set up: the reviewer may search it.
 
 Do **not** pass your own reasoning, your design rationale or what you think is good about it. The reviewer judges the result, not the intent.
 
@@ -64,7 +63,7 @@ Rules for the report:
 ## 4. Gate
 
 - **Any Critical issue open:** stop. Fix it, then run the critique again on the new version.
-- **High issues:** fix them, or get the user's explicit agreement to defer each one, and log that with `uxg decision add`.
+- **High issues:** fix them, or get the user's explicit agreement to defer each one, and log that in the decision log.
 - Then continue to `auditing-accessibility` and `verifying-before-handoff`.
 
 When a stakeholder or the user responds to the critique, use `receiving-design-feedback`.

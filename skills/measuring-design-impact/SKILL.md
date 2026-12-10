@@ -4,14 +4,13 @@ description: Plans how to measure whether a design change worked. Use when the u
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Measuring design impact
 
 A design is a hypothesis until the numbers say otherwise. Decide how you will judge it before it ships, so the result cannot be argued into a success afterwards.
 
-> **Measuring:** this edition has no helper scripts. Where a step says `uxg <command>`, do the same measurement with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. The full edition, with the `uxg` scripts, is at https://github.com/kscarfi/ux-grandmaster.
+> **Measuring:** this edition has no helper scripts. Measure with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. Never state a number you did not measure.
 
 ## 1. Metrics
 
@@ -37,18 +36,16 @@ Note any tracking change in the same period: it can fake a result.
 
 - **A/B test** when traffic allows and the change can be split. Compute the sample size, do not guess it:
 
-  ```bash
-  uxg ab-test --plan --baseline 0.59 --mde 0.03
-  ```
+    For example: baseline conversion 0.59, smallest change worth detecting 0.03.
 
-  State the baseline, the minimum detectable effect (absolute or `--relative`), alpha and power. Translate the result into duration from real daily traffic, rounded up to whole weeks.
+  State the baseline, the minimum detectable effect (absolute or relative), alpha and power. Translate the result into duration from real daily traffic, rounded up to whole weeks.
 - **Before and after** when a test is impossible. Compare equal periods, watch for seasonality and other launches, and say that the evidence is weaker.
 - **Qualitative** when traffic is too low: task success and time in moderated usability tests, with the number of participants stated.
 
 ## 4. Rules for the test
 
 - Fix the duration or stop rule before starting. Do not stop when it first looks significant.
-- Check the sample ratio first. `uxg ab-test --control <n>,<conversions> --variant <n>,<conversions>` stops on a mismatch.
+- Check the sample ratio first, and stop on a mismatch.
 - Run whole weeks. Watch for novelty effects in the first days.
 - Pre-register segments you will look at (for example device). Treat other segment findings as new hypotheses.
 - Report effect size with its interval, not only a p-value.

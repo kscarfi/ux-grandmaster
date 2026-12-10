@@ -4,7 +4,6 @@ description: Frames a design problem before any design work, the way a design le
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Framing design problems
@@ -66,7 +65,7 @@ Record the confirmed framing in the project, for example `design/brief.md`, so l
 
 ## When the user wants to skip framing
 
-If the user says "just design it", respect that. State your assumptions about users, job and success in three lines, mark them as assumptions, and continue. Add them to the decision log as `--evidence-type assumption` with a `--revisit` condition.
+If the user says "just design it", respect that. State your assumptions about users, job and success in three lines, mark them as assumptions, and continue. Add them to the decision log as assumptions with a revisit condition.
 
 ## When there is no way to ask
 

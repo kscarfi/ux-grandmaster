@@ -4,7 +4,6 @@ description: Maps task flows, information architecture and navigation before any
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Mapping flows and IA

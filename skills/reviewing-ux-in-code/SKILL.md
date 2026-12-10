@@ -4,14 +4,13 @@ description: Finds UX and accessibility problems in an app's source code and run
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Reviewing UX in code
 
 Most UX problems are visible in the code before anyone sees the screen: a missing loading state, a button with no label, an error message that shows a stack trace. Find them where they live, with file and line, then confirm them in the running app.
 
-> **Measuring:** this edition has no helper scripts. Where a step says `uxg <command>`, do the same measurement with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. The full edition, with the `uxg` scripts, is at https://github.com/kscarfi/ux-grandmaster.
+> **Measuring:** this edition has no helper scripts. Measure with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. Never state a number you did not measure.
 
 ## 1. Scope it
 
@@ -21,10 +20,10 @@ Find out who uses the app and for what, from the README, the code, or one questi
 
 ## 2. Scan
 
-Run `uxg scan <folder>` (add `--json` to process the results). It:
+Scan the code (a short script, a search, or by reading it). Look for what a scanner would:
 
-- detects the platforms (web, Apple platforms, Android and its form factors, XR headsets, Flutter, React Native) and lists their official guidelines;
-- flags candidates: missing labels and names, placeholder labels, click handlers on non-buttons, removed focus outlines, disabled zoom, tiny text, raw errors shown to users, missing loading, error and empty states, destructive actions without confirmation, small touch targets, fixed font sizes, and more (`uxg scan --rules` lists them).
+- the platforms (web, Apple platforms, Android and its form factors, XR headsets, Flutter, React Native) and their official guidelines;
+- candidates: missing labels and names, placeholder labels, click handlers on non-buttons, removed focus outlines, disabled zoom, tiny text, raw errors shown to users, missing loading, error and empty states, destructive actions without confirmation, small touch targets, fixed font sizes, and more (a scan of the code lists them).
 
 Every scan finding is a candidate. Open the file, read the context, and keep it only if it is real. Note false positives in one line so the user trusts the rest.
 
@@ -46,7 +45,7 @@ Use `following-platform-guidelines` for every platform the scan detected. Platfo
 
 ## 5. Look at it running
 
-If the app can run locally, render it and look: `uxg screenshot <url> --widths 360,768,1280`, `uxg axe <url>`. Check the scan's candidates on screen, and look for what code cannot show: visual hierarchy, crowding, alignment, contrast in context. For native apps, use the simulator or emulator screenshots you can take, or ask the user for them.
+If the app can run locally, render it and look: screenshots at 360, 768 and 1280 px, an axe-core check. Check the scan's candidates on screen, and look for what code cannot show: visual hierarchy, crowding, alignment, contrast in context. For native apps, use the simulator or emulator screenshots you can take, or ask the user for them.
 
 If nothing can run, say the review is code-only.
 
@@ -74,4 +73,4 @@ Then the full table:
 
 ## 8. Offer to fix
 
-Offer to apply the fixes, highest severity first, as small separate changes. After fixing, run `uxg scan` again and show the before and after counts, and re-take the screenshots. For visual polish beyond fixes, use `improving-ui`.
+Offer to apply the fixes, highest severity first, as small separate changes. After fixing, run a scan of the code again and show the before and after counts, and re-take the screenshots. For visual polish beyond fixes, use `improving-ui`.

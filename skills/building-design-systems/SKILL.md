@@ -4,14 +4,13 @@ description: Builds, extends or audits a design system - token architecture (pri
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Building design systems
 
 A design system is worth it when using an existing pattern a second time costs far less than designing it the first time. Build for that: easy to use correctly, hard to use wrongly, and kept up to date by checks, not goodwill.
 
-> **Measuring:** this edition has no helper scripts. Where a step says `uxg <command>`, do the same measurement with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. The full edition, with the `uxg` scripts, is at https://github.com/kscarfi/ux-grandmaster.
+> **Measuring:** this edition has no helper scripts. Measure with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. Never state a number you did not measure.
 
 ## 1. Audit first
 
@@ -25,10 +24,10 @@ Collect what exists: every color, font size, spacing value, radius, shadow and c
 | **Semantic** | `text.default`, `fill.surface.raised`, `space.lg` | Components and screens. |
 | **Component** (optional) | `button.primary.fill` | One component. |
 
-- Store tokens in the DTCG format (`$value`, `$type`, aliases in `{braces}`) and generate platform outputs (CSS variables, iOS, Android, Figma variables).
+- Store tokens in the DTCG format (value and type fields, aliases in braces) and generate platform outputs (CSS variables, iOS, Android, Figma variables).
 - Name semantic tokens by role and intent, not by appearance.
 - Themes and brands swap the semantic mapping; components never change.
-- Check every text and UI pair in every theme with `uxg contrast --tokens <file> --pairs <pairs.json>`. Fail the build on any WCAG 2.2 AA miss.
+- Check every text and UI pair in every theme with a contrast check of the token files. Fail the build on any WCAG 2.2 AA miss.
 
 ## 3. Components
 
@@ -46,7 +45,7 @@ AI agents build screens now. Give them:
 
 - `DESIGN.md`: principles, token rules, layout, copy, accessibility and a component list, generated from the source so it cannot drift.
 - A machine-readable component manifest: props, variants, rules and an example per component.
-- `llms.txt` pointing to the above.
+- An index file for agents that points to the above.
 - An MCP server with tools such as `get_tokens`, `get_component`, `search_components` and `validate_ui`, so agents can look up and check instead of guessing.
 
-The Leeward Design System (github.com/kscarfi/leeward-design-system) is a worked, open-source example of every layer above.
+The Leeward Design System, on the author's GitHub, is a worked, open-source example of every layer above.

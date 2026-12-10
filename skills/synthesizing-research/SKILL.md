@@ -4,7 +4,6 @@ description: Turns raw research into insights a team can act on. Use when the us
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Synthesizing research

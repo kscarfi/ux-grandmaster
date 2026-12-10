@@ -8,17 +8,17 @@ Look at every file, link and paste first. The input often decides the route bett
 
 | Input | Start with | Then, as needed |
 |---|---|---|
-| A figma.com link, Figma file or FigJam board | `designing-in-figma` | the skill for the user's goal: critique, accessibility, copy, handoff, code |
+| A Figma link, Figma file or FigJam board | `designing-in-figma` | the skill for the user's goal: critique, accessibility, copy, handoff, code |
 | A link or tool from Penpot, Sketch, Canva, Framer, Webflow, Storybook or another design tool | `working-with-design-tools` | same as Figma |
 | A screenshot or image of a UI | `critiquing-designs` | `auditing-accessibility`, `improving-ui` |
-| A URL of a live site or app | `reviewing-ux-in-code` (render it with `uxg screenshot`, run `uxg axe`) | `critiquing-designs`, `auditing-accessibility` |
+| A URL of a live site or app | `reviewing-ux-in-code` (render it with screenshots, run an axe-core check) | `critiquing-designs`, `auditing-accessibility` |
 | A code repository, pull request or diff with UI | `reviewing-ux-in-code` | `improving-ui`, `following-platform-guidelines` |
 | Interview notes, transcripts, usability test notes, survey answers, support tickets, app reviews | `synthesizing-research` | `writing-design-briefs` |
 | A CSV, analytics export or event log | `analyzing-ux-data` | `measuring-design-impact` |
-| A/B test numbers | `analyzing-ux-data` (`uxg ab-test`) | `measuring-design-impact` |
+| A/B test numbers | `analyzing-ux-data` (an A/B test calculation) | `measuring-design-impact` |
 | A PRD, brief, ticket or requirements doc | `framing-design-problems` (check it against the framing questions) | `writing-design-briefs`, `mapping-flows-and-ia` |
 | A design spec or handoff doc | `preparing-handoff` (check completeness) | `designing-all-states` |
-| Token files, a DESIGN.md, a component library | `designing-with-design-systems` or `building-design-systems` | `auditing-accessibility` (`uxg contrast --tokens`) |
+| Token files, a DESIGN.md, a component library | `designing-with-design-systems` or `building-design-systems` | `auditing-accessibility` (a contrast check of the token files) |
 | A list of UI strings, a copy deck, a locale file | `writing-ux-copy` | |
 | A user flow, sitemap or journey | `mapping-flows-and-ia` | `critiquing-designs` |
 | An org chart, team plan or job description | `leading-design-teams` | `growing-design-careers`, `running-design-operations` |

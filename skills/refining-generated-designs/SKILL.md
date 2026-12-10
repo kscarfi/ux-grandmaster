@@ -4,18 +4,17 @@ description: The quality gate every AI-generated design output passes before any
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Refining generated designs
 
 Generated designs fail in predictable ways: they look plausible at first glance, then break on real content, ignore the design system, skip states and lean on visual clichés. Nothing generated reaches the user until it passes this gate.
 
-> **Measuring:** this edition has no helper scripts. Where a step says `uxg <command>`, do the same measurement with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. The full edition, with the `uxg` scripts, is at https://github.com/kscarfi/ux-grandmaster.
+> **Measuring:** this edition has no helper scripts. Measure with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. Never state a number you did not measure.
 
 ## 1. Render and look
 
-- **HTML, artifacts and prototypes:** `uxg screenshot <file-or-url> --widths 360,768,1280` (add `--theme dark` when supported) and open each image.
+- **HTML, artifacts and prototypes:** screenshots at 360, 768 and 1280 px (add the dark theme when supported) and open each image.
 - **Figma, Claude Design and other canvases:** take a screenshot of every frame with the tool you have.
 - **Slides and documents:** render or export each page.
 
@@ -42,7 +41,7 @@ Go through every item. Fix failures, then render again.
 - [ ] Clear hierarchy: the most important thing is seen first; one primary action per view.
 
 **Accessibility**
-- [ ] `uxg contrast` passes for every text and UI color pair; `uxg axe` passes for coded output.
+- [ ] A contrast check passes for every text and UI color pair; an axe-core check passes for coded output.
 - [ ] Every control has a visible label or an accessible name; focus is visible; color is never the only signal.
 
 **Taste**

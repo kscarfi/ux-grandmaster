@@ -4,7 +4,6 @@ description: Prepares a developer handoff spec that leaves nothing to guess. Use
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Preparing handoff

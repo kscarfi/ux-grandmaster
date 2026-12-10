@@ -4,7 +4,6 @@ description: Helps design leaders and executives build and run design teams - te
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Leading design teams

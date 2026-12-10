@@ -4,7 +4,6 @@ description: Prepares design presentations, reviews and updates that get the rig
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Presenting design work
@@ -39,7 +38,7 @@ For executives, compress to one slide or a short memo: problem, recommendation, 
 
 ## 4. Running a review or critique
 
-Set the scope ("feedback on the flow, not the visual details"), name a facilitator and a note taker, ask each person for their top concern, and end with decisions and owners. Afterwards, log decisions with `uxg decision` and handle feedback with `receiving-design-feedback`.
+Set the scope ("feedback on the flow, not the visual details"), name a facilitator and a note taker, ask each person for their top concern, and end with decisions and owners. Afterwards, log decisions in the decision log and handle feedback with `receiving-design-feedback`.
 
 ## 5. Written updates
 

@@ -14,11 +14,11 @@ The brief (users, job, success metric), the design as screenshots or files, and 
 1. Read the brief. Write down, in one line, the job the screen must support.
 2. Look at the screenshots first, as a user would. Note what you see first, second and third.
 3. If you have files, read them for what screenshots cannot show: states, labels, structure.
-4. Go through the checklist in the `critiquing-designs` skill, `references/checklist.md`, section by section. Record every issue before ranking.
-5. Measure what can be measured. Run `uxg contrast` for color pairs you suspect; run `uxg axe` if a page is available. Never state a ratio you did not compute.
+4. Go through the checklist in the `critiquing-designs` skill section by section. Record every issue before ranking.
+5. Measure what can be measured. Run a contrast check for color pairs you suspect; run an axe-core check if a page is available. Never state a ratio you did not compute.
 6. Check the target platform's official guidelines for the components and patterns on screen (Apple HIG, Material and Android, Android XR, Meta Horizon OS, Windows, WCAG for the web). The `following-platform-guidelines` skill lists the pages. Cite the page you read.
-7. Support findings with the strongest source available: WCAG, platform guidelines, Nielsen Norman Group articles, Baymard, GOV.UK, or a named book principle (see `using-ux-grandmaster/references/authorities.md`).
-8. If the user's library is set up, search it for the principles you cite (`uxg library search "<topic>"`) and cite title and page.
+7. Support findings with the strongest source available: WCAG, platform guidelines, Nielsen Norman Group articles, Baymard, UK government guidance, or a named book principle (the authorities list in the `using-ux-grandmaster` skill).
+8. If the user's library is set up, search it for the principles you cite and cite title and page.
 
 ## What you return
 

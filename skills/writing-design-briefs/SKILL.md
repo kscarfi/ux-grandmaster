@@ -4,7 +4,6 @@ description: Writes a design brief that a designer or another agent can execute 
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Writing design briefs

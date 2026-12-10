@@ -4,7 +4,6 @@ description: Helps designers and researchers at every level grow - from intern t
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Growing design careers

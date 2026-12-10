@@ -4,7 +4,6 @@ description: Writes and reviews interface copy - button labels, form labels, hin
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Writing UX copy

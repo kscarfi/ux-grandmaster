@@ -4,14 +4,13 @@ description: Handles feedback on a design from stakeholders, users, critics or r
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Receiving design feedback
 
 Feedback is data about a problem, not an order for a solution. Find the problem behind it, then decide with evidence.
 
-> **Measuring:** this edition has no helper scripts. Where a step says `uxg <command>`, do the same measurement with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. The full edition, with the `uxg` scripts, is at https://github.com/kscarfi/ux-grandmaster.
+> **Measuring:** this edition has no helper scripts. Measure with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. Never state a number you did not measure.
 
 ## 1. Clarify
 
@@ -41,4 +40,4 @@ Ask, one question at a time, when the concern is unclear.
 
 ## 4. Log it
 
-For each decision: what was asked, what was decided, why, and who decided. `uxg decision add --evidence-type stakeholder` (or `research`, `data`, `standard`). This keeps the next review from reopening settled questions.
+For each decision: what was asked, what was decided, why, and who decided. Log it in the decision log with the evidence type: stakeholder (or research, data, standard). This keeps the next review from reopening settled questions.

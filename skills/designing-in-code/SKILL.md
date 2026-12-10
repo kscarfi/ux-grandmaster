@@ -4,14 +4,13 @@ description: Designs screens and prototypes directly in code - semantic HTML, CS
 license: MIT
 metadata:
   author: Kemal Salih Carfi
-  project: https://github.com/kscarfi/ux-grandmaster
 ---
 
 # Designing in code
 
 Code is a design surface. Build it so it looks right, works for everyone and survives real content.
 
-> **Measuring:** this edition has no helper scripts. Where a step says `uxg <command>`, do the same measurement with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. The full edition, with the `uxg` scripts, is at https://github.com/kscarfi/ux-grandmaster.
+> **Measuring:** this edition has no helper scripts. Measure with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. Never state a number you did not measure.
 
 ## 1. Before writing code
 
@@ -47,6 +46,6 @@ Add a simple way to see each state: a state switcher in a prototype, URL paramet
 
 ## 6. Check
 
-- `uxg screenshot <file> --widths 360,768,1280` and look at the images.
-- `uxg axe <file>` and `uxg contrast` for new color pairs.
+- Screenshots at 360, 768 and 1280 px and look at the images.
+- An axe-core check and a contrast check for new color pairs.
 - Then `critiquing-designs` and `verifying-before-handoff`.
