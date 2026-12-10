@@ -9,7 +9,8 @@
 //      Agent Skills spec compliance and file references inside each skill folder.
 //      Runs when the package is installed (npm install).
 //   3. claude plugin validate --strict on the full plugin, and
-//      --profile directory --strict on the Claude directory edition.
+//      --profile directory --strict on the Claude directory edition, after
+//      the build has checked its file and text rules.
 //
 // Usage: node scripts/check-platforms.mjs
 

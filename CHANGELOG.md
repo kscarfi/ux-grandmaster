@@ -7,6 +7,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 ### Fixed
 
 - The Claude directory edition puts the short commands in `commands/` instead of `.claude-plugin/commands/`. The directory refused 1.2.0 because it accepts no file in `.claude-plugin/` but the manifest from organizations that are not Verified. `check-platforms` now checks the directory's file rules (location, type, nothing extra in `.claude-plugin/`), which `claude plugin validate --profile directory` does not.
+- The Claude directory edition is plain text throughout. The directory's automatic policy check refused 1.2.0 for commands and web addresses in skill and agent text. The build now describes each `uxg` command as the measurement it makes, names sources instead of linking them, drops the README install line, command-line options, `$ARGUMENTS` (Claude Code appends the arguments without it) and file names such as `AGENTS.md`, and leaves out `writing-grandmaster-skills`, which runs the eval suite this edition does not ship. The build fails if any such text remains.
 
 ## [1.2.0] - 2026-12-07
 

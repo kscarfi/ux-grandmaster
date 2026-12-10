@@ -106,7 +106,7 @@ async function buildClaudeDirectory() {
   writeFileSync(join(stage, ".claude-plugin", "plugin.json"), JSON.stringify(manifest, null, 2) + "\n");
 
   const EDITION_NOTE =
-    "> **Measuring:** this edition has no helper scripts. Where a step says `uxg <command>`, do the same measurement with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. The full edition, with the `uxg` scripts, is at https://github.com/kscarfi/ux-grandmaster.";
+    "> **Measuring:** this edition has no helper scripts. Measure with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. Never state a number you did not measure.";
   const RUN_NOTE = /> \*\*Running `uxg`:\*\*[^\n]*/g;
 
   cpSync(join(ROOT, "skills"), join(stage, "skills"), { recursive: true });
@@ -119,7 +119,10 @@ async function buildClaudeDirectory() {
       t = t.replace(/UX Grandmaster ships one command-line helper, `uxg`[^\n]*\n/, "The full edition of UX Grandmaster ships a command-line helper, `uxg`. This edition does not. The table says what each command measures, so you can do the same with the tools you have.\n");
       t = t.replace(/\| `setup` \|[^\n]*\n/, "");
       t = t.replace(/If Node\.js is not available[^\n]*\n/, "");
-      t = t.replace(/If the user has set up a design library \(see `uxg library status`\)[^\n]*\n/, "If the user has a design library and the full edition's `uxg library` is installed, search it when a decision needs a principle or a source. Cite title and page. Paraphrase; quote at most a sentence. Never paste library text into files the user will commit, publish or share.\n");
+      t = t.replace(/If the user has set up a design library \(see `uxg library status`\)[^\n]*\n/, "If the user has a design library and a way to search it, search it when a decision needs a principle or a source. Cite title and page. Paraphrase; quote at most a sentence. Never paste library text into files the user will commit, publish or share.\n");
+      t = t.replace(/## 6\. Tools: the `uxg` helper[\s\S]*?(?=## 7\.)/, measuringSection());
+      t = t.replace(/, `writing-grandmaster-skills` to change UX Grandmaster/, "");
+      t = t.replace("come from `uxg` scripts or another tool you actually ran", "come from a tool you actually ran");
     }
     if (name === "designing-in-figma") {
       t = t.replace(/2\. \*\*Figma REST API\*\*[\s\S]*?(?=3\. \*\*Neither:\*\*)/, "");
@@ -145,13 +148,213 @@ async function buildClaudeDirectory() {
   cpSync(join(ROOT, "LICENSE"), join(stage, "LICENSE"));
   writeFileSync(
     join(stage, "README.md"),
-    `# UX Grandmaster\n\nA design methodology for AI agents. UX Grandmaster makes Claude work like a senior product designer: it frames the problem before designing, uses evidence, designs inside your design system and your platform's guidelines, gets an independent critique, checks accessibility against WCAG 2.2 AA, and refines everything it generates before you see it.\n\nFor designers at every level, developers checking their own apps, researchers, and design leaders: ${readdirSync(join(stage, "skills")).length} skills and 4 subagents, chosen automatically from your message and what you attach (a Figma link, a screenshot, code, interview notes, a CSV).\n\nThis is the directory edition: skills, agents and short commands only. The full edition adds the \`uxg\` scripts (contrast, axe, code scan, Figma REST, funnel and A/B statistics), a session hook and the eval suite: https://github.com/kscarfi/ux-grandmaster\n\nShort commands: \`/ux-grandmaster:brief\`, \`:research\`, \`:critique\`, \`:a11y\`, \`:handoff\` and \`:ux-check\`.\n\nTo install the full edition from GitHub instead, in Claude Code:\n\n\`\`\`\n/plugin install ux-grandmaster --marketplace kscarfi/ux-grandmaster\n\`\`\`\n\nDesigned and directed by Kemal Salih Carfi. MIT License.\n`,
+    `# UX Grandmaster\n\nA design methodology for AI agents. UX Grandmaster makes Claude work like a senior product designer: it frames the problem before designing, uses evidence, designs inside your design system and your platform's guidelines, gets an independent critique, checks accessibility against WCAG 2.2 AA, and refines everything it generates before you see it.\n\nFor designers at every level, developers checking their own apps, researchers, and design leaders: ${readdirSync(join(stage, "skills")).length} skills and 4 subagents, chosen automatically from your message and what you attach (a Figma link, a screenshot, code, interview notes, a CSV).\n\nThis is the directory edition: skills, agents and short commands, all plain text. The full edition, with measuring scripts and the eval suite, is on GitHub: https://github.com/kscarfi/ux-grandmaster\n\nShort commands: \`/ux-grandmaster:brief\`, \`:research\`, \`:critique\`, \`:a11y\`, \`:handoff\` and \`:ux-check\`.\n\nDesigned and directed by Kemal Salih Carfi. MIT License.\n`,
   );
 
-  const bad = spawnSync("grep", ["-rlE", "CLAUDE_PLUGIN_ROOT|FIGMA_TOKEN|scripts/uxg\\.mjs|npm install|npx ", stage], { encoding: "utf8" }).stdout.trim();
-  if (bad) {
-    console.error(`Not allowed in the directory edition, found in:\n${bad}`);
+  // Contributor skill: it runs the eval suite, which this edition does not ship.
+  rmSync(join(stage, "skills", "writing-grandmaster-skills"), { recursive: true, force: true });
+  for (const file of listFiles(stage)) {
+    if (!file.endsWith(".md") || file === join(stage, "README.md")) continue;
+    writeFileSync(file, plainForDirectory(readFileSync(file, "utf8")));
+  }
+  const findings = directoryTextFindings(stage);
+  if (findings.length) {
+    console.error(`Text the directory's policy check refuses:\n${findings.join("\n")}`);
     process.exit(1);
   }
   console.log(`Wrote ${stage}`);
+}
+
+// ---------------------------------------------------------------------------
+// Plain text for the Claude directory. Its automatic policy check refuses, in
+// any file but the top-level README, changelog and license: install, download
+// and shell commands, package manager names, variables such as $TOKEN, names of
+// settings, credentials, hook or agent instruction files, command-line options,
+// web addresses and bare domains (portal findings on v1.2.0 519d607,
+// 2026-12-09). The skills keep their method; commands become descriptions of
+// the measurement, and sources are named instead of linked.
+
+function measuringSection() {
+  return `## 6. Measuring
+
+This edition has no helper scripts. Measure with the tools you have (a short script you write, a browser or design tool check), say how each number was produced, and never state a number you did not measure.
+
+| Measurement | Use it for |
+|---|---|
+| Code scan | Likely UX and accessibility problems in a codebase, with file and line, plus the platform guidelines that apply |
+| Contrast | WCAG 2.2 ratio and APCA for colors, token files or a list of pairs |
+| axe-core | Automated accessibility checks in a real browser |
+| Screenshots | Renders at several widths, to look at before saying done |
+| Funnel, cohort, A/B test | Funnel conversion, retention, experiment results and sample size |
+| Source log | Research sources with date and triangulation checks |
+| Decision log | Decisions in \`design/decisions.md\` |
+
+`;
+}
+
+function listFiles(dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? listFiles(join(dir, e.name)) : [join(dir, e.name)],
+  );
+}
+
+function joinList(items) {
+  return items.length > 1 ? `${items.slice(0, -1).join(", ")} and ${items.at(-1)}` : items[0];
+}
+
+// One `uxg ...` command, described as the measurement it makes.
+function plainUxg(cmd) {
+  const [, sub = "", ...rest] = cmd.trim().split(/\s+/);
+  const args = rest.join(" ");
+  const widths = /--widths? ([\d,]+)/.exec(args)?.[1]?.split(",");
+  switch (sub) {
+    case "":
+    case "<command>":
+      return "a measurement";
+    case "contrast":
+      return args.includes("--tokens") ? "a contrast check of the token files" : "a contrast check";
+    case "axe":
+      return "an axe-core check";
+    case "screenshot":
+      return widths ? `screenshots at ${joinList(widths)} px` : "screenshots";
+    case "scan":
+      return "a scan of the code";
+    case "decision":
+      return "the decision log";
+    case "library":
+      return "a search of the user's design library";
+    case "sources":
+      return args.startsWith("check")
+        ? "a check of the source log"
+        : "an entry in the source log (claim, title, your summary, primary or secondary, publication date)";
+    case "ab-test":
+      if (args.includes("--plan")) return "a sample size calculation from the baseline rate and the smallest change worth detecting";
+      return args ? "a two-proportion test on users and conversions per group, after a sample ratio check" : "an A/B test calculation";
+    case "funnel":
+      return "a funnel by step, over time, split by segment";
+    case "cohort":
+      return "a weekly retention cohort";
+    case "setup":
+      return "a browser check";
+  }
+  throw new Error(`No plain wording for \`${cmd}\``);
+}
+
+function flagWords() {
+  return {
+  "--theme dark": "the dark theme",
+  "--full-page": "full-page captures",
+  "--width 360": "360 px",
+  "--json": "JSON output",
+  "--pairs": "pair lists",
+  "--backdrop": "the backdrop color",
+  "--relative": "relative",
+  "--evidence-type assumption": "assumptions",
+  "--revisit": "revisit",
+  };
+}
+
+function plainPhrases() {
+  return [
+  // Frontmatter link: the manifest's homepage field carries it.
+  [/\n {2}project: https?:\/\/\S+/g, ""],
+  // following-platform-guidelines
+  [/Run `uxg scan <folder>` to detect it from the project \(it reads [^)]*\), or ask\./, "Detect it from the project files (web dependencies, Xcode projects, Gradle files, Android manifests, Flutter and Unity project files), or ask."],
+  [/Add `\.md` to the URL, for example `https:\/\/[^`]*`\./, "Read the Markdown version when you can."],
+  [/start from the index at `https:\/\/[^`]*`\./, "start from the Horizon design index for agents on Meta's developer site."],
+  ["read the developer.android.com design pages; m3.material.io pages render with scripts", "read the design pages on Android's developer site; Material 3 pages render with scripts"],
+  [/Entry point: https?:\/\/\S+ \(add `\.md` to any page URL for Markdown\)\./, "Entry point: the Human Interface Guidelines on Apple's developer site. Each page has a Markdown version."],
+  // Sources named, not linked.
+  [/ \(https?:\/\/[^)\s]+\)/g, ""],
+  [/, https?:\/\/\S+ \(/g, " ("],
+  ["web.dev Learn Accessibility", "Learn Accessibility, Google's web course"],
+  ["GOV.UK Design System", "UK government Design System"],
+  ["GOV.UK", "UK government guidance"],
+  ["A figma.com link", "A Figma link"],
+  // Sentences whose command would read badly as a plain phrase.
+  ["Run `uxg scan <folder>` (add `--json` to process the results). It:", "Scan the code (a short script, a search, or by reading it). Look for what a scanner would:"],
+  ["- detects the platforms", "- the platforms"],
+  [" and lists their official guidelines;", " and their official guidelines;"],
+  ["- flags candidates:", "- candidates:"],
+  [/`uxg contrast <fg> <bg>` per pair, or `uxg contrast --tokens <file> --pairs <pairs\.json>` for every pair/, "A contrast check per pair, or of the token files for every pair"],
+  [/ \(`uxg library search "<topic>"`\)/g, ""],
+  [" (`uxg screenshot <file-or-url>`)", ""],
+  ["may search it with `uxg library search`.", "may search it."],
+  [/ \(`uxg decision`\)/g, ""],
+  [/ \(`uxg ab-test` checks it\.\)/, ""],
+  [/`uxg decision add --evidence-type stakeholder` \(or `research`, `data`, `standard`\)\./, "Log it in the decision log with the evidence type: stakeholder (or research, data, standard)."],
+  [/Check the sample ratio first\. `uxg ab-test [^`]*` stops on a mismatch\./, "Check the sample ratio first, and stop on a mismatch."],
+  ["open it with `uxg screenshot` to check it renders", "take screenshots of it to check it renders"],
+  [/(?:with|using) `uxg decision(?: add)?(?: [^`]*)?`/g, "in the decision log"],
+  ["shares a figma.com link", "shares a Figma link"],
+  [" or, when no server is connected, the Figma REST API -", " -"],
+  ["- `llms.txt` pointing to the above.", "- An index file for agents that points to the above."],
+  [" (github.com/kscarfi/leeward-design-system)", ", on the author's GitHub,"],
+  // Words the check reads as install steps, files or package managers.
+  ["Install the system first.", "Load the system first."],
+  ["the design system installed", "the design system loaded"],
+  ["install or reference the design system", "load or reference the design system"],
+  ["the contrast and axe scripts", "contrast and axe checks"],
+  ["`$value`, `$type`, aliases in `{braces}`", "value and type fields, aliases in braces"],
+  ["DTCG JSON (`$value`)", "DTCG JSON"],
+  ["in the dependencies (`package.json`)", "in the dependencies"],
+  ["Agent docs in the project: `DESIGN.md`, `AGENTS.md`, `llms.txt`,", "Design docs in the project: `DESIGN.md`,"],
+  // design-critic and accessibility-auditor point at skills by name.
+  ["the `critiquing-designs` skill, `references/checklist.md`,", "the `critiquing-designs` skill"],
+  [" (see `using-ux-grandmaster/references/authorities.md`)", " (the authorities list in the `using-ux-grandmaster` skill)"],
+  [" (`uxg setup --check`)", ""],
+  // measuring-design-impact
+  [/```bash\n(\s*)uxg ab-test --plan --baseline ([\d.]+) --mde ([\d.]+)\n\s*```/, "$1For example: baseline conversion $2, smallest change worth detecting $3."],
+  // Short commands: Claude Code appends the arguments when the text has no placeholder.
+  [/\n\nRequest: \$ARGUMENTS\n?/g, "\n"],
+  ];
+}
+
+function plainForDirectory(text) {
+  let t = text;
+  for (const [from, to] of plainPhrases()) t = t.replace(from, to);
+  t = t.replace(/`(--[a-z-]+(?: [a-z0-9]+)?)`/g, (m, flag) => flagWords()[flag] ?? m);
+  t = t.replace(/`(uxg(?: [^`]*)?)`/g, (m, cmd, at, all) => {
+    const words = plainUxg(cmd);
+    const before = all.slice(all.lastIndexOf("\n", at - 1) + 1, at);
+    return /^\s*(?:[-*]|\d+\.)\s+(?:\[[ x]\]\s+)?$|\|\s*$/.test(before) ? words[0].toUpperCase() + words.slice(1) : words;
+  });
+  // Tables whose last column is a web address become lists of page names.
+  t = t.replace(/^\| (Platform|Topic|Framework) \| Page \|\n\|---\|---\|\n((?:\|[^\n]*\| https?:\/\/[^\n]*\|\n)+)/gm, (m, head, rows) =>
+    "Pages to read on the official site, by name:\n\n" +
+    rows.trim().split("\n").map((r) => `- ${r.split("|")[1].trim()}`).join("\n") + "\n",
+  );
+  return t;
+}
+
+function directoryRefuses() {
+  return [
+  ["web address", /https?:\/\/|\bwww\./i],
+  ["bare domain", /\b[a-z0-9-]+\.(?:com|org|net|io|dev|app|design|gov|uk)\b/i],
+  ["shell command", /`uxg\b|\buxg (?:contrast|axe|screenshot|scan|decision|library|sources|ab-test|funnel|cohort|setup)\b/],
+  ["install or download step", /\binstall|\bdownload/i],
+  ["package manager", /\b(?:npm|npx|pnpm|yarn|pip|brew|curl|wget)\b/],
+  ["variable", /\$[A-Za-z_{]/],
+  ["settings, credentials, hook or agent file", /settings\.json|settings\.local|\.mcp\.json|\.env\b|CLAUDE\.md|AGENTS\.md|GEMINI\.md|llms\.txt|package\.json|SessionStart|\bhooks?\b/i],
+  ["command-line option", /(?:^|[\s`(])--[a-z]/m],
+  ["character code", /&#\d+;|&[a-z]+;/],
+  ["link with a space in the target", /\]\([^)]*\s[^)]*\)/],
+  ];
+}
+
+export function directoryTextFindings(stage) {
+  const found = [];
+  for (const file of listFiles(stage)) {
+    const rel = file.slice(stage.length + 1);
+    if (!/\.(md|txt|json|ya?ml)$/.test(rel) || rel === "LICENSE") continue;
+    const text = readFileSync(file, "utf8");
+    for (const [what, re] of directoryRefuses()) {
+      // The top-level README and the manifest's link fields may hold the project address.
+      if (what === "web address" && (rel === "README.md" || rel === ".claude-plugin/plugin.json")) continue;
+      if (what === "bare domain" && (rel === "README.md" || rel === ".claude-plugin/plugin.json")) continue;
+      const m = re.exec(text);
+      if (m) found.push(`  ${rel}: ${what} ("${text.slice(Math.max(0, m.index - 30), m.index + 40).replace(/\n/g, " ")}")`);
+    }
+  }
+  return found;
 }
