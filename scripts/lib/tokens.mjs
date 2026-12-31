@@ -3,6 +3,7 @@
 
 import { readFileSync } from "node:fs";
 import { dirname, extname, resolve } from "node:path";
+import { parseColor } from "./color.mjs";
 
 /** The name of the theme that :root, html, body and blocks without a selector give. */
 export const BASE = "base";
@@ -19,7 +20,7 @@ export const BASE = "base";
  * given, and `noTokens` the files that hold no token.
  * JSON: one theme. DTCG format ($value, with {group.token} aliases). Names are joined with ".".
  */
-export function loadThemes(files, { selector, unread, notFollowed, noTokens } = {}) {
+export function loadThemes(files, { selector, unread, notFollowed, noTokens, replaced } = {}) {
   const list = Array.isArray(files) ? files : [files];
   const sources = list.map((file) => {
     try {
@@ -31,15 +32,60 @@ export function loadThemes(files, { selector, unread, notFollowed, noTokens } = 
   const json = sources.filter((s) => s.type === "json").length;
   if (json && json < sources.length) throw new Error("Do not mix CSS and JSON token files in one check.");
   // Later files override earlier ones, like a theme file loaded after a base file.
-  if (!json) return cssThemes(sources, { selector, unread, notFollowed, noTokens });
+  if (!json) return cssThemes(sources, { selector, unread, notFollowed, noTokens, replaced });
   const raw = new Map();
+  const perFile = [];
+  const winning = new Map();
+  const modes = [];
   for (const s of sources) {
-    const tokens = parseDtcg(s.text, s.file);
+    const tokens = parseDtcg(s.text, s.file, modes);
     if (!tokens.size) noTokens?.push(s.file);
-    for (const [name, value] of tokens) raw.set(name, value);
+    perFile.push([s.file, tokens]);
+    for (const [name, value] of tokens) {
+      raw.set(name, value);
+      winning.set(name, [value, s.file]);
+    }
   }
+  replaced?.push(...replacedTokens(perFile, winning));
+  const lost = unreadModes(modes, raw);
+  if (lost.length && !unread) throw new Error(notRead(lost));
+  unread?.push(...lost);
   const no = () => false;
   return [{ name: BASE, tokens: new ResolvedTokens(raw, "dtcg"), changes: no, assumesRoot: no, rootWins: no, declares: (name) => raw.has(name) }];
+}
+
+/**
+ * The base tokens whose value in one file loses to a value in another file: { file, by, names }.
+ * Only the winning value is checked, which is a surprise when the two files are two themes.
+ * `perFile` has a [file, Map of name -> value] for each file, `winning` a [value, file] for each name.
+ */
+function replacedTokens(perFile, winning) {
+  const pairs = new Map();
+  for (const [file, tokens] of perFile) {
+    for (const [name, value] of tokens) {
+      const [best, by] = winning.get(name);
+      if (by === file || sameText(best) === sameText(value)) continue;
+      const key = JSON.stringify([file, by]);
+      if (!pairs.has(key)) pairs.set(key, { file, by, names: [] });
+      pairs.get(key).names.push(name);
+    }
+  }
+  return [...pairs.values()];
+}
+
+/** A value in one notation, so that #FFF, #ffffff and rgb(255 255 255) are the same. */
+function sameText(value) {
+  return colorKey(value) ?? value.toLowerCase().replace(/\s+/g, "");
+}
+
+/** The channels of a color as text, or null when the text is not a color. */
+function colorKey(text) {
+  try {
+    const { r, g, b, a } = parseColor(text);
+    return [r, g, b, a].map((n) => n.toFixed(3)).join();
+  } catch {
+    return null;
+  }
 }
 
 /** The tokens of the base theme, or of the first theme that `selector` keeps. */
@@ -86,7 +132,7 @@ class ResolvedTokens {
 // ---------------------------------------------------------------------------
 
 /** One theme for the base and for every scope that declares a custom property. */
-function cssThemes(sources, { selector, unread, notFollowed = [], noTokens = [] }) {
+function cssThemes(sources, { selector, unread, notFollowed = [], noTokens = [], replaced }) {
   const file = { layers: new Map(), declarations: [], blocks: [] }; // layers: path -> place in the layer order
   const lost = [];
   for (const source of sources) {
@@ -98,6 +144,7 @@ function cssThemes(sources, { selector, unread, notFollowed = [], noTokens = [] 
     };
     for (const css of cssOf(source, report)) parseCss(css, file, report);
     if (file.declarations.length === declared && lost.length === before) noTokens.push(source.file);
+    for (const d of file.declarations.slice(declared)) d.file = source.file;
   }
   const scopes = new Map();
   for (const d of file.declarations) {
@@ -160,6 +207,16 @@ function cssThemes(sources, { selector, unread, notFollowed = [], noTokens = [] 
     }
     return [...out.values()].sort((a, b) => a.order - b.order);
   };
+  if (replaced && sources.length > 1) {
+    const base = all.filter((s) => s.selector.base && !s.conditions.size).flatMap((s) => s.declarations);
+    const valuesIn = (file) => new Map(winners(base.filter((d) => d.file === file)).map((d) => [d.name, d.value]));
+    replaced.push(
+      ...replacedTokens(
+        [...new Set(sources.map((s) => s.file))].map((file) => [file, valuesIn(file)]),
+        new Map(winners(base).map((d) => [d.name, [d.value, d.file]])),
+      ),
+    );
+  }
   /**
    * The tokens on the innermost element of a scope, read from the root element inward. What
    * one element sets arrives at the elements inside it as a finished value. With `asRoot`
@@ -271,7 +328,9 @@ export function notRead(lost) {
   return [
     `NOT READ: ${lost.length} part(s) of the token files. This check is incomplete, so do not report it as a pass.`,
     ...lost.map((l) => `- ${l}`),
-    `Look for a // comment in a .css file, a missing semicolon, or Sass, Less or Stylus code that only a compiler can read. Compile such a file to CSS first.`,
+    ...(lost.every((l) => l.includes("$extensions"))
+      ? []
+      : [`Look for a // comment in a .css file, a missing semicolon, or Sass, Less or Stylus code that only a compiler can read. Compile such a file to CSS first.`]),
   ].join("\n");
 }
 
@@ -778,8 +837,9 @@ function reach(rule, scope) {
  * and an alias may be a JSON pointer: { "$ref": "#/palette/gray/$value" }.
  * A color in any other shape stays in the map, so that the caller reports it as not measured.
  * https://www.designtokens.org/tr/2025.10/color/
+ * `modes` collects the tokens with a "mode" or "modes" in $extensions: { file, name, own, values }.
  */
-export function parseDtcg(text, file = "tokens") {
+export function parseDtcg(text, file = "tokens", modes = []) {
   let data;
   try {
     data = JSON.parse(text);
@@ -794,6 +854,8 @@ export function parseDtcg(text, file = "tokens") {
       const v = "$value" in node ? node.$value : { $ref: node.$ref };
       const text = typeof v === "string" || typeof v === "number" ? String(v) : colorObjectToCss(v, type);
       if (text !== null) out.set(path.join("."), text);
+      const values = text !== null && (type ?? "color") === "color" ? modeValues(node.$extensions) : [];
+      if (values.length) modes.push({ file, name: path.join("."), own: text, values });
       return;
     }
     for (const [k, child] of Object.entries(node)) {
@@ -802,6 +864,45 @@ export function parseDtcg(text, file = "tokens") {
   };
   walk(data, []);
   return out;
+}
+
+/** The values of a "mode" or "modes" in $extensions, as text. */
+function modeValues(extensions) {
+  if (!extensions || typeof extensions !== "object") return [];
+  return Object.entries(extensions).flatMap(([key, value]) => {
+    if (!value || typeof value !== "object") return [];
+    if (!/^modes?$/i.test(key)) return modeValues(value);
+    return Object.values(value)
+      .map((v) => v?.$value ?? v)
+      .map((v) => (typeof v === "string" ? v : colorObjectToCss(v)))
+      .filter(Boolean);
+  });
+}
+
+/** What to say about modes that give a color token another color. They are not read, so a theme is missing. */
+function unreadModes(modes, raw) {
+  const all = new Map(raw);
+  const keyOf = (i, j) => `mode ${i} ${j}`;
+  modes.forEach(({ own, values }, i) => [own, ...values].forEach((text, j) => all.set(keyOf(i, j), text)));
+  const tokens = new ResolvedTokens(all, "dtcg");
+  /** null for what is not a color, such as the name of a mode. An alias nobody can follow counts as another color. */
+  const colorAt = (i, j) => {
+    try {
+      return colorKey(tokens.get(keyOf(i, j)));
+    } catch {
+      return "unknown";
+    }
+  };
+  const names = new Map(); // file -> token names
+  modes.forEach(({ file, name, values }, i) => {
+    const own = colorAt(i, 0);
+    if (own === null || !values.some((_, j) => ![null, own].includes(colorAt(i, j + 1)))) return;
+    names.set(file, [...(names.get(file) ?? []), name]);
+  });
+  return [...names].map(
+    ([file, list]) =>
+      `${file}: the modes in $extensions of ${list.slice(0, 3).join(", ")}${list.length > 3 ? ` and ${list.length - 3} more` : ""}. Give each mode as a file of its own`,
+  );
 }
 
 /** An object value as CSS color text or an alias. Null when it is not a color (a shadow, a font). */

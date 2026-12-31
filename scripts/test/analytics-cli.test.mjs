@@ -218,6 +218,12 @@ test("funnel refuses a step that never occurs, and lists the events of the file"
   assert.match(near.stderr, /No event is named "View"\. Did you mean "view"\?/);
   assert.match(near.stderr, /No event is named "add to  cart"\. Did you mean "Add to Cart"\?/);
   assert.match(run("funnel", csv, "--steps", "view,PAID").stderr, /Did you mean "Paid" or "paid"\?/);
+  // Typing mistakes too, but no step that is merely similar.
+  assert.match(run("funnel", csv, "--steps", "veiw,paid").stderr, /No event is named "veiw"\. Did you mean "view"\?/);
+  assert.match(run("funnel", csv, "--steps", "view,add to crt").stderr, /Did you mean "Add to Cart"\?/);
+  assert.doesNotMatch(run("funnel", csv, "--steps", "view,refund").stderr, /Did you mean/);
+  const other = tmp("o.csv", "user_id,event\n1,step_1\n1,step_2\n1,unsubscribe\n");
+  for (const step of ["step_3", "subscribe"]) assert.doesNotMatch(run("funnel", other, "--steps", `step_1,${step}`).stderr, /Did you mean/, step);
 });
 
 test("funnel caps the list of event names", () => {

@@ -29,6 +29,10 @@ Individual contributor and manager tracks should reach the same seniority. Manag
 
 Ask what the person does today and what they want. Compare with the next level's scope and name two or three gaps with concrete actions, for example "run the next kickoff", "own the research plan for the onboarding redesign", "present to the leadership team once this quarter". Pair each with a way to get feedback.
 
+**Promotion.** The case is work already done at the next level: two or three projects, the person's own part in each, the effect, and who can confirm it. Agree with the manager early on which evidence is missing, and give it time to happen.
+
+**Mentoring.** One goal at a time, chosen by the mentee. Ask before advising, work on something real together, and end each session with one thing to try.
+
 ## 3. Feedback
 
 Specific, about the work and its effect, with a suggestion: "In the review, the trade-offs were clear, but the success metric was missing, so the PM could not compare options. Next time open with the metric." Ask for feedback the same way: name what you want feedback on.

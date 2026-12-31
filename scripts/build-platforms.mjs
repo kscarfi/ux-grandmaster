@@ -60,7 +60,7 @@ const COMMANDS = {
   critique: {
     description: "Get an independent, severity-ranked critique of a design",
     hint: "[file, URL, Figma link or screenshot]",
-    body: "Use UX Grandmaster's `critiquing-designs` skill on the design named below. If none is named, use the design most recently worked on in this session, and say which one. Return the severity-ranked table.",
+    body: "Use UX Grandmaster's `critiquing-designs` skill on the design named below. If none is named, use the design most recently worked on in this session, and say which one. Return the verdict and the severity-ranked table.",
   },
   a11y: {
     description: "Audit a design or page against WCAG 2.2 AA",

@@ -27,7 +27,7 @@ Look at the file before analyzing: columns, row count, date range, one row per w
 | Did the test win? | `uxg ab-test --control <users>,<conversions> --variant <users>,<conversions>` |
 | How many users does a test need? | `uxg ab-test --plan --baseline <rate> --mde <change>` |
 
-If a file has dates such as 05/01/2026, ask which part is the day and pass `--date-format`. Do not report a cohort cell marked "so far" as a retention rate.
+For a test that was planned with an uneven split, add `--split <control share>` to the third command. If a file has dates such as 05/01/2026, ask which part is the day and pass `--date-format`. Do not report a cohort cell marked "so far" as a retention rate.
 
 For anything else, write a small script and keep it with the analysis so it can be rerun. Do not compute in your head.
 

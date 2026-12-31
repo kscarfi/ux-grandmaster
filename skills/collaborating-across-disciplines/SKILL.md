@@ -54,6 +54,8 @@ Run a short kickoff with product, engineering and design (and research, content 
 
 Separate the question type (`receiving-design-feedback`): evidence, standards and constraints decide; taste is discussed against the goal. Propose the smallest test when nobody has evidence. Escalate as a shared question with options, never as a complaint about a person. Log the decision and move on.
 
+To run a design review with other disciplines, use `presenting-design-work`, section 4: a set scope, a facilitator, one top concern from each person, and decisions with owners.
+
 ## 6. By career level
 
 - **Intern and junior:** ask questions early, show work in progress often, write down decisions and their reasons, learn the codebase and design system.

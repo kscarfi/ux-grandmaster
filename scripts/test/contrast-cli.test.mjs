@@ -417,3 +417,63 @@ test("a pairs file without tokens lists the colors it could not read", () => {
   assert.match(r.stdout, /Checked 1 pair/);
   assert.match(r.stdout, /- nope on #fff: Cannot read color "nope"/);
 });
+
+test("with one file per theme the result says which values were not checked", () => {
+  const failing = tmp("light.css", ":root{--text:#999;--bg:#fff;--gap:8px}");
+  const passing = tmp("dark.css", ":root{--text:#eee;--bg:#000;--gap:8px}");
+  const pair = ["--fg", "text", "--bg", "bg"];
+  const both = (one, two) => run("--tokens", tmp("one.css", one), "--tokens", tmp("two.css", two), ...pair).stdout;
+  const r = run("--tokens", failing, "--tokens", passing, ...pair);
+  assert.equal(r.status, 0, "the later file wins, as before");
+  assert.match(r.stdout, /--text, --bg: the value in \S*dark\.css counts, so the one in \S*light\.css was not checked\. .* without \S*dark\.css\./);
+  assert.equal(run("--tokens", failing, ...pair).status, 1);
+  const json = JSON.parse(run("--tokens", failing, "--tokens", passing, ...pair, "--json").stdout);
+  assert.deepEqual(json.replaced, [{ file: failing, by: passing, names: ["--text", "--bg"] }]);
+  // The earlier file can win the cascade. Then the later one was not checked.
+  for (const later of ["@layer theme{:root{--text:#555;--bg:#111}}", "@theme{--text:#555;--bg:#111}"]) {
+    assert.match(both(":root{--text:#999;--bg:#fff}", later), /the value in \S*one\.css counts, so the one in \S*two\.css was not checked/, later);
+  }
+  // Through an alias, in a pairs file and in JSON.
+  assert.match(both(":root{--g:#111;--text:var(--g);--bg:#fff}", ":root{--g:#222}"), /^--g: the value in/m);
+  const pairs = tmp("pairs.json", '[{"fg":"text","bg":"bg"}]');
+  assert.match(run("--tokens", failing, "--tokens", passing, "--pairs", pairs).stdout, /was not checked/);
+  const dtcg = (text, bg) => JSON.stringify({ c: { $type: "color", text: { $value: text }, bg: { $value: bg } } });
+  const files = ["--tokens", tmp("l.json", dtcg("#999999", "#ffffff")), "--tokens", tmp("d.json", dtcg("#eeeeee", "#111111"))];
+  assert.match(run(...files, "--fg", "c.text", "--bg", "c.bg").stdout, /c\.text, c\.bg: the value in \S*d\.json counts/);
+});
+
+test("a second token file that replaces nothing the pairs use is not mentioned", () => {
+  const base = ":root{--g:#111;--text:var(--g);--bg:#fff;--brand:#0b5fff;--gap:8px}";
+  for (const other of [
+    ".dark{--g:#fff;--bg:#000}", // a theme of its own
+    ":root{--more:#222}",
+    ":root{--brand:#7c3aed;--gap:4px}", // nothing the pair uses
+    ":root{--g:#111111;--text:var( --g );--bg:rgb(255 255 255)}", // the same colors
+    base,
+  ]) {
+    const r = run("--tokens", tmp("a.css", base), "--tokens", tmp("b.css", other), "--fg", "text", "--bg", "bg");
+    assert.doesNotMatch(r.stdout, /was not checked/, other);
+  }
+});
+
+test("modes inside a DTCG file are not read, and never pass", () => {
+  const $extensions = (modes) => ({ "com.example": { modes } });
+  const file = (modes, value = "#111111", $type = "color") =>
+    tmp("t.json", JSON.stringify({ ink: { $value: "#111111", $type: "color" }, c: { text: { $value: value, $type, $extensions: $extensions(modes) }, bg: { $value: "#ffffff", $type: "color" } } }));
+  const check = (...args) => run("--tokens", file(...args), "--fg", "c.text", "--bg", "c.bg");
+  for (const args of [
+    [{ light: "#111111", dark: "#6b7280" }],
+    [{ Dark: { $value: "#6b7280" } }],
+    [{ Dark: { r: 0.9, g: 0.9, b: 0.9 } }],
+    [{ light: "{ink}", dark: "{c.bg}" }, "{ink}", undefined], // an alias has the type of its target
+    [{ dark: "{gone}" }],
+  ]) {
+    const r = check(...args);
+    assert.equal(r.status, 2, JSON.stringify(args));
+    assert.match(r.stdout, /NOT READ[\s\S]*the modes in \$extensions of c\.text/);
+  }
+  // The same color in another notation, and what is not a color.
+  for (const modes of [undefined, {}, { Light: "#111" }, { Light: "rgb(17, 17, 17)" }, { Light: "{ink}" }, { Light: null }, ["Light", "Dark"], { "1:0": "Light" }]) {
+    assert.equal(check(modes).status, 0, JSON.stringify(modes));
+  }
+});

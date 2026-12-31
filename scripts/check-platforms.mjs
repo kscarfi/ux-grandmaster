@@ -148,4 +148,5 @@ if (skipped.length) {
     ].join("\n"),
   );
 }
+if (strict) console.log("Not part of this check, because it costs money: the release gate, node scripts/run-evals.mjs --compare <last released commit>.");
 process.exit(results.some((r) => r.status === "fail" || (strict && r.status === "skipped")) ? 1 : 0);

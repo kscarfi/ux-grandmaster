@@ -26,7 +26,7 @@ Thanks for helping. UX Grandmaster is a design methodology for AI agents, so a c
    `setup:dev` installs the development tools into `dev/`, once. They stay out of the root `package.json`, because agents install the packages they find there with the plugin. `check` runs the script tests, the skill and agent rules, the platform file check, the submission checks and the secret scan, and lists at the end what it could not check on your machine. `npm run check:release` fails on anything skipped: it also needs `node scripts/uxg.mjs setup`, `claude` and `gitleaks`. Browser tests are skipped when the browser runtime is not ready; set `UXG_REQUIRE_BROWSER=1` to make that a failure.
 
    After a change to a `uxg scan` rule, run `node scripts/test/corpus/score.mjs --misses`. Add code that was judged wrongly to `scripts/test/scan.test.mjs`, or label it in `scripts/test/corpus/`.
-5. If you changed a skill, an agent or the session note, run its cases: `node scripts/run-evals.mjs --case <name>`. Runs cost money on your Claude account; the script prints how much.
+5. If you changed a skill, an agent or the session note, commit the change and run its cases: `node scripts/run-evals.mjs --case <name>`. The script refuses uncommitted changes; `--allow-dirty` measures them and marks the result. Runs cost money on your Claude account; the script prints how much.
 6. Open a pull request with the eval results before and after your change, unedited.
 
 ## Reporting a mistake the agent made

@@ -21,6 +21,8 @@ Options:
                            With --tokens it can be a token name, read in each theme.
   --tokens <file>          CSS file with custom properties, or DTCG JSON. Repeatable:
                            later files override earlier ones (base, then theme).
+                           The result names the values that lost to another file
+                           and were not checked.
                            See "Token files" for Sass, Less and HTML.
   --selector <text>        Only check the themes with this selector or at-rule, each
                            still over the base. "base" is the base alone. When no
@@ -101,7 +103,8 @@ export function run(argv) {
   const unread = []; // parts of the token files that could not be read
   const notFollowed = []; // imports, links and mixin calls that lead to other files
   const noTokens = []; // token files without a token
-  const readThemes = () => loadThemes(values.tokens, { selector: values.selector, unread, notFollowed, noTokens });
+  const replaced = []; // base tokens that a later file sets to another value
+  const readThemes = () => loadThemes(values.tokens, { selector: values.selector, unread, notFollowed, noTokens, replaced });
   /** An error that also says what was not read: it can be the reason. */
   const failed = (message) => new UsageError([message, ...(unread.length ? [notRead(unread)] : []), ...otherFiles(values.tokens, notFollowed, noTokens)].join("\n"));
 
@@ -159,6 +162,7 @@ export function run(argv) {
   }
 
   const read = tokenReader(themes);
+  const overruled = usedOf(replaced, themes, requested, read);
   const rooted = themesWhere(themes, requested, read, (theme, name) => theme.assumesRoot(name));
   const beaten = themesWhere(themes, requested, read, (theme, name) => theme.rootWins(name));
   themes = mergeThemes(themes, requested, read);
@@ -195,6 +199,7 @@ export function run(argv) {
                 unread,
                 notFollowed,
                 noTokens,
+                replaced: overruled,
                 themes: themed.map(({ name, sameAs }) => ({ name, sameAs })),
                 readAsRoot: rooted,
                 rootWins: beaten,
@@ -235,6 +240,11 @@ export function run(argv) {
       : []),
     ...(unread.length ? [notRead(unread)] : []),
     ...otherFiles(values.tokens, notFollowed, noTokens),
+    ...overruled.map(
+      (r) =>
+        `${firstOf(r.names, 3)}: the value in ${r.by} counts, so the one in ${r.file} was not checked. If the two files are two themes, ` +
+        `also run the check without ${r.by}.`,
+    ),
     ...(rooted.themes.length
       ? [
           `Read as if on the root element: ${firstOf(rooted.themes.map(themeName), 5)}. On an element lower in the page, ` +
@@ -292,6 +302,22 @@ function otherFiles(files, notFollowed, noTokens) {
     ...(places.length ? [`Not followed: ${places.join("; ")}. If tokens are set there, give that file with --tokens too.`] : []),
     ...(noTokens.length ? [`No tokens in ${noTokens.join(", ")}.`] : []),
   ];
+}
+
+/** Of the replaced tokens the ones that the requested pairs use, themselves or through an alias. */
+function usedOf(replaced, themes, requested, read) {
+  if (!replaced.length) return [];
+  const used = new Set();
+  const queue = requested.flatMap((p) => [p.fg, p.bg, p.backdrop]).map(read.token).filter(Boolean);
+  while (queue.length) {
+    const name = queue.pop();
+    if (used.has(name)) continue;
+    used.add(name);
+    for (const { tokens } of themes) {
+      for (const [, css, dtcg] of (tokens.raw.get(name) ?? "").matchAll(/var\(\s*(--[^\s,()]+)|\{([^{}]+)\}/g)) queue.push(css ?? dtcg);
+    }
+  }
+  return replaced.map((r) => ({ ...r, names: r.names.filter((n) => used.has(n)) })).filter((r) => r.names.length);
 }
 
 /** The themes, and the requested tokens in them, for which `test` holds. */

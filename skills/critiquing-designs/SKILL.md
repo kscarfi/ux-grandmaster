@@ -34,7 +34,7 @@ Do **not** pass your own reasoning, your design rationale or what you think is g
 
 ## 2. Dispatch the reviewer
 
-Start the `design-critic` subagent with the material above and this task: "Critique this design against the brief. Return the severity-ranked table described in your instructions."
+Start the `design-critic` subagent with the material above and this task: "Critique this design against the brief. Return the verdict and the severity-ranked table described in your instructions."
 
 Look for a tool that starts subagents. The reviewer's name may carry the plugin's name as a prefix (`ux-grandmaster:design-critic`). When such a tool exists, use it: a self-review of your own design finds what you already know. Tell the user a fresh reviewer is looking, then wait for the result.
 

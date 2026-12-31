@@ -19,6 +19,7 @@ Code is a design surface. Build it so it looks right, works for everyone and sur
 - Follow `designing-with-design-systems`: use the project's components and tokens.
 - Follow `designing-all-states`: plan every state now, not later.
 - Match the project's stack and conventions. Do not add a framework for one screen.
+- Building from a given design: look at every frame first. Map its colors and sizes to tokens, its layers to existing components, and design what it leaves open (states, widths, long text) yourself, with a note on each choice. Ask only when a wrong guess would change what the screen does. If nobody can answer, build with a marked assumption.
 
 ## 2. Structure
 

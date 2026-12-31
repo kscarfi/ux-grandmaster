@@ -48,7 +48,7 @@ Look for the product's voice and terminology first: a content guide, the design 
 
 **Links and images**
 - Link text says where it goes: "See all fees", not "Click here" or "Read more".
-- The alternative text of an image says what the image tells; a decorative image has none.
+- The alternative text of an image says what the image tells. A decorative image gets an empty one (`alt=""`), not a missing one.
 
 **Everywhere**
 - One term per concept across the product. Make a short glossary when there is none.

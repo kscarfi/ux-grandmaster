@@ -49,7 +49,7 @@ Use `following-platform-guidelines` for every platform the scan detected. Platfo
 
 ## 5. Look at it running
 
-If the app can run locally, render it and look: `uxg screenshot <url> --widths 360,768,1280`, `uxg axe <url>`. Check the scan's candidates on screen, and look for what code cannot show: visual hierarchy, crowding, alignment, contrast in context. For native apps, use the simulator or emulator screenshots you can take, or ask the user for them.
+If the app can run locally, render it and look: `uxg screenshot <url> --widths 320,360,768,1280`, `uxg axe <url>`. Check the scan's candidates on screen, and look for what code cannot show: visual hierarchy, crowding, alignment, contrast in context. For native apps, use the simulator or emulator screenshots you can take, or ask the user for them.
 
 If nothing can run, say the review is code-only.
 

@@ -314,6 +314,9 @@ function flagWords() {
 function plainPhrases() {
   return [
   [SHARED_MARKER, ""],
+  [/Add each one to the decision log with `uxg decision add --evidence-type assumption[^`]*`\./, "Add each one to the decision log as an assumption, with what would change it."],
+  // The step before this one took the uxg command out of the list.
+  ["pass the screenshots, the list of flows (not your conclusions)", "pass the screenshots and the list of flows (not your conclusions)"],
   // Frontmatter link: the manifest's homepage field carries it.
   [/\n {2}project: https?:\/\/\S+/g, ""],
   // following-platform-guidelines
@@ -347,6 +350,22 @@ function plainPhrases() {
   [" or, when no server is connected, the Figma REST API -", " -"],
   ["- `llms.txt` pointing to the above.", "- An index file for agents that points to the above."],
   [" (github.com/kscarfi/leeward-design-system)", ", on the author's GitHub,"],
+  // Sentences about what a script prints or covers. This edition has no scripts.
+  [/Check `list-without-empty-state` with care: the scan cannot see [^\n]*/, "A list without an empty state is a problem only when the list can be empty."],
+  [/When the output says "Partial scan" or "No source files found", say so[^\n]*/, "If you could read only a part of the code, say so. Never report such a review as a clean result."],
+  [" (`uxg scan --rules` lists them)", ""],
+  [/Check every theme\. One run does that for a CSS file with several themes\. [^|\n]*? \|/, "Check every theme and name it. |"],
+  [/: one run covers every theme of a CSS file\. A JSON file counts as one theme, so check the generated CSS or run once for each theme\./, "."],
+  [/For a test that was planned with an uneven split, add [^.\n]*\. /, ""],
+  [" For a test planned with an uneven split, pass the same `--split` here too.", ""],
+  ["If a file has dates such as 05/01/2026, ask which part is the day and pass `--date-format`. Do not report a cohort cell marked \"so far\" as a retention rate.", "If a file has dates such as 05/01/2026, first ask whether the day or the month comes first. Do not report a period that is not over yet as a retention rate."],
+  ["; `uxg scan` high, medium and low keep their names", ""],
+  ["If a tool cannot run, or `uxg contrast` lists pairs it could not measure, mark those checks", "If a check cannot run, or you could not measure a pair, mark those checks"],
+  ["If the result has a note about a redirect or an error page, it is not about the page you were asked to audit: say so.", "If the page redirected or showed an error page, you did not see the page you were asked to audit: say so."],
+  ["When it lists pairs it could not measure or declarations it could not read, report those as not tested.", "Report pairs you could not measure as not tested."],
+  ["through the Figma MCP server or REST API.", "through the Figma MCP server."],
+  ["on the colors from the variables or the inventory", "on the colors from the variables or the fills"],
+  ["raw colors and one-off sizes from the inventory", "raw colors and one-off sizes in the file"],
   // Words the check reads as install steps, files or package managers.
   ["Install the system first.", "Load the system first."],
   ["the design system installed", "the design system loaded"],
@@ -412,6 +431,7 @@ function directoryRefuses() {
   ["variable", /\$[A-Za-z_{]/],
   ["settings, credentials, hook or agent file", /settings\.json|settings\.local|\.mcp\.json|\.env\b|CLAUDE\.md|AGENTS\.md|GEMINI\.md|llms\.txt|package\.json|SessionStart|\bhooks?\b/i],
   ["command-line option", /(?:^|[\s`(])--[a-z]/m],
+  ["output of a script it does not have", /list-without-empty-state|\bpartial scan\b|\bone run\b|"so far"|\bthe inventory\b|\bthe result has a note\b|\blists pairs\b|keep their names/i],
   ["character code", /&#\d+;|&[a-z]+;/],
   ["link with a space in the target", /\]\([^)]*\s[^)]*\)/],
   ];

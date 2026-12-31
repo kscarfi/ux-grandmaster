@@ -572,9 +572,9 @@ test("a page that never goes quiet costs 30 seconds once, and the result says so
   assert.doesNotMatch(axe.stdout, /No violations found by axe\./);
   assert.match(axe.stdout, /^No violations found by axe in what had loaded after 30 seconds, but the page was still loading data\.$/m);
   assert.equal(shot.status, 0, shot.stderr);
-  assert.equal(shot.json().shots.length, 3);
+  assert.deepEqual(shot.json().shots.map((s) => s.width), [320, 360, 768, 1280], "the default widths, with the one of WCAG 1.4.10");
   assert.match(shot.json().notes.join(), /still loading data/);
-  assert.ok(shot.seconds < 60, `three widths took ${shot.seconds} seconds`);
+  assert.ok(shot.seconds < 60, `four widths took ${shot.seconds} seconds`);
   // Slow is not the same: this page shows its flaw after 12 seconds.
   assert.deepEqual(slow.json().violations.map((v) => v.id), ["label"]);
   assert.deepEqual(slow.json().notes, []);

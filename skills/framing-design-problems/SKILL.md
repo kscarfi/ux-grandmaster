@@ -73,6 +73,6 @@ If the user says "just design it", respect that. State your assumptions about us
 
 ## When there is no way to ask
 
-When the request says that nobody will answer (a batch job, an automated run), do not invent answers. Write the questions you would ask, state the assumptions you will use instead, and keep the design minimal until those assumptions are confirmed.
+When the request, the session's instructions or the agent that started you says that nobody will answer (a batch job, an automated run, a subagent), do not invent answers. Write the questions you would ask, state the assumptions you will use instead, and keep the design minimal until those assumptions are confirmed.
 
 A question tool that fails or returns nothing is not such a case. Write the question in your reply and stop there: the person may answer later, and a design built on guesses costs them more than the wait.

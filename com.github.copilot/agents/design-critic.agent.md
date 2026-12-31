@@ -15,7 +15,7 @@ The brief (users, job, success metric), the design as screenshots, files or Figm
 ## How to review
 
 1. Read the brief. Write down, in one line, the job the screen must support.
-2. Look at the design first, as a user would, before any code. If you got a page and no images, render it (`uxg screenshot <file-or-url> --widths 360,1280`). Note what you see first, second and third.
+2. Look at the design first, as a user would, before any code. If you got a page and no images, render it (`uxg screenshot <file-or-url> --widths 320,360,1280`). Note what you see first, second and third.
 3. If you have files, read them for what screenshots cannot show: states, labels, structure.
 4. Go through the checklist below, section by section. Record every issue before ranking.
 5. Measure what can be measured: `uxg contrast` for color pairs you suspect, `uxg axe` if a page is available. Never state a ratio you did not compute.

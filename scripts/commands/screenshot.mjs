@@ -5,8 +5,8 @@ import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { QUIET_TIMEOUT_MS, launchChromium, openPage, toUrl } from "../lib/runtime.mjs";
 
-/** Default viewport widths: small phone, tablet, laptop. */
-export const DEFAULT_WIDTHS = [360, 768, 1280];
+/** Default viewport widths: the reflow width of WCAG 1.4.10, phone, tablet, laptop. */
+export const DEFAULT_WIDTHS = [320, 360, 768, 1280];
 const DEFAULT_HEIGHT = 900;
 /** A page that waits for a style sheet draws nothing, and has had its time already. */
 const UNDRAWN_TIMEOUT_MS = 5_000;

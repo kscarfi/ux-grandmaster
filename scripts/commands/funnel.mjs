@@ -112,7 +112,7 @@ export function run(argv) {
   const empty = [...new Set(steps)].filter((s) => !eventCounts.has(s));
   const firstEmpty = steps.findIndex((s) => empty.includes(s));
   const unknown = empty.filter((s) => !allowEmpty.includes(s));
-  if (unknown.length) throw usage(unknownSteps(unknown, eventCounts));
+  if (unknown.length) throw usage(unknownSteps(unknown, eventCounts, steps));
 
   const reached = (u) => {
     let k = 0;
@@ -268,15 +268,15 @@ export function run(argv) {
 /** Whether the numbers of a step come from a step without events, not from users. */
 const unreadable = (step) => step.noEvents || step.notReached;
 
-/** The error for steps that never occur: what the file has, and names that differ only in case or spaces. */
-function unknownSteps(unknown, eventCounts) {
+/** The error for steps that never occur: what the file has, and the names that come closest. */
+function unknownSteps(unknown, eventCounts, steps) {
   const names = [...eventCounts].filter(([name]) => name).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
   const fold = (name) => name.toLowerCase().replace(/[\s_-]+/g, "");
   const listed = names.slice(0, MAX_EVENT_NAMES).map(([name, count]) => `${name} (${count})`);
   const more = names.length - listed.length;
   return [
     ...unknown.map((step) => {
-      const near = names.filter(([name]) => fold(name) === fold(step)).map(([name]) => `"${name}"`);
+      const near = nearNames(names.map(([name]) => name).filter((name) => !steps.includes(name)), step, fold).map((name) => `"${name}"`);
       return `No event is named "${step}".` + (near.length ? ` Did you mean ${near.join(" or ")}?` : "");
     }),
     names.length
@@ -284,6 +284,41 @@ function unknownSteps(unknown, eventCounts) {
       : `The event column has no names in it. Check --event.`,
     `If a step really has no events yet, add --allow-empty "${unknown[0]}".`,
   ].join("\n");
+}
+
+/** The names that differ from `step` only in case or separators, or else the up to 3 with the fewest typing mistakes. */
+function nearNames(names, step, fold) {
+  const wanted = fold(step);
+  const same = names.filter((name) => fold(name) === wanted);
+  if (same.length) return same;
+  // One mistake in a short name, two in a longer one. More would suggest other steps.
+  const allowed = wanted.length < 4 ? 0 : wanted.length < 8 ? 1 : 2;
+  // step_2 is not a mistyped step_3, and "unsubscribe" is not a mistyped "subscribe".
+  const digits = (text) => text.replace(/\D+/g, " ").trim();
+  const isPrefixed = (a, b) => Math.abs(a.length - b.length) === 2 && (a.endsWith(b) || b.endsWith(a));
+  return names
+    .filter((name) => digits(name) === digits(step) && !isPrefixed(fold(name), wanted))
+    .map((name) => ({ name, mistakes: mistakesBetween(fold(name), wanted) }))
+    .filter((n) => n.mistakes <= allowed)
+    .sort((a, b) => a.mistakes - b.mistakes)
+    .slice(0, 3)
+    .map((n) => n.name);
+}
+
+/** How many letters are missing, added, wrong or swapped with their neighbor. */
+function mistakesBetween(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return Infinity;
+  const rows = [Array.from({ length: b.length + 1 }, (_, j) => j)];
+  for (let i = 1; i <= a.length; i++) {
+    rows.push([i]);
+    for (let j = 1; j <= b.length; j++) {
+      const wrong = a[i - 1] === b[j - 1] ? 0 : 1;
+      let best = Math.min(rows[i - 1][j] + 1, rows[i][j - 1] + 1, rows[i - 1][j - 1] + wrong);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) best = Math.min(best, rows[i - 2][j - 2] + 1);
+      rows[i].push(best);
+    }
+  }
+  return rows[a.length][b.length];
 }
 
 function usage(msg) {

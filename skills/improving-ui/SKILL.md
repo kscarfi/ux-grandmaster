@@ -16,7 +16,7 @@ Most interfaces that "look off" break a few basic rules: no clear hierarchy, spa
 
 ## 1. See it first
 
-Render the current UI and look at it: `uxg screenshot <url-or-file> --widths 360,1280`. Note the three things you see first, and whether they are the three most important things on the screen.
+Render the current UI and look at it: `uxg screenshot <url-or-file> --widths 320,360,1280`. Note the three things you see first, and whether they are the three most important things on the screen.
 
 Check for a design system or tokens (`designing-with-design-systems`). Improvements go through the system: change or add tokens, do not scatter new values.
 

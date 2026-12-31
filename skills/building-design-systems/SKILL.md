@@ -29,7 +29,7 @@ Collect what exists: every color, font size, spacing value, radius, shadow and c
 - Store tokens in the DTCG format (`$value`, `$type`, aliases in `{braces}`) and generate platform outputs (CSS variables, iOS, Android, Figma variables).
 - Name semantic tokens by role and intent, not by appearance.
 - Themes and brands swap the semantic mapping; components never change.
-- Check every text and UI pair in every theme with `uxg contrast --tokens <file> --pairs <pairs.json>`: one run covers every theme in the file. Translucent colors need the background of each theme (`--backdrop <token>`). Fail the build on any WCAG 2.2 AA miss.
+- Check every text and UI pair in every theme with `uxg contrast --tokens <file> --pairs <pairs.json>`: one run covers every theme of a CSS file. A JSON file counts as one theme, so check the generated CSS or run once for each theme. Translucent colors need the background of each theme (`--backdrop <token>`). Fail the build on any WCAG 2.2 AA miss.
 
 ## 3. Components
 

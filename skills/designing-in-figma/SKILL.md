@@ -43,6 +43,7 @@ Say what you can do with what you read, and start the matching skill. When the r
 | Missing states | `designing-all-states` against the frames that exist |
 | Design system drift | `designing-with-design-systems`: raw colors and one-off sizes from the inventory, detached components |
 | Platform fit | `following-platform-guidelines` for the target device |
+| A Slides deck | `presenting-design-work` for the story and the time, `refining-generated-designs` for the slides |
 | Developer handoff | `preparing-handoff`, using variables, components and Code Connect |
 | Code from the design | `designing-in-code`, mapping variables to tokens and components through Code Connect or by name |
 | A flow or diagram in FigJam | `mapping-flows-and-ia` |

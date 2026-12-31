@@ -49,7 +49,7 @@ Note any tracking change in the same period: it can fake a result.
 ## 4. Rules for the test
 
 - Fix the duration or stop rule before starting. Do not stop when it first looks significant.
-- Check the sample ratio first. `uxg ab-test --control <n>,<conversions> --variant <n>,<conversions>` stops on a mismatch.
+- Check the sample ratio first. `uxg ab-test --control <n>,<conversions> --variant <n>,<conversions>` stops on a mismatch. For a test planned with an uneven split, pass the same `--split` here too.
 - Run whole weeks. Watch for novelty effects in the first days.
 - Pre-register segments you will look at (for example device). Treat other segment findings as new hypotheses.
 - Report effect size with its interval, not only a p-value.

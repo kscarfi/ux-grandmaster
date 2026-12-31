@@ -35,14 +35,14 @@ Open every screenshot and check, one by one:
 
 - [ ] `critiquing-designs` ran on this version, with no open Critical issues and High issues fixed or deferred with the user's agreement.
 - [ ] `auditing-accessibility` ran on this version and found no AA failure. What it did not test is listed.
-- [ ] Decisions are logged in `design/decisions.md`.
+- [ ] For a design you made: its decisions are logged in `design/decisions.md`. A missing log never makes someone else's design not ready.
 
-If any check fails, fix it and repeat from step 1. Do not report "done with a few known issues" unless the user agreed to each one.
+If a check fails while you finish your own work, or when you were asked to get the design ready, fix it and repeat from step 1. When the message only asks whether it is ready, change nothing, also when you made it and also when a skill from this list says to fix: say what blocks it and offer the fixes. Do not report "done with a few known issues" unless the user agreed to each one.
 
 ## 4. Report
 
-Say what was verified and how, in a few lines:
+Answer first: **ready**; **not ready**, with what blocks it; or **cannot say yet**, with what is missing, when you could not see the design or run the key checks. Then say what was verified and how, in a few lines:
 
 > Verified at 320, 360, 768 and 1280 px, light and dark: default, loading, empty and error states. Critique: 0 critical, 2 medium open (listed). Accessibility: no AA failure found with `uxg contrast`, `uxg axe` and the checks by hand; screen reader and zoom not tested.
 
-Include the screenshot paths so the user can look too. Then go to `preparing-handoff`.
+Include the screenshot paths so the user can look too. When it is ready and a handoff comes next, go to `preparing-handoff`. When it is not ready, stop after the report.

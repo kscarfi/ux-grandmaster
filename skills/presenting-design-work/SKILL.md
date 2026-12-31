@@ -39,7 +39,7 @@ For executives, compress to one slide or a short memo: problem, recommendation, 
 
 - Real screens with real copy and data, refined with `refining-generated-designs`.
 - One idea per slide or section. Use the user's journey as the order.
-- Show numbers with their source and uncertainty; never present a guess as a measurement. A number that is neither from the user nor from a tool you ran on their data is marked as an assumption, durations and sample sizes included. A check that ran on assumed numbers has not passed: say what it needs.
+- Show numbers with their source and uncertainty; never present a guess as a measurement. A number that is not from the user, not from a source you read and cite, and not from a tool you ran on their data is marked as an assumption, durations and sample sizes included. A check that ran on assumed numbers has not passed: say what it needs.
 - Prepare answers for the obvious objections, with evidence.
 
 ## 4. Running a review or critique

@@ -62,7 +62,7 @@ Cases with the tag `dispatch` check that the right subagent starts. Cases with t
 
 ### Trigger set
 
-36 short requests with the tag `trigger-set`, one skill call each. The 24 `trigger-yes-*` cases describe a design need without naming a skill, and most without the word "design". 12 of them have the tag `lost-words`: they use words that the skill descriptions lost in 1.3.0, such as dark mode, Flutter, heuristic evaluation or "more modern". The 12 `trigger-no-*` cases are near misses: a type error in a button, a snapshot update, a CSS class rename, a slow React list, a build script that reads token files, the query behind a chart.
+36 short requests with the tag `trigger-set`, one skill call each. The 24 `trigger-yes-*` cases describe a design need without naming a skill, and most without the word "design". 12 of them have the tag `lost-words`: they use words that the 1.3.0 descriptions did not have. Some were lost in 1.3.0, such as Flutter, typography or "more modern"; others are new in 1.3.1, such as heuristic evaluation or "ready to ship". The 12 `trigger-no-*` cases are near misses: a type error in a button, a snapshot update, a CSS class rename, a slow React list, a build script that reads token files, the query behind a chart.
 
 ### `started` and `own-skill`
 
@@ -120,7 +120,7 @@ From the repository root:
 node scripts/run-evals.mjs --dry-run              # what would run; spends nothing
 node scripts/run-evals.mjs --case framing-gate    # one case, 3 runs
 node scripts/run-evals.mjs                        # the whole suite, 3 runs per case
-node scripts/run-evals.mjs --compare <ref> --max-total-cost-usd 45   # two versions: the release gate
+node scripts/run-evals.mjs --compare <ref> --max-total-cost-usd 80   # two versions: the release gate
 node scripts/run-evals.mjs --from results/<folder>                   # decide again from saved files; spends nothing
 ```
 
