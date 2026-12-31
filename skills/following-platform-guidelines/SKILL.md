@@ -1,7 +1,8 @@
 ---
 name: following-platform-guidelines
-description: Applies the official design guidelines of the platform an app runs on - Apple Human Interface Guidelines (iOS, iPadOS, macOS, watchOS, tvOS, visionOS, CarPlay), Material Design and Android (phones, tablets, foldables, Wear OS, TV, cars, Android XR, AI glasses), Meta Horizon OS, Windows and Fluent, and the web (WCAG, WAI-ARIA). Use when designing, building or reviewing for a specific device or OS, when a project targets Apple Vision Pro, Android XR, Quest, a watch, a TV or a car, or when someone asks what the platform expects.
+description: Applies the official guidelines of the target platform (Apple HIG, Material and Android, Meta Horizon OS, Windows, web). Use for any specific device or OS, including watch, TV, car, Vision Pro, Android XR and Quest.
 license: MIT
+compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
   author: Kemal Salih Carfi
   project: https://github.com/kscarfi/ux-grandmaster

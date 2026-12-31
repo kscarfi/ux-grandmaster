@@ -1,6 +1,6 @@
 ---
 name: writing-design-briefs
-description: Writes a design brief that a designer or another agent can execute without guessing. Use after framing or research, when the user asks for a brief, a problem definition, requirements for a design, or a handover of a design task. Covers problem, users, jobs, evidence, success metrics, constraints, scope, out of scope, risks and open questions, shown in short parts for approval.
+description: Writes a design brief that a designer or another agent can execute without guessing. Use after framing or research, or when someone asks for a brief, a problem definition or design requirements.
 license: MIT
 metadata:
   author: Kemal Salih Carfi

@@ -40,6 +40,7 @@ Look at every file, link and paste first. The input often decides the route bett
 | "Research …", "how do competitors …" | `researching-users-and-markets` → `synthesizing-research` |
 | "Give me ideas", "options", "directions" | `diverging-concepts` |
 | "User flow", "IA", "navigation" | `mapping-flows-and-ia` |
+| "Where will users get stuck", "walk through this flow" | `mapping-flows-and-ia` (step 4: the `usability-walker` subagent) |
 | "What should this button say", "error message" | `writing-ux-copy` |
 | "Our design system …", "tokens" | `designing-with-design-systems` or `building-design-systems` |
 | "For Vision Pro / Android XR / Quest / watch / TV / car" | `following-platform-guidelines` + the design or review skills |

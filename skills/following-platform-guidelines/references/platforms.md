@@ -27,7 +27,7 @@ Key numbers (HIG Accessibility and Buttons pages):
 | visionOS | 60x60 pt | 28x28 pt | 17 pt | 12 pt |
 | watchOS | 44x44 pt | 28x28 pt | 16 pt | 12 pt |
 
-- Buttons: "a button needs a hit region of at least 44x44 pt, in visionOS, 60x60 pt" (HIG Buttons).
+- Buttons: a hit region of at least 44x44 pt, and 60x60 pt in visionOS (HIG Buttons).
 - visionOS: place buttons so their centers are at least 60 pt apart (HIG Buttons).
 - Contrast: HIG Accessibility uses WCAG AA values: 4.5:1 for text up to 17 pt, 3:1 for 18 pt and up.
 

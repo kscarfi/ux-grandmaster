@@ -45,6 +45,29 @@ test("funnel counts users in order and finds the segment behind the drop", () =>
   assert.equal(ios.steps[2].small, true);
 });
 
+test("funnel counts a user who did a later step early and then finished in order", () => {
+  // 1.2.0 kept only the earliest time per step, so u1 was lost at "cart".
+  const csv = tmp(
+    "e.csv",
+    [
+      "user_id,event,timestamp",
+      "u1,paid,2026-01-01T08:00:00Z",
+      "u1,cart,2026-01-01T09:00:00Z",
+      "u1,view,2026-01-01T10:00:00Z",
+      "u1,cart,2026-01-01T10:01:00Z",
+      "u1,paid,2026-01-01T10:02:00Z",
+      "u2,view,2026-01-01T10:00:00Z",
+      "u2,cart,2026-01-01T10:01:00Z",
+      "u2,paid,2026-01-01T10:02:00Z",
+      "u3,cart,2026-01-01T09:00:00Z",
+      "u3,view,2026-01-01T10:00:00Z",
+    ].join("\n"),
+  );
+  const steps = (...extra) => JSON.parse(run("funnel", csv, "--steps", "view,cart,paid", ...extra, "--json").stdout).steps.map((s) => s.users);
+  assert.deepEqual(steps("--time", "timestamp"), [3, 2, 2]);
+  assert.deepEqual(steps(), [3, 3, 2], "without --time the order is not checked");
+});
+
 test("funnel reports missing columns clearly", () => {
   const csv = tmp("e.csv", "uid,event\n1,view\n");
   const r = run("funnel", csv, "--steps", "view,cart");

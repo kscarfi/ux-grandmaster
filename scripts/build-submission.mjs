@@ -32,7 +32,7 @@ mkdirSync(join(stage, ".claude-plugin"), { recursive: true });
 
 // Manifest without hooks, userConfig or Claude-only fields.
 const manifest = JSON.parse(readFileSync(join(ROOT, ".claude-plugin", "plugin.json"), "utf8"));
-for (const k of ["hooks", "userConfig", "network"]) delete manifest[k];
+for (const k of ["agents", "hooks", "userConfig", "network"]) delete manifest[k];
 writeFileSync(join(stage, ".claude-plugin", "plugin.json"), JSON.stringify(manifest, null, 2) + "\n");
 
 // Skills, with the Claude-only path variable replaced by the neutral relative path.
@@ -55,7 +55,10 @@ cpSync(join(ROOT, "scripts", "lib"), join(stage, "scripts", "lib"), { recursive:
 cpSync(join(ROOT, "scripts", "commands"), join(stage, "scripts", "commands"), { recursive: true });
 for (const f of ["README.md", "LICENSE", "assets/icon.png"]) cpSync(join(ROOT, f), join(stage, f), { recursive: true });
 // Root Agent Plugins manifest with extensions.com.openai.interface: the portal reads the listing from it.
-cpSync(join(ROOT, "plugin.json"), join(stage, "plugin.json"));
+// The portal takes no hooks, so the pointer to them goes too.
+const portable = JSON.parse(readFileSync(join(ROOT, "plugin.json"), "utf8"));
+delete portable.extensions["com.openai"].hooks;
+writeFileSync(join(stage, "plugin.json"), JSON.stringify(portable, null, 2) + "\n");
 
 // The Claude Code platform note is not useful in other agents.
 rmSync(join(stage, "skills", "using-ux-grandmaster", "references", "claude-code.md"), { force: true });
@@ -96,13 +99,14 @@ async function buildClaudeDirectory() {
     author: m.author, homepage: m.homepage, repository: m.repository, license: m.license, keywords: m.keywords,
     icon: m.icon, documentationUrl: m.documentationUrl, supportUrl: m.supportUrl, privacyPolicyUrl: m.privacyPolicyUrl, termsOfServiceUrl: m.termsOfServiceUrl,
   };
-  // Short commands are Markdown, which a text-only edition may hold, but the
-  // directory refuses any file in .claude-plugin/ other than the manifest
-  // ("move other files out of .claude-plugin", portal, 2026-12-07). So they go
-  // in the default commands/ folder, which Claude Code scans without a manifest
-  // key. (The full edition keeps them in .claude-plugin/commands/ because its
-  // commands/ folder holds the Gemini TOML files.)
-  cpSync(join(ROOT, ".claude-plugin", "commands"), join(stage, "commands"), { recursive: true });
+  // Short commands are Markdown, which a text-only edition may hold. Only the .md
+  // files: the TOML ones next to them are for Gemini CLI. Nothing but the manifest
+  // may sit in .claude-plugin/ ("move other files out of .claude-plugin", portal,
+  // 2026-12-07).
+  mkdirSync(join(stage, "commands"), { recursive: true });
+  for (const f of readdirSync(join(ROOT, "commands")).filter((f) => f.endsWith(".md"))) {
+    cpSync(join(ROOT, "commands", f), join(stage, "commands", f));
+  }
   writeFileSync(join(stage, ".claude-plugin", "plugin.json"), JSON.stringify(manifest, null, 2) + "\n");
 
   const EDITION_NOTE =
@@ -110,10 +114,24 @@ async function buildClaudeDirectory() {
   const RUN_NOTE = /> \*\*Running `uxg`:\*\*[^\n]*/g;
 
   cpSync(join(ROOT, "skills"), join(stage, "skills"), { recursive: true });
-  cpSync(join(ROOT, "agents"), join(stage, "agents"), { recursive: true });
+  // The Claude Code copies of the agents, in the default folder.
+  cpSync(join(ROOT, "agents", "claude"), join(stage, "agents"), { recursive: true });
+  for (const f of readdirSync(join(stage, "agents"))) {
+    const file = join(stage, "agents", f);
+    writeFileSync(
+      file,
+      readFileSync(file, "utf8")
+        .replace(RUN_NOTE, EDITION_NOTE)
+        .replace(/and the uxg command/g, "and the design system, if any")
+        .replace(/<!-- checklist:(?:start|end)[^\n]*-->\n\n?/g, "")
+        .replace(/`\$\{CLAUDE_PLUGIN_ROOT\}\/skills\/([^/`]+)\/references\/([^/`]+)\.md`/g, (m, skill, ref) => `the ${ref} file of the \`${skill}\` skill`),
+    );
+  }
   for (const name of readdirSync(join(stage, "skills"))) {
     const file = join(stage, "skills", name, "SKILL.md");
-    let t = readFileSync(file, "utf8").replace(RUN_NOTE, EDITION_NOTE);
+    let t = readFileSync(file, "utf8").replace(RUN_NOTE, EDITION_NOTE).replace(/^compatibility: [^\n]*uxg[^\n]*\n/m, "");
+    // No script, so nothing to hand to a reviewer.
+    t = t.replace(/^- \*\*The full `uxg` command,\*\*[^\n]*\n/m, "").replace(/,? the full `uxg` command[^,.]*(?=,| \(not)/g, "").replace(/ Subagents do not see this skill: when you start one that measures[^\n]*/g, "");
     if (name === "using-ux-grandmaster") {
       t = t.replace(/Find it once per session:[^\n]*\n/, EDITION_NOTE + "\n");
       t = t.replace(/UX Grandmaster ships one command-line helper, `uxg`[^\n]*\n/, "The full edition of UX Grandmaster ships a command-line helper, `uxg`. This edition does not. The table says what each command measures, so you can do the same with the tools you have.\n");
@@ -270,7 +288,6 @@ function plainPhrases() {
   ["web.dev Learn Accessibility", "Learn Accessibility, Google's web course"],
   ["GOV.UK Design System", "UK government Design System"],
   ["GOV.UK", "UK government guidance"],
-  ["A figma.com link", "A Figma link"],
   // Sentences whose command would read badly as a plain phrase.
   ["Run `uxg scan <folder>` (add `--json` to process the results). It:", "Scan the code (a short script, a search, or by reading it). Look for what a scanner would:"],
   ["- detects the platforms", "- the platforms"],
@@ -286,7 +303,7 @@ function plainPhrases() {
   [/Check the sample ratio first\. `uxg ab-test [^`]*` stops on a mismatch\./, "Check the sample ratio first, and stop on a mismatch."],
   ["open it with `uxg screenshot` to check it renders", "take screenshots of it to check it renders"],
   [/(?:with|using) `uxg decision(?: add)?(?: [^`]*)?`/g, "in the decision log"],
-  ["shares a figma.com link", "shares a Figma link"],
+  [/\bfigma\.com link/g, "Figma link"],
   [" or, when no server is connected, the Figma REST API -", " -"],
   ["- `llms.txt` pointing to the above.", "- An index file for agents that points to the above."],
   [" (github.com/kscarfi/leeward-design-system)", ", on the author's GitHub,"],

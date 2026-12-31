@@ -1,6 +1,6 @@
 ---
 name: running-research-operations
-description: Helps set up and run ResearchOps - participant recruiting and panels, consent and incentives, data privacy and storage, research repositories, templates, tooling, and safe research by non-researchers. Use when someone asks about ResearchOps, recruiting participants, consent forms, research repositories, scaling research across teams, democratizing research, or research governance and ethics.
+description: Sets up and runs ResearchOps. Use for recruiting participants, panels, consent, incentives, data privacy, research repositories, templates, and safe research by people who are not researchers.
 license: MIT
 metadata:
   author: Kemal Salih Carfi

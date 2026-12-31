@@ -47,10 +47,58 @@ test("a pairs file checks only the listed pairs, with per-pair kind", () => {
   assert.equal(data.pairs[0].note, "close icon");
 });
 
-test("non-color tokens are skipped, not fatal", () => {
+test("a pair nobody could measure is never a pass", () => {
   const css = tmp("t.css", ":root { --text: #111; --shadow: 0 1px 2px #000; --bg: #fff; }");
-  const r = run("--tokens", css, "--fg", "text", "--fg", "shadow", "--bg", "bg", "--json");
-  const data = JSON.parse(r.stdout);
+  const glob = run("--tokens", css, "--fg", "text", "--fg", "shadow", "--bg", "bg", "--json");
+  const data = JSON.parse(glob.stdout);
   assert.equal(data.checked, 1);
   assert.equal(data.skipped.length, 1);
+  assert.equal(data.complete, false);
+  assert.equal(glob.status, 2);
+
+  const some = run("--pairs", tmp("p.json", '[{"fg":"text","bg":"bg"},{"fg":"shadow","bg":"bg"}]'), "--tokens", css);
+  assert.equal(some.status, 2);
+  assert.match(some.stdout, /NOT MEASURED: 1 pair/);
+
+  // 1.2.0 printed "Checked 0 pair(s)" and exited 0 here.
+  const none = run("--pairs", tmp("p.json", '[{"fg":"shadow","bg":"bg"}]'), "--tokens", css);
+  assert.equal(none.status, 2);
+  assert.match(none.stderr, /No pair could be measured/);
+  assert.equal(run("--pairs", tmp("p.json", "[]")).status, 2);
+});
+
+test("sizes that a glob also matches are ignored, not counted as unmeasured", () => {
+  const css = tmp("t.css", ":root { --text-a: #111; --text-size: 14px; --bg: #fff; }");
+  const r = run("--tokens", css, "--fg", "text-*", "--bg", "bg", "--json");
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(JSON.parse(r.stdout).ignored, ["--text-size"]);
+});
+
+test("oklch tokens are measured, in CSS and in both DTCG notations", () => {
+  const css = tmp("t.css", "@theme { --color-ink: oklch(0.21 0.034 264.665); --color-mist: oklch(0.872 0.01 258.338); --color-page: #fff; }");
+  const pairs = tmp("p.json", '[{"fg":"color-ink","bg":"color-page"},{"fg":"color-mist","bg":"color-page"}]');
+  const r = run("--pairs", pairs, "--tokens", css, "--json");
+  const data = JSON.parse(r.stdout);
+  assert.equal(r.status, 1, r.stderr);
+  assert.equal(data.checked, 2);
+  assert.equal(data.failures, 1);
+  // The hex values the Tailwind CSS palette gives for gray-900 and gray-300.
+  assert.deepEqual(data.pairs.map((p) => p.resolvedForeground), ["#101828", "#d1d5dc"]);
+
+  const json = tmp(
+    "t.json",
+    JSON.stringify({
+      ink: { $type: "color", $value: { colorSpace: "oklch", components: [0.21, 0.034, 264.665], alpha: 1 } },
+      sky: { $type: "color", $value: { colorSpace: "hsl", components: [210, 100, 30] } },
+      page: { $type: "color", $value: "#ffffff" },
+    }),
+  );
+  const d = JSON.parse(run("--tokens", json, "--fg", "ink", "--fg", "sky", "--bg", "page", "--json").stdout);
+  assert.deepEqual(d.pairs.map((p) => p.resolvedForeground), ["#101828", "#004d99"]);
+});
+
+test("colors outside sRGB are clipped, and the output says so", () => {
+  const r = run("color(display-p3 0 1 0)", "#000");
+  assert.equal(r.status, 0);
+  assert.match(r.stdout, /clipped to sRGB/);
 });

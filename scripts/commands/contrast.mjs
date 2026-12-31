@@ -32,7 +32,11 @@ Options:
   --only-failures          List failing pairs only.
   --json                   Print JSON instead of a table.
 
-Exit codes: 0 all pairs pass AA, 1 at least one fails, 2 usage or input error.
+Colors can be hex, CSS names, rgb(), hsl(), hwb(), lab(), lch(), oklab(), oklch()
+or color(). A color outside sRGB is clipped to sRGB first, and the output says so.
+
+Exit codes: 0 every pair was measured and passes AA, 1 at least one fails,
+2 usage or input error, or at least one pair could not be measured.
 
 Examples:
   uxg contrast "#6b7280" "#ffffff"
@@ -59,7 +63,8 @@ export function run(argv) {
 
   const opts = { kind: values.kind, backdrop: values.backdrop };
   const results = [];
-  const skipped = [];
+  const skipped = []; // pairs that should have been measured and were not
+  let ignored = []; // tokens a glob matched that are plain numbers or sizes
 
   if (values.pairs) {
     let list;
@@ -98,8 +103,19 @@ export function run(argv) {
       const direct = matchTokens(tokens, g);
       return direct.length || g.startsWith("--") ? direct : matchTokens(tokens, `--${g}`);
     };
-    const fgs = unique(values.fg.flatMap(find));
-    const bgs = unique(values.bg.flatMap(find));
+    // A glob such as "text-*" also matches sizes. Those are not colors nobody measured.
+    const isSize = (name) => {
+      try {
+        return SIZE.test(tokens.get(name));
+      } catch {
+        return false;
+      }
+    };
+    const allFgs = unique(values.fg.flatMap(find));
+    const allBgs = unique(values.bg.flatMap(find));
+    ignored = [...allFgs, ...allBgs].filter(isSize);
+    const fgs = allFgs.filter((n) => !isSize(n));
+    const bgs = allBgs.filter((n) => !isSize(n));
     if (!fgs.length) throw new UsageError(`No foreground tokens match ${values.fg.join(", ")}`);
     if (!bgs.length) throw new UsageError(`No background tokens match ${values.bg.join(", ")}`);
     for (const f of fgs) {
@@ -112,9 +128,6 @@ export function run(argv) {
         }
       }
     }
-    if (!results.length) {
-      throw new UsageError(`No pair could be measured.\n${skipped.slice(0, 5).join("\n")}`);
-    }
   } else {
     if (positionals.length !== 2) {
       throw new UsageError("Give two colors, or use --tokens with --fg and --bg.");
@@ -122,9 +135,14 @@ export function run(argv) {
     results.push(evaluatePair(positionals[0], positionals[1], opts));
   }
 
+  // Never report success for pairs nobody measured.
+  if (!results.length) {
+    throw new UsageError(`No pair could be measured.\n${skipped.slice(0, 5).join("\n")}`.trim());
+  }
+
   const failures = results.filter((r) => !r.passAA);
   const shown = values["only-failures"] ? failures : results;
-  const code = failures.length ? 1 : 0;
+  const code = skipped.length ? 2 : failures.length ? 1 : 0;
 
   if (values.json) {
     return {
@@ -134,7 +152,9 @@ export function run(argv) {
           kind: opts.kind,
           checked: results.length,
           failures: failures.length,
+          complete: skipped.length === 0,
           skipped,
+          ignored,
           pairs: shown,
         },
         null,
@@ -155,13 +175,25 @@ export function run(argv) {
     ),
     "",
     `Checked ${results.length} pair(s) as ${opts.kind}. WCAG 2.2 AA failures: ${failures.length}.` +
-      (results.some((r) => r.composited) ? ` Translucent colors were composited over ${opts.backdrop}.` : ""),
+      (results.some((r) => r.composited) ? ` Translucent colors were composited over ${opts.backdrop}.` : "") +
+      (results.some((r) => r.clipped) ? ` Colors outside sRGB were clipped to sRGB: ${clippedNames(results)}.` : ""),
     `APCA Lc is informational. WCAG 2.2 AA is the pass bar.`,
     ...(skipped.length
-      ? [`Skipped ${skipped.length} pair(s) that are not plain colors:`, ...skipped.map((s) => `- ${s}`)]
+      ? [
+          `NOT MEASURED: ${skipped.length} pair(s). This check is incomplete, so do not report it as a pass.`,
+          ...skipped.map((s) => `- ${s}`),
+        ]
       : []),
+    ...(ignored.length ? [`Ignored ${ignored.length} matching token(s) that are sizes, not colors: ${ignored.join(", ")}.`] : []),
   ];
   return { output: lines.join("\n"), code };
+}
+
+/** A single number or CSS length, percentage, time or angle. */
+const SIZE = /^[+-]?(\d+\.?\d*|\.\d+)(px|rem|em|ch|ex|lh|rlh|vw|vh|pt|%|ms|s|deg|fr)?$/i;
+
+function clippedNames(results) {
+  return unique(results.filter((r) => r.clipped).map((r) => `${r.foreground} on ${r.background}`)).slice(0, 5).join(", ");
 }
 
 function label(name, hex) {

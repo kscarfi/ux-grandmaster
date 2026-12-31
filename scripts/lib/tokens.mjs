@@ -75,7 +75,12 @@ export function parseCssCustomProperties(css, selector) {
   return out;
 }
 
-/** Parse DTCG JSON. Returns Map "group.token" -> raw $value (strings and numbers only). */
+/**
+ * Parse DTCG JSON. Returns Map "group.token" -> raw $value (strings, numbers and colors).
+ * The 2025.10 format writes a color as an object:
+ * { "colorSpace": "oklch", "components": [0.7, 0.1, 200], "alpha": 1 }.
+ * https://www.designtokens.org/tr/2025.10/color/
+ */
 export function parseDtcg(text, file = "tokens") {
   let data;
   try {
@@ -88,6 +93,7 @@ export function parseDtcg(text, file = "tokens") {
     if (node && typeof node === "object" && "$value" in node) {
       const v = node.$value;
       if (typeof v === "string" || typeof v === "number") out.set(path.join("."), String(v));
+      else if (Array.isArray(v?.components) && typeof v.colorSpace === "string") out.set(path.join("."), dtcgColorToCss(v));
       return;
     }
     if (node && typeof node === "object") {
@@ -98,6 +104,20 @@ export function parseDtcg(text, file = "tokens") {
   };
   walk(data, []);
   return out;
+}
+
+/** A DTCG color object as a CSS color string. */
+function dtcgColorToCss({ colorSpace, components, alpha = 1 }) {
+  const space = colorSpace.toLowerCase();
+  const c = components.map(String);
+  // DTCG gives hsl and hwb percentages as plain numbers from 0 to 100.
+  if (space === "hsl" || space === "hwb") return `${space}(${c[0]} ${pctOf(c[1])} ${pctOf(c[2])} / ${alpha})`;
+  if (["lab", "lch", "oklab", "oklch"].includes(space)) return `${space}(${c.join(" ")} / ${alpha})`;
+  return `color(${space} ${c.join(" ")} / ${alpha})`;
+}
+
+function pctOf(v) {
+  return v === "none" ? v : `${v}%`;
 }
 
 function resolveValue(name, raw, syntax, chain) {

@@ -1,6 +1,6 @@
 ---
 name: synthesizing-research
-description: Turns raw research into insights a team can act on. Use when the user has interview notes, transcripts, usability test results, survey answers, support tickets, reviews or desk research to make sense of, or asks for themes, insights, personas, jobs to be done or "how might we" opportunities. Produces atomic observations, clusters, insight statements with evidence counts and confidence, and ranked opportunities.
+description: Turns raw research into insights a team can act on. Use for interview notes, transcripts, usability test results, survey answers, support tickets or reviews, and for themes, personas, jobs to be done or opportunities.
 license: MIT
 metadata:
   author: Kemal Salih Carfi

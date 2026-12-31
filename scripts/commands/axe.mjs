@@ -42,6 +42,7 @@ export async function run(argv) {
   if (positionals.length !== 1) throw usage("Give one URL or HTML file.");
   const width = Number.parseInt(values.width, 10);
   if (!Number.isInteger(width) || width < 200) throw usage("--width must be a whole number of at least 200.");
+  if (!["light", "dark"].includes(values.theme)) throw usage("--theme must be light or dark.");
 
   const url = toUrl(positionals[0]);
   const { chromium } = await importRuntime("playwright");

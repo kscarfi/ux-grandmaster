@@ -1,6 +1,6 @@
 ---
 name: growing-design-careers
-description: Helps designers and researchers at every level grow - from intern to head of design - with level expectations, skill gaps, feedback, portfolios and case studies, interviews, mentoring, promotions, and choosing between the manager and individual contributor tracks. Also helps managers write career ladders and growth plans. Use when someone asks how to grow as a designer, what a senior or staff designer does, how to build a portfolio or case study, prepare for a design interview, get promoted, give feedback, or create a design career ladder.
+description: Helps designers and researchers grow, from intern to head of design. Use for level expectations, portfolios, case studies, design interviews, promotions, mentoring, career ladders, and manager or IC choices.
 license: MIT
 metadata:
   author: Kemal Salih Carfi

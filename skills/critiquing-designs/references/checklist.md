@@ -13,7 +13,7 @@ Go through the sections in order. Write down every issue first; rank them afterw
 - What do you see first, second, third? Squint or blur the screenshot. It should match the order of importance for the job.
 - One primary action per screen or section. Secondary actions look clearly weaker; destructive actions are distinct and need confirmation. (Practical UI, Adham Dannaway: three button weights; one primary action.)
 - Hierarchy comes from weight, color and spacing, not only size. Emphasize by de-emphasizing the rest. (Refactoring UI, Wathan and Schoger.)
-- Labels are a last resort: when a value is clear from its format or context, it may not need a label. (Refactoring UI.)
+- For displayed data, labels are a last resort: when a value is clear from its format or context, it may not need one. (Refactoring UI.) Form fields always need a visible label: see section 6.
 - Numbers that matter (amounts, prices, fees) are easy to find and never styled down.
 
 ## 3. Layout, grouping and spacing
@@ -60,7 +60,7 @@ Check each one explicitly. (Jakob Nielsen, Nielsen Norman Group.)
 - Labels describe outcomes: "Send ₺250", not "Submit".
 - One term per concept, everywhere. "Transfer", "payment" and "send money" for the same action is a defect.
 - Plain language, front-loaded: the important word first.
-- Sentence case. No jargon, no internal codes in user-facing messages.
+- One capitalization style, the platform's or the product's: sentence case by default, title case for button labels where Apple's HIG applies. No jargon, no internal codes in user-facing messages.
 - Numbers, dates and currencies follow the user's locale.
 
 ## 8. People and cognition

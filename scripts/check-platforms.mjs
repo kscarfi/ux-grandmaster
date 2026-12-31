@@ -7,18 +7,19 @@
 //      intake checks.
 //   2. vally lint (@microsoft/vally, the linter the awesome-copilot intake runs):
 //      Agent Skills spec compliance and file references inside each skill folder.
-//      Runs when the package is installed (npm install).
+//      Runs when the development tools are installed (npm run setup:dev).
 //   3. claude plugin validate --strict on the full plugin, and
 //      --profile directory --strict on the Claude directory edition, after
 //      the build has checked its file and text rules.
 //
-// Usage: node scripts/check-platforms.mjs
+// Usage: node scripts/check-platforms.mjs [--require-all]   (a skipped check fails; for CI)
 
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadVally } from "../dev/tools.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const results = [];
@@ -60,12 +61,9 @@ for (const f of ls.stdout.split("\0").filter(Boolean)) {
 
 // 2. vally lint
 {
-  let vally;
-  try {
-    vally = await import("@microsoft/vally");
-  } catch {
-    record("vally lint (awesome-copilot)", "skipped", "@microsoft/vally is not installed; run npm install");
-  }
+  // Development tools live in dev/, so nobody who installs the plugin downloads them.
+  const vally = await loadVally();
+  if (!vally) record("vally lint (awesome-copilot)", "skipped", "@microsoft/vally is not installed; run npm run setup:dev");
   if (vally) {
     const result = await vally.runLint({ rootPath: stage });
     let out = "";
@@ -114,4 +112,7 @@ const mark = { pass: "pass   ", fail: "FAIL   ", skipped: "skipped" };
 for (const r of results) {
   console.log(`${mark[r.status]}  ${r.name}${r.detail ? `\n         ${r.detail.trim().split("\n").join("\n         ")}` : ""}`);
 }
-process.exit(results.some((r) => r.status === "fail") ? 1 : 0);
+// In CI every tool is installed, so a skipped check means the setup broke.
+const strict = process.argv.includes("--require-all");
+if (strict && results.some((r) => r.status === "skipped")) console.error("A check was skipped, and --require-all is set.");
+process.exit(results.some((r) => r.status === "fail" || (strict && r.status === "skipped")) ? 1 : 0);

@@ -1,6 +1,6 @@
 ---
 name: working-with-design-tools
-description: Works with any design tool connected through MCP or an API - Penpot, Sketch, Canva, Framer, Webflow, Storybook, Claude Design, design system servers and others - by discovering what the tools can read and write, then applying the right UX Grandmaster skill to what they return. Use when the user mentions or links a design tool other than Figma, when design tools appear in the session's tool list, or when a design system or component library is exposed through MCP.
+description: Works with design tools other than Figma through MCP or an API. Use when Penpot, Sketch, Canva, Framer, Webflow, Storybook, Claude Design or a design system server is mentioned, linked or connected.
 license: MIT
 metadata:
   author: Kemal Salih Carfi

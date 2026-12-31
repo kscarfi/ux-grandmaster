@@ -1,0 +1,71 @@
+name: Evals
+
+# Runs the eval suite against real models, so it costs money. It never runs on a
+# pull request. It needs the repository secret ANTHROPIC_API_KEY and does nothing
+# without it. Both models are pinned: a score only means something next to the
+# models that produced it.
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      case:
+        description: One case name, or empty for the whole suite
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evals
+  cancel-in-progress: false
+
+env:
+  CLAUDE_CODE_VERSION: 2.1.358
+  MODEL: claude-haiku-5-5
+  JUDGE_MODEL: claude-sonnet-5-6
+  MAX_COST_USD: "20"
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        # The full plugin, and the directory edition, which has no session hook:
+        # the closest stand-in for agents that only get the skill descriptions.
+        edition: [full, no-hook]
+    steps:
+      - name: Look for the API key
+        id: key
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$ANTHROPIC_API_KEY" ]; then echo "present=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::ANTHROPIC_API_KEY is not set, so the evals did not run."; fi
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.present == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.key.outputs.present == 'true'
+        with:
+          node-version: 24
+      - name: Claude Code and its sandbox
+        if: steps.key.outputs.present == 'true'
+        run: |
+          sudo apt-get update && sudo apt-get install -y bubblewrap socat
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+      - name: Run
+        if: steps.key.outputs.present == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CASE: ${{ inputs.case }}
+        run: node scripts/run-evals.mjs --edition "${{ matrix.edition }}" --model "$MODEL" --judge-model "$JUDGE_MODEL" --max-cost-usd "$MAX_COST_USD" --threshold 0.8 ${CASE:+--case "$CASE"}
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.key.outputs.present == 'true'
+        with:
+          name: evals-${{ matrix.edition }}
+          path: results/

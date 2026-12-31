@@ -144,7 +144,7 @@ export const RULES = [
     id: "heading-level-skip",
     severity: "low",
     title: "Heading level skipped",
-    principle: "WCAG 1.3.1 Info and Relationships; headings in order help scanning",
+    principle: "Good practice, not a WCAG failure: screen reader users move by heading, and a skipped level looks like a missing section (W3C WAI, Page Structure: Headings)",
     fix: "Use heading levels in order (h1, then h2, then h3). Style with CSS, not with the level.",
     exts: WEB,
     test: (t) => {

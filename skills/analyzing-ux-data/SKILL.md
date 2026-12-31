@@ -1,7 +1,8 @@
 ---
 name: analyzing-ux-data
-description: Analyzes product and UX data correctly, with computed numbers and stated caveats. Use when the user shares analytics, event logs, CSV exports, survey numbers or A/B test results, or asks why users drop off, where a funnel leaks, how retention looks, or whether a test won. Computes funnels, cohorts and experiment results with scripts, checks segments, and runs a pitfall checklist before concluding.
+description: Analyzes product and UX data with computed numbers and caveats. Use for analytics, event logs, CSV exports, survey numbers or A/B results, and for questions about drop-off, funnels, retention or whether a test won.
 license: MIT
+compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
   author: Kemal Salih Carfi
   project: https://github.com/kscarfi/ux-grandmaster

@@ -1,6 +1,6 @@
 ---
 name: writing-grandmaster-skills
-description: Adds or improves a UX Grandmaster skill with an eval-first loop. Use when the user wants to change how UX Grandmaster behaves, add a new design skill, fix a skill that fired wrongly or gave bad advice, or contribute to the UX Grandmaster repository.
+description: Adds or improves a UX Grandmaster skill with an eval-first loop. Use to change how UX Grandmaster behaves, fix a skill that fired wrongly or gave bad advice, or contribute a skill.
 license: MIT
 metadata:
   author: Kemal Salih Carfi
@@ -18,15 +18,17 @@ A skill earns its place by changing what an agent does. Prove the change with an
 3. **Run the baseline.** `claude plugin eval . --case <case> --scaffold --allow-tools Write Edit Bash`. The case should fail or score low without the change. If it already passes, the skill is not needed.
 4. **Write the smallest skill that fixes it.** Only what the agent would not do on its own: the process, the gates, the checks.
 5. **Run again**, with and without the plugin, on at least two models. Keep the change only if it improves the score and does not break other cases, including the trigger-silence cases.
-6. **Record** the results in `evals/RESULTS.md`, unedited, and any AI mistakes in `docs/build-log.md`.
+6. **Test the trigger.** A description is right when the skill loads for requests it covers and stays quiet for near misses. Add both kinds to the trigger set (`evals/trigger-*`; about 20 requests, half of them near misses such as a type fix in a UI file), run it three times, and compare the rate before and after the change.
+7. **Record** the results in `evals/RESULTS.md`, unedited, and any AI mistakes in `docs/build-log.md`.
 
 ## Skill rules
 
 - Folder and `name` match, lowercase with hyphens, gerund form: `critiquing-designs`.
-- `description`: third person, what it does and when to use it, with the words users actually say. Under 1,024 characters.
+- `description`: third person, what it does and when to use it, with the words users actually say. The trigger comes first and starts with a verb. Up to about 220 characters for a skill and 600 for the router: agents cut or drop long lists, and every session pays for them. No spaced hyphens.
 - Frontmatter uses only portable fields: `name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`.
 - `SKILL.md` under 500 lines; detail in `references/`, one level deep.
-- Platform-neutral text: no tool names from one agent. Platform notes go in `skills/using-ux-grandmaster/references/<platform>.md`.
+- Platform-neutral text: say what a tool does ("a tool that starts subagents") instead of naming one agent's tool. Platform notes go in `skills/using-ux-grandmaster/references/<platform>.md`.
+- A skill that runs the helper scripts carries the "Running uxg" path note and a `compatibility` line. A skill that starts a subagent passes it the full command, because subagents do not see the skill.
 - Every skill says what to do when subagents, scripts or tools are missing.
 - Original text only. Paraphrase principles and name the source.
 - No numbers that were not computed or cited.

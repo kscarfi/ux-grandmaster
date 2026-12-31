@@ -25,12 +25,14 @@ everything: flows, copy quality and visual hierarchy need a review.
 
 Options:
   --min <high|medium|low>  Lowest severity to list. Default: low.
+  --fail-on <level>        Exit with code 1 when a listed finding has this severity
+                           or higher. For CI. Default: never.
   --rule <id>              Only this rule. Repeatable.
   --limit <n>              Findings to list per rule. Default: 20.
   --rules                  List all rules and exit.
   --json                   Print JSON.
 
-Exit codes: 0 done (findings or not), 2 usage error.`;
+Exit codes: 0 done, 1 a finding reached --fail-on, 2 usage error.`;
 
 export function run(argv) {
   const { values, positionals } = parseArgs({
@@ -38,6 +40,7 @@ export function run(argv) {
     allowPositionals: true,
     options: {
       min: { type: "string", default: "low" },
+      "fail-on": { type: "string" },
       rule: { type: "string", multiple: true },
       limit: { type: "string", default: "20" },
       rules: { type: "boolean", default: false },
@@ -52,7 +55,12 @@ export function run(argv) {
       code: 0,
     };
   }
-  if (!(values.min in ORDER)) throw usage("--min must be high, medium or low.");
+  if (!Object.hasOwn(ORDER, values.min)) throw usage("--min must be high, medium or low.");
+  const failOn = values["fail-on"];
+  if (failOn !== undefined) {
+    if (!Object.hasOwn(ORDER, failOn)) throw usage("--fail-on must be high, medium or low.");
+    if (ORDER[failOn] > ORDER[values.min]) throw usage(`--fail-on ${failOn} needs --min ${failOn} or lower, or those findings are never listed.`);
+  }
   const limit = Number.parseInt(values.limit, 10);
   if (!Number.isInteger(limit) || limit < 1) throw usage("--limit must be a positive whole number.");
   if (values.rule) {
@@ -93,9 +101,10 @@ export function run(argv) {
 
   const counts = { high: 0, medium: 0, low: 0 };
   for (const f of findings) counts[f.severity]++;
+  const code = failOn && findings.some((f) => ORDER[f.severity] <= ORDER[failOn]) ? 1 : 0;
 
   if (values.json) {
-    return { output: JSON.stringify({ root, scannedFiles: scanned, platforms, counts, findings }, null, 2), code: 0 };
+    return { output: JSON.stringify({ root, scannedFiles: scanned, platforms, counts, findings }, null, 2), code };
   }
 
   const lines = [];
@@ -127,7 +136,7 @@ export function run(argv) {
     "These are candidates from static checks. Confirm each in the code and the running UI.",
     "Not covered by static checks: flows, copy quality, visual hierarchy, layout at each width. Use a review for those.",
   );
-  return { output: lines.join("\n"), code: 0 };
+  return { output: lines.join("\n"), code };
 }
 
 function usage(msg) {

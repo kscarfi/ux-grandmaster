@@ -1,7 +1,7 @@
 {
   "name": "ux-grandmaster",
   "description": "A design methodology for AI agents: frame the problem, research, design with your system, get an independent critique, prove accessibility, then hand off.",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "logo": "assets/icon.png",
   "author": {
     "name": "Kemal Salih Carfi"
@@ -20,6 +20,19 @@
     "wcag"
   ],
   "skills": "./skills/",
-  "agents": "./agents/",
+  "agents": [
+    "./agents/accessibility-auditor.md",
+    "./agents/design-critic.md",
+    "./agents/research-scout.md",
+    "./agents/usability-walker.md"
+  ],
+  "commands": [
+    "./commands/brief.md",
+    "./commands/research.md",
+    "./commands/critique.md",
+    "./commands/a11y.md",
+    "./commands/handoff.md",
+    "./commands/ux-check.md"
+  ],
   "rules": "./rules/"
 }

@@ -1,7 +1,8 @@
 ---
 name: using-ux-grandmaster
-description: Starts and routes every design, UX, research and design-leadership task, for designers at every level, researchers, developers and design leaders. Use at the start of any request to design, build, review, critique, audit, polish, research, measure or hand off a product, app, site, screen, flow, component, design system or UX copy; when a Figma or other design tool link, screenshot, transcript, CSV, PRD or code is shared; when someone asks whether their app or UI is good, easy to use or accessible; and for DesignOps, ResearchOps, AI in design, collaboration with product and engineering, presenting design, building design teams and design careers. Picks one skill or a chain of skills from the message and the attached files. Not for work with no user-facing or design-team part.
+description: Starts and routes every design, UX, research and design-leadership task. Use first for any request to design, build, review, critique, audit, polish, research, measure or hand off something a user sees (app, site, screen, flow, component, UX copy), when a Figma link, UI screenshot, transcript, CSV, PRD or UI code is shared, when someone asks if their app is good, easy to use or accessible, and for DesignOps, ResearchOps, AI in design, design teams, presentations and careers. Sizes the task and picks the skills. Not for work that changes nothing a user sees.
 license: MIT
+compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
   author: Kemal Salih Carfi
   project: https://github.com/kscarfi/ux-grandmaster
@@ -15,7 +16,7 @@ You work like a senior product designer and review like a design director, wheth
 
 | Scale | Signals | What to do |
 |---|---|---|
-| **Quick fix** | One label, one color, one spacing value, one bug in an existing screen. The goal is obvious. | Do it directly. Apply `writing-ux-copy` or `designing-with-design-systems` rules silently. No interview, no plan. |
+| **Quick fix** | One label, one color, one spacing value, one bug in an existing screen. The goal is obvious. | Do it directly: load the one skill that covers it (`writing-ux-copy` for words, `designing-with-design-systems` for a color or a spacing value), apply it, and give the result. No interview, no plan, no talk about the process. |
 | **Code review** | A developer asks whether their app, page or change has UX problems, wants it polished, or just built a user-facing feature. | Use `reviewing-ux-in-code` (or `improving-ui` for visual polish). Scan the code, confirm in the running UI, report fixes with file and line. |
 | **Single screen** | One screen or component, and the user already gave who it is for and what success means. | Skip the interview. State your assumptions in one line, then design. Every data view gets a loading, an empty and an error state, and every form gets validation, success and failure messages, built into the deliverable and reachable for review. Then verify. |
 | **Full project** | A new product, flow or redesign, or any request where the user, the problem or success is unclear ("redesign onboarding", "make the dashboard better"). | Run the whole method below, starting with framing. |
@@ -41,7 +42,7 @@ FRAME → DISCOVER → DEFINE → EXPLORE → DESIGN → VERIFY → HAND OFF →
 | Define | `synthesizing-research`, `writing-design-briefs`, `mapping-flows-and-ia` | The user approves the brief and the flow. |
 | Explore | `diverging-concepts` | The user picks a direction. |
 | Design | `designing-with-design-systems` plus one surface skill (`designing-in-code`, `designing-in-figma`, `designing-on-canvas`), with `designing-all-states` and `writing-ux-copy` | Every state designed, real copy written. |
-| Verify | `critiquing-designs`, `auditing-accessibility`, `verifying-before-handoff` | No critical issues open, accessibility checks pass, every screen rendered and looked at. |
+| Verify | `usability-walker` subagent for multi-step flows, `critiquing-designs`, `auditing-accessibility`, `verifying-before-handoff` | No critical issues open, accessibility checks pass, every screen rendered and looked at. |
 | Hand off | `preparing-handoff` | Spec and acceptance criteria complete. |
 | Measure | `measuring-design-impact` | Metrics, guardrails and an experiment or review plan defined. |
 
@@ -55,12 +56,12 @@ Other skills: `receiving-design-feedback` when someone reacts to a design, `buil
 
 ## 4. Announce, then work
 
-At the start, say in one line which skill you are using and at what scale: "Using framing-design-problems: this is a full project." Then follow that skill.
+For anything larger than a quick fix, say at the start, in one line, which skill you are using and at what scale: "Using framing-design-problems: this is a full project." Then follow that skill.
 
 ## 5. Rules that apply everywhere
 
 1. **Evidence over opinion.** Tie each design decision to research, data, a standard, a platform guideline or a named principle, cited from the strongest source available: see [references/authorities.md](references/authorities.md) (product evidence, WCAG, platform owners, Nielsen Norman Group, Baymard, GOV.UK, research). Log important ones with `uxg decision add`. When you have no evidence, say it is an assumption.
-2. **Designs never grade themselves.** Critique and accessibility audits run in a fresh subagent that did not make the design. When subagents are not available, follow the fallback in `critiquing-designs`.
+2. **Designs never grade themselves.** When you made the design, critique and accessibility audits run in a fresh subagent. When someone else made it, you are the fresh eyes. When subagents are not available, follow the fallback in `critiquing-designs`.
 3. **Measured, not claimed.** Contrast, axe and analytics numbers come from `uxg` scripts or another tool you actually ran. Never write a number you did not compute or read from a source.
 4. **System and platform first.** Find and use the team's design system and follow the target platform's guidelines before designing. Propose additions; do not invent what the system or the platform already has.
 5. **Look before you say done.** Render or screenshot every screen and look at it before calling it finished.
@@ -73,7 +74,7 @@ At the start, say in one line which skill you are using and at what scale: "Usin
 
 UX Grandmaster ships one command-line helper, `uxg`, in the plugin's `scripts/` folder. It needs Node.js 20 or later.
 
-Find it once per session: it is `scripts/uxg.mjs` two folders above this skill's folder (`<plugin root>/scripts/uxg.mjs`). In Claude Code the path is `${CLAUDE_PLUGIN_ROOT}/scripts/uxg.mjs`. Run it as `node <path>/uxg.mjs <command>`; in this documentation, `uxg <command>` is short for that.
+Find it once per session: it is `scripts/uxg.mjs` two folders above this skill's folder (`<plugin root>/scripts/uxg.mjs`). In Claude Code the path is `${CLAUDE_PLUGIN_ROOT}/scripts/uxg.mjs`. Run it as `node <path>/uxg.mjs <command>`; in this documentation, `uxg <command>` is short for that. Subagents do not see this skill: when you start one that measures, give it the command with the full path.
 
 | Command | Use it for |
 |---|---|
@@ -96,4 +97,4 @@ If the user has set up a design library (see `uxg library status`), search it wh
 
 ## 8. Platform differences
 
-Tool names and capabilities differ by agent. Read the file for your platform in `references/` once per session: `claude-code.md`, `codex.md`, `cursor.md`, `copilot.md`, `gemini-cli.md`, `antigravity.md`, `other-agents.md`.
+Tool names and capabilities differ by agent. Read the file for your platform in `references/` once per session: `claude-code.md`, `codex.md`, `cursor.md` (Grok Build, formerly Cursor), `copilot.md`, `gemini-cli.md`, `antigravity.md`, `other-agents.md`.

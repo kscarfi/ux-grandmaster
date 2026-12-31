@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 // Checks every skill and agent against the Agent Skills specification and the
-// project's own writing rules. Exits 1 with a list of problems.
+// project's own writing rules. Exits 1 with a list of problems. Warnings (things
+// that age or add up) are printed and do not fail the check.
+//
+// Usage: node scripts/check-skills.mjs [folder]   (default: this repository)
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), "..");
 const PORTABLE_KEYS = new Set(["name", "description", "license", "compatibility", "metadata", "allowed-tools"]);
 const MAX_DESCRIPTION = 1024; // Agent Skills specification
 const MAX_LINES = 500; // Agent Skills specification recommendation
@@ -16,8 +19,20 @@ const MIN_BODY_LINES = 8;
 // Skill names start with a gerund ("auditing-accessibility"), so a backticked
 // gerund phrase is a skill reference and must exist.
 const SKILL_REF = /`([a-z]+ing(?:-[a-z0-9]+)+)`/g;
-const HYPE = /\b(revolutionary|seamless(ly)?|magical|effortless(ly)?|supercharge|game-?changing)\b/i;
+const HYPE = /\b(revolutionary|seamless(ly)?|magic(al(ly)?)?|effortless(ly)?|supercharge[ds]?|game-?changing|unlock(s|ed|ing)?|elevate[ds]?|delightful(ly)?)\b/i;
+// Agents show skill names and descriptions in every session and cut the list when it
+// is long. Copilot CLI 1.0.129 drops descriptions after about 15,000 characters of
+// list, so the last skills (the router among them) had none in 1.2.0. The limits keep
+// all 34 inside it with room for the user's other skills. Router: using-ux-grandmaster.
+const ROUTER = "using-ux-grandmaster";
+const MAX_SKILL_DESCRIPTION = 230;
+const MAX_ROUTER_DESCRIPTION = 600;
+const WARN_LIST_SIZE = 9000;
+// A skill or agent that runs `uxg` must say where the script is: it is not on the PATH.
+const PATH_NOTE = "> **Running `uxg`:**";
+const MAX_CHECK_AGE_DAYS = 90;
 const problems = [];
+const warnings = [];
 
 function frontmatter(text, file) {
   const m = text.match(/^---\n([\s\S]*?)\n---\n/);
@@ -42,11 +57,43 @@ function frontmatter(text, file) {
 function checkProse(text, file) {
   if (text.includes("—")) problems.push(`${file}: contains an em dash`);
   const hype = text.match(HYPE);
-  // The taste guide lists hype words on purpose.
-  if (hype && !file.endsWith("taste.md")) problems.push(`${file}: hype word "${hype[0]}"`);
+  // The taste guide and the repository's own records list hype words on purpose.
+  if (hype && !/(taste|build-log|RESULTS|roadmap)\.md$/.test(file)) problems.push(`${file}: hype word "${hype[0]}"`);
+}
+
+const withoutFrontmatter = (text) => text.replace(/^---\n[\s\S]*?\n---\n/, "");
+const mentionsUxg = (body) => /`uxg\b/.test(body);
+
+// `uxg <command> --flag` in a text must exist in the helper.
+const helperDir = join(ROOT, "scripts", "commands");
+const helper = existsSync(helperDir)
+  ? Object.fromEntries(readdirSync(helperDir).filter((f) => f.endsWith(".mjs")).map((f) => [basename(f, ".mjs"), readFileSync(join(helperDir, f), "utf8")]))
+  : null;
+function checkUxgCommands(text, file) {
+  if (!helper) return;
+  for (const [, command] of text.matchAll(/`uxg ([^`]+)`/g)) {
+    const [name, ...rest] = command.split(/\s+/);
+    if (/^[<"]/.test(name)) continue;
+    if (!helper[name]) {
+      problems.push(`${file}: \`uxg ${name}\` is not a command of the helper`);
+      continue;
+    }
+    for (const flag of rest.join(" ").match(/--[a-z][a-z-]*/g) ?? []) {
+      if (!helper[name].includes(flag)) problems.push(`${file}: \`uxg ${name}\` has no option ${flag}`);
+    }
+  }
+}
+
+// Facts checked on a date go stale. Warn when nobody has looked for a while.
+function checkDates(text, file) {
+  for (const [, date] of text.matchAll(/\bchecked(?: on)?:? (\d{4}-\d{2}-\d{2})/gi)) {
+    const age = Math.floor((Date.now() - Date.parse(date)) / 86400000);
+    if (age > MAX_CHECK_AGE_DAYS) warnings.push(`${file}: facts checked on ${date}, ${age} days ago; check them again and update the date`);
+  }
 }
 
 const skillsDir = join(ROOT, "skills");
+let listSize = 0;
 const skillNames = readdirSync(skillsDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
 for (const name of skillNames) {
   const file = join("skills", name, "SKILL.md");
@@ -64,10 +111,24 @@ for (const name of skillNames) {
   const desc = (fm.description ?? "").trim();
   if (!desc) problems.push(`${file}: empty description`);
   if (desc.length > MAX_DESCRIPTION) problems.push(`${file}: description is ${desc.length} characters, max ${MAX_DESCRIPTION}`);
+  const limit = name === ROUTER ? MAX_ROUTER_DESCRIPTION : MAX_SKILL_DESCRIPTION;
+  if (desc.length > limit) problems.push(`${file}: description is ${desc.length} characters; keep it under ${limit} so agents do not cut the skill list`);
+  if (/ - /.test(desc)) problems.push(`${file}: description uses a spaced hyphen as a dash; use a comma, a colon or parentheses`);
+  if (/^(the|a|an|rules|guide|how)\b/i.test(desc)) problems.push(`${file}: description starts with a noun phrase; start with what the skill does ("Audits ...")`);
+  if (!/\buse\b/i.test(desc)) problems.push(`${file}: description does not say when to use the skill`);
+  listSize += name.length + desc.length;
   const lines = text.split("\n").length;
   if (lines > MAX_LINES) problems.push(`${file}: ${lines} lines, keep under ${MAX_LINES}`);
   checkProse(text, file);
-  const body = text.replace(/^---\n[\s\S]*?\n---\n/, "");
+  const body = withoutFrontmatter(text);
+  checkUxgCommands(body, file);
+  checkDates(body, file);
+  if (mentionsUxg(body)) {
+    if (!body.includes(PATH_NOTE) && !body.includes("${CLAUDE_PLUGIN_ROOT}/scripts/uxg.mjs")) {
+      problems.push(`${file}: uses \`uxg\` without the "Running \`uxg\`" path note; the script is not on the PATH`);
+    }
+    if (!/Node\.js/.test(fm.compatibility ?? "")) problems.push(`${file}: uses \`uxg\`; say "Node.js 20 or later" in the compatibility field`);
+  }
   const bodyLines = body.split("\n").filter((l) => l.trim() && !l.startsWith("#")).length;
   if (bodyLines < MIN_BODY_LINES) {
     problems.push(`${file}: only ${bodyLines} lines of method; a skill that points to another skill belongs in a platform command`);
@@ -99,6 +160,8 @@ for (const name of skillNames) {
       const t = readFileSync(join(refs, f), "utf8");
       checkProse(t, join("skills", name, "references", f));
       checkSkillRefs(t, join("skills", name, "references", f));
+      checkUxgCommands(t, join("skills", name, "references", f));
+      checkDates(t, join("skills", name, "references", f));
     }
   }
 }
@@ -112,34 +175,54 @@ function checkSkillRefs(text, file) {
 
 // Commands, always-on rules, context files and the session note name skills too.
 const extra = [
-  ...[".claude-plugin/commands", "commands"].flatMap((d) =>
+  ...["commands", "hooks", "rules", "com.github.copilot/commands", "com.github.copilot/rules"].flatMap((d) =>
     existsSync(join(ROOT, d)) ? readdirSync(join(ROOT, d)).map((f) => join(d, f)) : [],
   ),
-  "rules/AGENTS.md",
   "GEMINI.md",
-  "hooks/session-start.mjs",
   "README.md",
 ];
 for (const f of extra) {
   if (existsSync(join(ROOT, f))) checkSkillRefs(readFileSync(join(ROOT, f), "utf8"), f);
 }
 
-for (const f of readdirSync(join(ROOT, "agents"))) {
+// agents/*.md are the portable sources; agents/claude/ and com.github.copilot/agents/
+// are generated from them with the tools each platform allows.
+const agentFiles = readdirSync(join(ROOT, "agents")).filter((f) => f.endsWith(".md"));
+for (const f of agentFiles) {
   const file = join("agents", f);
   const text = readFileSync(join(ROOT, file), "utf8");
   const fm = frontmatter(text, file);
+  const body = withoutFrontmatter(text);
   if (!fm.name || !fm.description) problems.push(`${file}: needs name and description`);
   if (fm.name && `${fm.name}.md` !== f) problems.push(`${file}: name "${fm.name}" does not match file name`);
+  for (const key of Object.keys(fm)) {
+    if (!["name", "description"].includes(key)) problems.push(`${file}: frontmatter key "${key}" is not portable (Gemini CLI refuses the file); set it per platform in build-platforms.mjs`);
+  }
+  if (!/use proactively/i.test(fm.description ?? "")) problems.push(`${file}: description should say when to "use proactively", so agents start it by themselves`);
+  if (mentionsUxg(body) && !body.includes(PATH_NOTE)) problems.push(`${file}: uses \`uxg\` without the "Running \`uxg\`" path note; a subagent does not see the skill that has it`);
+  if (!/do not start another/i.test(body)) problems.push(`${file}: say that the agent does the work itself and must not start another one`);
   checkProse(text, file);
   checkSkillRefs(text, file);
+  checkUxgCommands(body, file);
+  for (const copy of [join("agents", "claude", f), join("com.github.copilot", "agents", f.replace(/\.md$/, ".agent.md"))]) {
+    if (!existsSync(join(ROOT, copy))) {
+      problems.push(`${copy}: missing; run node scripts/build-platforms.mjs`);
+      continue;
+    }
+    const tools = frontmatter(readFileSync(join(ROOT, copy), "utf8"), copy).tools ?? "";
+    if (!tools) problems.push(`${copy}: needs a tools list; without one the agent inherits every tool`);
+    if (/\b(Agent|Task|Write|Edit|NotebookEdit)\b|"(edit|agent|task)"/.test(tools)) problems.push(`${copy}: a reviewer must not edit files or start agents`);
+  }
 }
 
 for (const f of ["README.md", "evals/README.md", "evals/RESULTS.md", "docs/build-log.md", "docs/platforms.md", "docs/roadmap.md", "docs/library.md", "CONTRIBUTING.md", "SECURITY.md"]) {
   if (existsSync(join(ROOT, f))) checkProse(readFileSync(join(ROOT, f), "utf8"), f);
 }
 
+if (listSize > WARN_LIST_SIZE) warnings.push(`skill names and descriptions add up to ${listSize} characters; over ${WARN_LIST_SIZE}, agents with small list budgets drop some`);
+if (warnings.length) console.warn(`${warnings.length} warning(s):\n${warnings.map((w) => `- ${w}`).join("\n")}`);
 if (problems.length) {
   console.error(`${problems.length} problem(s):\n${problems.map((p) => `- ${p}`).join("\n")}`);
   process.exit(1);
 }
-console.log(`${skillNames.length} skills and ${readdirSync(join(ROOT, "agents")).length} agents pass.`);
+console.log(`${skillNames.length} skills and ${agentFiles.length} agents pass. Skill list: ${listSize} characters.`);

@@ -76,7 +76,8 @@ export function run(argv) {
     );
   }
   const existing = readFileSync(values.file, "utf8");
-  const next = (existing.match(/^## D(\d+)/gm) ?? []).length + 1;
+  // One more than the highest number, so a removed entry never frees a number that is still in use.
+  const next = Math.max(0, ...[...existing.matchAll(/^## D(\d+)/gm)].map((m) => Number(m[1]))) + 1;
   const id = `D${String(next).padStart(3, "0")}`;
   const date = new Date().toISOString().slice(0, 10);
   const entry = [

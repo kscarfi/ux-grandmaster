@@ -1,7 +1,8 @@
 ---
 name: verifying-before-handoff
-description: Proves a design is done before saying so. Use before telling the user that any screen, component, prototype or design change is finished, ready, fixed or working. Renders or screenshots every screen and state, looks at each image, and checks it against the brief, the design system, the critique and the accessibility audit. No "done" without evidence.
+description: Proves a design is done before saying so, by rendering and looking at every screen and state. Use before calling a screen, component, prototype or design change finished, ready, fixed or working.
 license: MIT
+compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
   author: Kemal Salih Carfi
   project: https://github.com/kscarfi/ux-grandmaster

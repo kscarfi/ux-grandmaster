@@ -1,6 +1,6 @@
 ---
 name: writing-ux-copy
-description: Writes and reviews interface copy - button labels, form labels, hints, errors, empty states, confirmations, notifications and onboarding text. Use whenever a design needs words, when the user asks what a button or message should say, and when reviewing copy. Writes outcome-based labels, helpful errors and consistent terms, in the product's voice, ready for translation.
+description: Writes and reviews interface copy. Use for button labels, form labels, hints, errors, empty states, confirmations, notifications and onboarding text, and whenever a design needs words.
 license: MIT
 metadata:
   author: Kemal Salih Carfi
@@ -39,7 +39,7 @@ Look for the product's voice and terminology first: a content guide, the design 
 
 **Everywhere**
 - One term per concept across the product. Make a short glossary when there is none.
-- Sentence case. Front-load the important word. Numerals for numbers.
+- Sentence case, unless the platform or the product's style guide says otherwise (Apple's HIG uses title case for button labels). Front-load the important word. Numerals for numbers.
 - Plain words over jargon. Write for a stressed person in a hurry.
 - No hype words, no exclamation marks in system messages, no em dashes.
 

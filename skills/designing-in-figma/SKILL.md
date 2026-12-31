@@ -1,7 +1,8 @@
 ---
 name: designing-in-figma
-description: Works with Figma files through the Figma MCP server or, when no server is connected, the Figma REST API - reading frames, layers, text, variables, components, comments and screenshots, then running the right UX Grandmaster work on them (critique, accessibility, copy review, design system audit, handoff, code). Use whenever the user shares a figma.com link, mentions a Figma file, frame, FigJam board or Slides deck, or asks to design, inspect, review or update something in Figma.
+description: Reads and works on Figma files through the Figma MCP server or REST API. Use whenever a figma.com link, Figma file, frame, FigJam board or Slides deck is shared, or something must be designed or updated in Figma.
 license: MIT
+compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
   author: Kemal Salih Carfi
   project: https://github.com/kscarfi/ux-grandmaster
@@ -50,6 +51,7 @@ Say what you can do with what you read, and start the matching skill. When the r
 
 Only when the session has write tools and the user asked for changes:
 
+- If the server or its tool descriptions name a skill or a guide to load before a call, load that first. Figma's own server does this for its write tools.
 - Use the library's components and variables, never detached copies or raw values. Search the design system first.
 - One frame per screen and per state, named "Screen / State", at real device sizes, with auto layout.
 - After every change, take a screenshot and look at it. Then pass it through `refining-generated-designs` before showing it.

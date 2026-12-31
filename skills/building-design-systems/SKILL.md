@@ -1,7 +1,8 @@
 ---
 name: building-design-systems
-description: Builds, extends or audits a design system - token architecture (primitive, semantic, component), DTCG token files, themes and brands, components with documented rules, governance checks in CI, and an agent-ready layer (DESIGN.md, a component manifest, an MCP server). Use when the user wants to create, refactor, audit, document or scale a design system or its tokens.
+description: Builds, extends or audits a design system, its tokens, themes, components and governance. Use to create, refactor, document or scale a design system, or to make one readable by AI agents.
 license: MIT
+compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
   author: Kemal Salih Carfi
   project: https://github.com/kscarfi/ux-grandmaster

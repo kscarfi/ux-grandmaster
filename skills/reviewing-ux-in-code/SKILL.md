@@ -1,7 +1,8 @@
 ---
 name: reviewing-ux-in-code
-description: Finds UX and accessibility problems in an app's source code and running UI, for developers as much as designers. Use when someone asks to check, review, audit or improve the UX or UI of their app, site, prototype or pull request, asks "is my app easy to use", "what's wrong with my UI", "polish this", or has just built a user-facing feature (including vibe-coded apps). Works for web, iOS, visionOS, watchOS, macOS, Android, Wear OS, Android XR, Meta Quest, Flutter and React Native. Reports problems with file and line, the principle behind each, and a fix.
+description: Finds UX and accessibility problems in an app's code and running UI, with file and line. Use to check, review or polish the UX of an app, site or pull request on any platform, or after building a user-facing feature.
 license: MIT
+compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
   author: Kemal Salih Carfi
   project: https://github.com/kscarfi/ux-grandmaster
@@ -52,7 +53,7 @@ If nothing can run, say the review is code-only.
 
 ## 6. Get fresh eyes
 
-For anything beyond a small change, pass the screenshots and the list of flows (not your conclusions) to the `design-critic` subagent, as in `critiquing-designs`. Merge its findings with yours.
+For anything beyond a small change, or when you wrote the code yourself, pass the screenshots, the list of flows and the full `uxg` command (not your conclusions) to the `design-critic` subagent, as in `critiquing-designs`. Merge its findings with yours.
 
 ## 7. Report
 
@@ -66,7 +67,7 @@ Then the full table:
 | # | Severity | Issue | Where | Principle or guideline | Fix |
 |---|---|---|---|---|---|
 
-- Severity follows `critiquing-designs` (Critical, High, Medium, Low).
+- Severity follows `critiquing-designs` (Critical, High, Medium, Low). Map tool levels before judging: axe critical and serious start at High, moderate at Medium, minor at Low; `uxg scan` high, medium and low keep their names. Raise a finding to Critical only when it blocks the main task, risks money, data or safety, or fails WCAG AA on a core flow.
 - "Where" is `file:line`, or the screen and element when found visually.
 - Cite the source: a WCAG criterion, a Nielsen heuristic, a platform guideline page, or a named principle. See [references/authorities.md](references/authorities.md).
 - Separate standards (WCAG, platform requirements) from recommendations.

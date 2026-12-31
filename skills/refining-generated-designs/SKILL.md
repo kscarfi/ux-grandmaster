@@ -1,7 +1,8 @@
 ---
 name: refining-generated-designs
-description: The quality gate every AI-generated design output passes before anyone sees it - HTML pages, artifacts, prototypes, Claude Design canvases, Figma frames, slides, mockups and components. Use whenever the agent has generated or changed a visual design or UI, before presenting it, sharing it, publishing it or calling it done. Renders it, checks it against the brief, the design system, platform guidelines, states, accessibility and taste, fixes what fails, and shows the result.
+description: Checks and fixes generated design output before anyone sees it. Use whenever you generated or changed a page, prototype, canvas, Figma frame, slide, mockup or component, before showing or publishing it.
 license: MIT
+compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
   author: Kemal Salih Carfi
   project: https://github.com/kscarfi/ux-grandmaster

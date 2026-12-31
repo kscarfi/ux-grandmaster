@@ -1,7 +1,8 @@
 ---
 name: diverging-concepts
-description: Explores 2 to 4 genuinely different design directions before committing to one. Use when the user asks for ideas, options, concepts, directions or approaches, when a brief could be solved in very different ways, or before designing any new feature or flow at full-project scale. Each direction sits on a named axis, stays low fidelity, and comes with an honest downside. The user picks.
+description: Explores 2 to 4 genuinely different design directions before committing to one. Use when someone asks for ideas, options, concepts or directions, and before designing a new feature or flow at full-project scale.
 license: MIT
+compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
   author: Kemal Salih Carfi
   project: https://github.com/kscarfi/ux-grandmaster

@@ -1,7 +1,8 @@
 ---
 name: improving-ui
-description: Makes an existing interface look and feel more professional with specific, principled changes - hierarchy, spacing, typography, color, alignment, consistency and states - without a redesign. Use when someone says their UI "looks off", "looks amateur", "needs polish", asks to make a page or app look better or more modern, or wants UI improvement ideas for something already built, including vibe-coded apps.
+description: Makes an existing interface look more professional with specific changes to hierarchy, spacing, type, color and states, without a redesign. Use when a UI "looks off", "looks amateur" or "needs polish".
 license: MIT
+compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
   author: Kemal Salih Carfi
   project: https://github.com/kscarfi/ux-grandmaster
@@ -25,7 +26,7 @@ Each pass fixes a class of problems. Do them in this order, because later passes
 
 1. **Hierarchy.** One primary action per view. Make the most important content stronger and everything else quieter: weight and color before size. Secondary text in a softer color that still passes contrast. (Refactoring UI, Wathan and Schoger; Practical UI, Dannaway.)
 2. **Spacing.** Pick a scale (for example multiples of 4 or 8) and use only its values. More space between groups than inside them, so grouping is visible without borders. Give content room to breathe.
-3. **Typography.** One or two typefaces, a small type scale, two or three weights. Body text at least 16px on the web (or the platform default), line length roughly 45 to 75 characters, comfortable line height. Left-align body text.
+3. **Typography.** One or two typefaces, a small type scale, two or three weights. Body text at the browser or platform default size or larger (16px in browsers; 17 pt on iOS, HIG Accessibility), line length about 45 to 75 characters (Bringhurst, *The Elements of Typographic Style*), comfortable line height. Left-align body text.
 4. **Color.** A neutral base, one brand or accent color for actions, and semantic colors only for status (success, warning, error). Never color alone for meaning. Check every pair with `uxg contrast`.
 5. **Alignment and consistency.** Align to a grid or to shared edges. Same component, same look, everywhere: buttons, inputs, cards, radii, shadows.
 6. **Details.** Fewer borders (use spacing or background instead), consistent icon style and size, real images with consistent treatment, focus and hover states that are visible.

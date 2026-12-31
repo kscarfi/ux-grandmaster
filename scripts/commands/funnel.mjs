@@ -11,7 +11,9 @@ export const help = `Usage:
   uxg funnel <events.csv> --steps <step1,step2,...> [options]
 
 Counts users who reach each step. A user reaches step k only after reaching
-every earlier step. With --time, the steps must also happen in order.
+every earlier step. With --time, each step must also happen at or after the
+step before it. A user who does a later step first and then completes the
+steps in order still counts.
 
 Options:
   --user <column>      User id column. Default: user_id.
@@ -51,7 +53,7 @@ export function run(argv) {
   const required = [values.user, values.event, values.time, values.segment].filter(Boolean);
   const rows = readCsv(positionals[0], required);
 
-  // Collect, per user, the earliest time of each step and their segment.
+  // Collect, per user, the times of each step and their segment.
   const users = new Map();
   const segmentConflicts = new Set();
   for (const [i, r] of rows.entries()) {
@@ -59,7 +61,7 @@ export function run(argv) {
     if (!id) continue;
     let u = users.get(id);
     if (!u) {
-      u = { first: new Map(), segment: values.segment ? r[values.segment] : null };
+      u = { times: new Map(), segment: values.segment ? r[values.segment] : null };
       users.set(id, u);
     } else if (values.segment && u.segment !== r[values.segment]) {
       segmentConflicts.add(id);
@@ -71,17 +73,18 @@ export function run(argv) {
       t = Date.parse(r[values.time]);
       if (Number.isNaN(t)) throw new Error(`Row ${i + 2}: cannot read time "${r[values.time]}".`);
     }
-    const prev = u.first.get(step);
-    if (prev === undefined || t < prev) u.first.set(step, t);
+    if (!u.times.has(step)) u.times.set(step, []);
+    u.times.get(step).push(t);
   }
+  for (const u of users.values()) for (const list of u.times.values()) list.sort((a, b) => a - b);
 
   const reached = (u) => {
     let k = 0;
     let last = -Infinity;
     for (const s of steps) {
-      const t = u.first.get(s);
+      // The first time this step happens at or after the previous step.
+      const t = u.times.get(s)?.find((x) => x >= last);
       if (t === undefined) break;
-      if (values.time && t < last) break;
       last = t;
       k++;
     }

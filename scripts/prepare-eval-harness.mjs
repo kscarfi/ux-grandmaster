@@ -16,11 +16,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const H = join(ROOT, "evals", "figma-link-review", "harness");
 rmSync(H, { recursive: true, force: true });
 mkdirSync(join(H, ".claude-plugin"), { recursive: true });
-for (const d of ["skills", "agents", "hooks", "scripts"]) {
+for (const d of ["skills", "agents", "commands", "hooks", "scripts"]) {
   cpSync(join(ROOT, d), join(H, d), { recursive: true, filter: (p) => !p.includes(`${join("scripts", "test")}`) });
 }
-cpSync(join(ROOT, ".claude-plugin", "hooks.json"), join(H, ".claude-plugin", "hooks.json"));
-cpSync(join(ROOT, ".claude-plugin", "commands"), join(H, ".claude-plugin", "commands"), { recursive: true });
 const manifest = JSON.parse(readFileSync(join(ROOT, ".claude-plugin", "plugin.json"), "utf8"));
 delete manifest.userConfig;
 writeFileSync(join(H, ".claude-plugin", "plugin.json"), JSON.stringify(manifest, null, 2) + "\n");

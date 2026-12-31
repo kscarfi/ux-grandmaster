@@ -1,7 +1,8 @@
 ---
 name: designing-in-code
-description: Designs screens and prototypes directly in code - semantic HTML, CSS and React - with design tokens, real controls and responsive layout from 360 px up. Use when the deliverable is HTML, CSS, React, Vue, Svelte, SwiftUI-like markup or any coded prototype or UI, and when a design must be turned into working front-end code.
+description: Designs screens and prototypes directly in code, with tokens, semantic markup, real controls and responsive layout. Use when the deliverable is HTML, CSS, React, Vue, Svelte, SwiftUI or any working front end.
 license: MIT
+compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
   author: Kemal Salih Carfi
   project: https://github.com/kscarfi/ux-grandmaster
@@ -32,7 +33,7 @@ Code is a design surface. Build it so it looks right, works for everyone and sur
 - Mobile first: design at 360 px, then widen. Use flexible layouts (grid, flex, `min()`, `clamp()`), not fixed widths.
 - Visible focus styles, never `outline: none` without a replacement.
 - Respect `prefers-reduced-motion` and, when the product supports it, `prefers-color-scheme`.
-- Touch targets of at least 44 by 44 px where the platform expects it; never below 24 by 24 CSS px.
+- Touch targets of at least 44 by 44 pt on Apple platforms (HIG, Buttons) and 48 by 48 dp on Android (Android accessibility guide); never below 24 by 24 CSS px without enough space around them (WCAG 2.2, 2.5.8).
 - Text can be resized to 200% without loss.
 
 ## 4. Content

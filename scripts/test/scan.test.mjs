@@ -1,11 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { scanText, RULES } from "../lib/ux-rules.mjs";
 import { detectPlatforms } from "../lib/platforms.mjs";
 
+const CLI = join(dirname(fileURLToPath(import.meta.url)), "..", "uxg.mjs");
 const ids = (text, ext) => scanText(text, ext).map((f) => f.rule);
 const has = (text, ext, id) => ids(text, ext).includes(id);
 
@@ -97,4 +100,22 @@ test("platform detection reads project files", () => {
   writeFileSync(join(root, "Vision", "App.swift"), "import SwiftUI\nstruct A: App { var body: some Scene { ImmersiveSpace(id: \"x\") { RealityView { _ in } } } }");
   const keys = detectPlatforms(root).map((p) => p.key);
   for (const k of ["reactnative", "ios", "android", "androidxr", "visionos"]) assert.ok(keys.includes(k), `missing ${k} in ${keys}`);
+});
+
+test("scan --fail-on sets the exit code for CI", () => {
+  const root = mkdtempSync(join(tmpdir(), "uxg-fail-"));
+  writeFileSync(join(root, "a.html"), '<html lang="en"><body><h1>A</h1><h3>B</h3></body></html>'); // one low finding
+  const scan = (...args) => spawnSync(process.execPath, [CLI, "scan", root, ...args], { encoding: "utf8" });
+  assert.equal(scan().status, 0, "without the flag findings never fail");
+  assert.equal(scan("--fail-on", "low").status, 1);
+  assert.equal(scan("--fail-on", "high").status, 0);
+  assert.equal(scan("--fail-on", "high", "--json").status, 0);
+  assert.equal(scan("--fail-on", "low", "--json").status, 1);
+  assert.equal(scan("--fail-on", "low", "--min", "high").status, 2, "a level that is filtered out can never fail");
+  assert.equal(scan("--fail-on", "urgent").status, 2);
+});
+
+test("a skipped heading level is reported as good practice, not as a WCAG failure", () => {
+  const [f] = scanText("<h1>A</h1><h3>B</h3>", ".html").filter((x) => x.rule === "heading-level-skip");
+  assert.match(f.principle, /not a WCAG failure/);
 });

@@ -1,7 +1,8 @@
 ---
 name: auditing-accessibility
-description: Audits a design or built UI against WCAG 2.2 level AA with measured evidence and an honest scope. Use when the user asks whether something is accessible, for an a11y or WCAG check, before handoff of any screen, and when colors, tokens, forms or interactive components change. Runs contrast and axe checks as scripts, adds the manual checks machines miss, and reports pass or fail per criterion.
+description: Audits a design or UI against WCAG 2.2 AA with measured evidence. Use when someone asks if it is accessible, for an a11y or WCAG check, before handoff, and when colors, tokens, forms or components change.
 license: MIT
+compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
   author: Kemal Salih Carfi
   project: https://github.com/kscarfi/ux-grandmaster
@@ -13,13 +14,13 @@ WCAG 2.2 AA is the floor, not the goal. Every pass and fail in the audit is back
 
 > **Running `uxg`:** `node "${CLAUDE_PLUGIN_ROOT}/scripts/uxg.mjs" <command>`. If `${CLAUDE_PLUGIN_ROOT}` is not filled in on your platform, the script is `../../scripts/uxg.mjs` from this skill's folder. It is not on the PATH. Below, `uxg <command>` is short for this.
 
-## 1. Dispatch the auditor
+## 1. Decide who audits
 
-Start the `accessibility-auditor` subagent with: the files or URL, the brief (who uses it, on which devices), the design system tokens if any, and this task: "Audit against WCAG 2.2 AA. Return pass, fail or not tested per criterion, with evidence."
+- **You designed or built this in this conversation:** start the `accessibility-auditor` subagent. Give it the files or URL, the brief (who uses it, on which devices), the design system tokens if any, the full `uxg` command with its real path filled in (a subagent does not see this skill), and this task: "Audit against WCAG 2.2 AA. Return pass, fail or not tested per criterion, with evidence." The agent's name may carry the plugin's name as a prefix (`ux-grandmaster:accessibility-auditor`).
+- **Someone else made it and you have not worked on it:** audit it yourself with the steps below.
+- **You are the auditor someone started for this task:** audit it yourself. Never start another auditor.
 
-In Claude Code, use the Agent or Task tool with subagent type `ux-grandmaster:accessibility-auditor`. Use the fallback only when no subagent tool exists.
-
-**No subagents?** Run the steps below yourself, and say at the top of the report that the designer audited their own work.
+**You made it and this platform has no subagents?** Run the steps below yourself, and say at the top of the report that the designer audited their own work.
 
 ## 2. Measure
 
@@ -31,7 +32,7 @@ Run what can be run. Report the tool, its version and the settings.
 | Automated rules | `uxg axe <file-or-url>` at 1280 px and again at `--width 360`. Needs `uxg setup` once. |
 | Reflow (1.4.10) | `uxg screenshot <file-or-url> --widths 320`: content readable with no sideways scrolling. |
 
-Translucent colors are measured over their real background (`--backdrop`). Never estimate a ratio by eye. If a tool cannot run, mark the check "not tested", not "pass".
+Translucent colors are measured over their real background (`--backdrop`). Never estimate a ratio by eye. If a tool cannot run, or `uxg contrast` lists pairs it could not measure, mark those checks "not tested", not "pass".
 
 ## 3. Check by hand what machines miss
 
@@ -43,7 +44,7 @@ Automated tools find a minority of issues. Check these by reading the code and t
 - **Errors (3.3.1, 3.3.3):** the error names the field, says what is wrong and how to fix it, and is announced.
 - **Keyboard (2.1.1, 2.4.3, 2.4.7, 2.4.11):** everything works with a keyboard, in a logical order, with a visible focus indicator that is not hidden behind other content.
 - **Target size (2.5.8):** targets are at least 24 by 24 CSS px, or have enough space around them.
-- **Structure (1.3.1, 2.4.6):** one h1, headings in order, lists for lists, landmarks.
+- **Structure (1.3.1, 2.4.6):** what looks like a heading, list or table is marked up as one, and headings describe their section. One h1 and no skipped levels are good practice, not a success criterion: report them as recommendations, never as a Fail.
 - **Motion (2.3.1, 2.2.2):** nothing flashes more than three times a second; moving content can be paused. Respecting reduced-motion settings (2.3.3) is AAA but expected.
 - **Dragging (2.5.7) and authentication (3.3.8):** dragging has a single-pointer alternative; login does not require a memory or puzzle test.
 - **Consistent help (3.2.6) and redundant entry (3.3.7):** help is in the same place; users are not asked twice for the same data.

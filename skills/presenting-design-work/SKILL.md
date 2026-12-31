@@ -1,7 +1,8 @@
 ---
 name: presenting-design-work
-description: Prepares design presentations, reviews and updates that get the right decision from the right audience - executives, product partners, engineers, clients or a design critique. Use when someone needs to present, pitch or defend a design, run a design review, write a stakeholder update, ask for feedback or a decision, or explain design's business impact.
+description: Prepares design presentations, reviews and updates that get a decision from the audience. Use to present, pitch or defend a design, run a design review, write a stakeholder update or explain business impact.
 license: MIT
+compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
   author: Kemal Salih Carfi
   project: https://github.com/kscarfi/ux-grandmaster
@@ -10,6 +11,8 @@ metadata:
 # Presenting design work
 
 A presentation is a design for an audience. Decide what you need from them, then show only what gets you there.
+
+> **Running `uxg`:** `node "${CLAUDE_PLUGIN_ROOT}/scripts/uxg.mjs" <command>`. If `${CLAUDE_PLUGIN_ROOT}` is not filled in on your platform, the script is `../../scripts/uxg.mjs` from this skill's folder. It is not on the PATH. Below, `uxg <command>` is short for this.
 
 ## 1. Before building anything
 

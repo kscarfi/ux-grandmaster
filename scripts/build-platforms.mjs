@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // Generates every platform manifest and platform-specific copy from the single
-// sources of truth: package.json (version), skills/, agents/ and hooks/.
+// sources of truth: package.json (version), skills/, agents/ and the texts below.
 // Run `node scripts/build-platforms.mjs` after changing those, and
 // `node scripts/build-platforms.mjs --check` in CI to fail on drift.
 //
-// Formats were checked against each platform's official docs on 2026-11-19.
-// See docs/platforms.md for the sources.
+// Formats were checked against each platform's official docs on 2026-11-19, and
+// against the real CLIs (Claude Code 2.1.358, Copilot CLI 1.0.129, Codex CLI
+// 0.180.0, Gemini CLI 0.74.1, Qwen Code 0.35.1) on 2026-12-31.
+// See docs/platforms.md for the sources and findings.
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -29,14 +31,19 @@ const META = {
 
 const OWNER = { name: "Kemal Salih Carfi", url: "https://kscarfi.com" };
 
-const BOOTSTRAP = `UX Grandmaster is installed: a design methodology plugin (frame, research, explore, design inside the design system and platform guidelines, independent critique, measured accessibility, verify, hand off, measure).
+// The one text that starts UX Grandmaster on design work. Every always-on file,
+// rule and session hook below is generated from it, so they cannot drift apart.
+const bootstrap = (skill = "using-ux-grandmaster") => `UX Grandmaster is installed: a design methodology plugin (frame, research, explore, design inside the design system and platform guidelines, independent critique, measured accessibility, verify, hand off, measure).
 
-When a request involves designing, building, reviewing, critiquing, auditing or polishing anything a user sees (a screen, page, flow, component, app or UX copy), shares a Figma or design tool link, a UI screenshot, research notes or UX data, or concerns design teams (DesignOps, ResearchOps, AI in design, collaboration, leadership, careers), the first step is to load the "using-ux-grandmaster" skill, before writing any design, code or review. That skill sizes the task and picks one skill or a chain of skills from the message and the attached files. A request like "design a screen" with no information about its users starts with framing questions, not a finished screen. Requests with no user-facing part (backend, data pipelines, infrastructure) do not use it.`;
+When a request involves designing, building, reviewing, critiquing, auditing or polishing anything a user sees (a screen, page, flow, component, app or UX copy), shares a Figma or design tool link, a UI screenshot, research notes or UX data, or concerns design teams (DesignOps, ResearchOps, AI in design, collaboration, leadership, careers), the first step is to load the "${skill}" skill, before writing any design, code or review. That skill sizes the task and picks one skill or a chain of skills from the message and the attached files. A request like "design a screen" with no information about its users starts with framing questions, not a finished screen. Requests that change nothing a user sees (backend, data pipelines, infrastructure, types, tests, renames) do not use it.`;
+const BOOTSTRAP = bootstrap();
 
 // Short commands. They are platform commands, not skills: a skill that only
 // points at another skill adds noise to the skill list (awesome-copilot review,
-// 2026-12-07). Generated for platforms with a command format: Claude Code
-// (Markdown, .claude-plugin/commands/) and Gemini CLI / Qwen Code (TOML, commands/).
+// 2026-12-07). Generated for platforms with a command format: Claude Code and
+// Cursor (Markdown, commands/), Gemini CLI (TOML, commands/) and GitHub Copilot
+// (Markdown, com.github.copilot/commands/). Claude Code reads only the .md files
+// in commands/ and Gemini CLI only the .toml files, so both can live there.
 // On other platforms the user asks in words and using-ux-grandmaster routes it.
 const COMMANDS = {
   brief: {
@@ -80,8 +87,6 @@ const claudeManifestPath = ".claude-plugin/plugin.json";
 const claudeExisting = existsSync(join(ROOT, claudeManifestPath))
   ? JSON.parse(readFileSync(join(ROOT, claudeManifestPath), "utf8"))
   : {};
-// Claude Code hooks live in .claude-plugin/hooks.json, not hooks/hooks.json, because Gemini CLI,
-// Cursor and Codex read hooks/hooks.json by default and would run a Claude-only command.
 // Hosts the skills and scripts may reach: official guideline sites, the Figma API,
 // and the npm registry and Playwright CDN used once by `uxg setup`.
 // Links read by Anthropic's directory listing (not by Claude Code itself).
@@ -119,23 +124,87 @@ const NETWORK_HOSTS = [
   "docs.flutter.dev", "reactnative.dev", "www.nngroup.com", "baymard.com", "design-system.service.gov.uk",
   "registry.npmjs.org", "cdn.playwright.dev", "playwright.download.prss.microsoft.com",
 ];
-// Claude Code commands live in .claude-plugin/commands/, named in the manifest, so
-// Claude Code does not scan the Gemini TOML files in commands/ (a manifest path
-// replaces the default commands/ scan).
+// Subagents. agents/<name>.md is the source: name and description only, because
+// Gemini CLI refuses an agent file with any key or tool name it does not know.
+// Claude Code and Copilot get copies that also limit the tools: a reviewer can
+// read, run the uxg checks and look at Figma, but cannot edit or start agents.
+// Tool names that a session does not have are ignored (Claude Code 2.1.358).
+const FIGMA_READ = ["get_screenshot", "get_metadata", "get_design_context", "get_variable_defs"];
+const CLAUDE_FIGMA_SERVERS = ["figma", "Figma", "plugin_figma_figma", "claude_ai_Figma"];
+const LOOK = {
+  claude: ["Read", "Glob", "Grep", "Bash", "WebFetch", ...CLAUDE_FIGMA_SERVERS.flatMap((s) => FIGMA_READ.map((t) => `mcp__${s}__${t}`))],
+  copilot: ["read", "search", "shell", "web", ...FIGMA_READ.map((t) => `figma/${t}`)],
+};
+const AGENT_TOOLS = {
+  "design-critic": LOOK,
+  "accessibility-auditor": LOOK,
+  "usability-walker": LOOK,
+  "research-scout": { claude: ["Read", "Glob", "Grep", "WebSearch", "WebFetch"], copilot: ["read", "search", "web"] },
+};
+// The critic carries the whole checklist, so a critique does not depend on the
+// subagent finding a file in another folder.
+const CHECKLIST = readFileSync(join(ROOT, "skills", "critiquing-designs", "references", "checklist.md"), "utf8")
+  .trim()
+  .replace(/^(#+) /gm, "#$1 ");
+const agentSource = {};
+for (const f of readdirSync(join(ROOT, "agents")).filter((f) => f.endsWith(".md"))) {
+  const name = f.replace(/\.md$/, "");
+  if (!AGENT_TOOLS[name]) throw new Error(`agents/${f}: add its tools to AGENT_TOOLS`);
+  agentSource[name] = readFileSync(join(ROOT, "agents", f), "utf8").replace(
+    /(<!-- checklist:start[^\n]*-->\n)[\s\S]*?(<!-- checklist:end -->)/,
+    (m, start, end) => `${start}\n${CHECKLIST}\n\n${end}`,
+  );
+  put(`agents/${f}`, agentSource[name]);
+}
+const withTools = (text, value) => text.replace(/^(---\n[\s\S]*?)\n---\n/, (m, head) => `${head}\ntools: ${value}\n---\n`);
+
+// Claude Code fills in \${CLAUDE_PLUGIN_ROOT} in agent text, so its copies hold real paths.
+const RUN_CLAUDE =
+  '> **Running `uxg`:** `node "${CLAUDE_PLUGIN_ROOT}/scripts/uxg.mjs" <command>`. If Node.js is missing, measure with a tool you have, or write "not measured". Below, `uxg <command>` is short for this.';
+for (const [name, text] of Object.entries(agentSource)) {
+  put(
+    `agents/claude/${name}.md`,
+    withTools(text, AGENT_TOOLS[name].claude.join(", "))
+      .replace(/^> \*\*Running `uxg`:\*\*.*$/m, () => RUN_CLAUDE)
+      .replace(/`(skills\/[^`]+)` in the plugin's folder/g, (m, path) => `\`\${CLAUDE_PLUGIN_ROOT}/${path}\``),
+  );
+}
+
+// Claude Code: hooks/claude-hooks.json, named in the manifest. Not hooks/hooks.json,
+// because Cursor and Gemini CLI read that file by default and would run a hook
+// written for another agent. The note is a static file printed with cat, so it
+// also works on a computer without Node.js.
 put(
   claudeManifestPath,
   json({
     ...META,
     ...DIRECTORY_LINKS,
-    commands: "./.claude-plugin/commands/",
-    hooks: "./.claude-plugin/hooks.json",
+    agents: Object.keys(agentSource).map((n) => `./agents/claude/${n}.md`),
+    hooks: "./hooks/claude-hooks.json",
     network: { hosts: NETWORK_HOSTS },
     userConfig: claudeExisting.userConfig,
   }),
 );
+const sessionNote = (text) => JSON.stringify({ hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: text } }) + "\n";
+const sessionHooks = (commands) =>
+  json({ hooks: { SessionStart: [{ matcher: "startup|clear|compact", hooks: commands.map((command) => ({ type: "command", command })) }] } });
+put(
+  "hooks/claude-note.json",
+  sessionNote(
+    `${bootstrap("ux-grandmaster:using-ux-grandmaster")}\n\nShort commands the user can type: ${Object.keys(COMMANDS).map((n, i) => (i ? `:${n}` : `/ux-grandmaster:${n}`)).join(", ")}.`,
+  ),
+);
+put(
+  "hooks/claude-hooks.json",
+  sessionHooks([
+    'cat "${CLAUDE_PLUGIN_ROOT}/hooks/claude-note.json"',
+    // The library folder chosen at install reaches hooks only, so the hook passes it on.
+    `if [ -n "$CLAUDE_PLUGIN_OPTION_LIBRARY_PATH" ]; then printf 'The user chose a design library for UX Grandmaster: %s. When a design decision needs a source, search it with "uxg library search" (the skills explain how to run uxg). If "uxg library status" shows no index, run "uxg library index --dir" with that folder once.' "$CLAUDE_PLUGIN_OPTION_LIBRARY_PATH"; fi`,
+  ]),
+);
 for (const [name, c] of Object.entries(COMMANDS)) {
   put(
-    `.claude-plugin/commands/${name}.md`,
+    `commands/${name}.md`,
     `---\ndescription: ${c.description}\nargument-hint: "${c.hint}"\ndisable-model-invocation: true\n---\n\n${c.body}\n\nRequest: $ARGUMENTS\n`,
   );
 }
@@ -157,9 +226,13 @@ put(
     $schema: "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
     ...(({ displayName, ...rest }) => rest)(META),
     // Read by Codex and the OpenAI plugin portal (developers.openai.com/plugins/deploy/submission).
-    extensions: { "com.openai": { interface: OPENAI_INTERFACE } },
+    // Codex reads hooks for an Agent Plugins plugin only from this field, not from
+    // hooks/hooks.json (Codex CLI 0.180.0), and asks the user to trust them once.
+    extensions: { "com.openai": { interface: OPENAI_INTERFACE, hooks: "./hooks/codex-hooks.json" } },
   }),
 );
+put("hooks/codex-note.json", sessionNote(BOOTSTRAP));
+put("hooks/codex-hooks.json", sessionHooks(['cat "${PLUGIN_ROOT}/hooks/codex-note.json"']));
 
 // Codex marketplace
 put(
@@ -171,10 +244,21 @@ put(
   }),
 );
 
-// GitHub Copilot: agents as .agent.md under its extension namespace, marketplace in .github/plugin
-const agents = readdirSync(join(ROOT, "agents")).filter((f) => f.endsWith(".md"));
-for (const a of agents) {
-  put(`com.github.copilot/agents/${a.replace(/\.md$/, ".agent.md")}`, readFileSync(join(ROOT, "agents", a), "utf8"));
+// GitHub Copilot reads its own folder: agents (.agent.md), an always-on rule and
+// short commands. The rule must be .mdc: .md and .instructions.md files there are
+// ignored (Copilot CLI 1.0.129).
+for (const [name, text] of Object.entries(agentSource)) {
+  put(`com.github.copilot/agents/${name}.agent.md`, withTools(text, JSON.stringify(AGENT_TOOLS[name].copilot)));
+}
+put(
+  "com.github.copilot/rules/ux-grandmaster.mdc",
+  `---\ndescription: Use UX Grandmaster on design work\nalwaysApply: true\n---\n\n${BOOTSTRAP}\n`,
+);
+for (const [name, c] of Object.entries(COMMANDS)) {
+  put(
+    `com.github.copilot/commands/${name}.md`,
+    `---\ndescription: ${c.description}\nargument-hint: "${c.hint}"\n---\n\n${c.body}\n\nRequest: $ARGUMENTS\n`,
+  );
 }
 put(
   ".github/plugin/marketplace.json",
@@ -185,7 +269,8 @@ put(
   }),
 );
 
-// Cursor: its own manifest so it also loads agents and the always-on rule
+// Cursor: its own manifest so it also loads agents, commands and the always-on rule.
+// Paths are listed one by one so the Claude Code copies and TOML files are left out.
 put(
   ".cursor-plugin/plugin.json",
   json({
@@ -199,7 +284,8 @@ put(
     license: META.license,
     keywords: META.keywords,
     skills: "./skills/",
-    agents: "./agents/",
+    agents: Object.keys(agentSource).map((n) => `./agents/${n}.md`),
+    commands: Object.keys(COMMANDS).map((n) => `./commands/${n}.md`),
     rules: "./rules/",
   }),
 );

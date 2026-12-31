@@ -1,7 +1,8 @@
 ---
 name: receiving-design-feedback
-description: Handles feedback on a design from stakeholders, users, critics or reviewers. Use when someone comments on, objects to, approves or asks for changes to a design ("make the logo bigger", "the CEO hates the blue", "users found step 2 confusing"), or when a critique report comes back. Clarifies, separates taste from evidence, pushes back with reasons when needed, and logs the decision.
+description: Handles feedback on a design. Use when someone comments on, objects to or asks for changes to a design ("make the logo bigger", "the CEO hates the blue"), or when a critique report comes back.
 license: MIT
+compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
   author: Kemal Salih Carfi
   project: https://github.com/kscarfi/ux-grandmaster

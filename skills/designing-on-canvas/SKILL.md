@@ -1,6 +1,6 @@
 ---
 name: designing-on-canvas
-description: Rules for designing on a visual canvas such as Claude Design or another artboard tool - real device sizes, one artboard per screen and state, real controls, the design system installed, no fake device chrome. Use when the deliverable is a visual design or prototype on a canvas rather than code or Figma.
+description: Designs on a visual canvas such as Claude Design, with real device sizes, one artboard per screen and state, and the design system loaded. Use when the deliverable is a canvas or artboards, not code or Figma.
 license: MIT
 metadata:
   author: Kemal Salih Carfi

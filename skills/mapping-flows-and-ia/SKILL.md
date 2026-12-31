@@ -1,6 +1,6 @@
 ---
 name: mapping-flows-and-ia
-description: Maps task flows, information architecture and navigation before any screens are drawn. Use for multi-step tasks (sign-up, checkout, transfers, onboarding), new sections or products, navigation changes, and whenever the user asks for a user flow, sitemap, IA, journey or navigation model. Produces diagrams with entry points, decisions, errors and exits.
+description: Maps task flows, information architecture and navigation before screens are drawn. Use for multi-step tasks, new sections or products, navigation changes, and requests for a user flow, sitemap, IA or journey.
 license: MIT
 metadata:
   author: Kemal Salih Carfi
@@ -48,6 +48,10 @@ Count the steps and question each one: can it be removed, merged or defaulted?
 
 Choose and justify: tab bar, side navigation, hub and spoke, or a single linear flow. Say where each main task starts and how users return to where they were.
 
-## 4. Gate
+## 4. Walk it
+
+Before showing the flow as final, start the `usability-walker` subagent with the main task as a user goal, the user profile and the flow. It walks each step as a first-time user and returns where they are likely to get stuck. Fix what it finds, or list it as a risk to test. No subagents? Walk it yourself with the same four questions at every step: will the user try to do the right thing, notice the control, connect it with their goal, and see progress afterwards? (Cognitive walkthrough: Wharton, Rieman, Lewis and Polson, 1994.) Label the result as a prediction, not user evidence.
+
+## 5. Gate
 
 The user agrees on the flow before screens are designed. Then use `diverging-concepts` or go straight to the design skills, designing one screen per step and every state from `designing-all-states`.

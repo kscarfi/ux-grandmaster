@@ -1,7 +1,8 @@
 ---
 name: researching-users-and-markets
-description: Runs design research - desk and web research, competitive teardowns, and plans for interviews, surveys and usability tests. Use when the user asks to research a topic, users, a market or competitors, asks "how do others handle X", needs evidence before designing, or wants an interview guide or test plan. Searches from several angles, reads primary sources, triangulates key claims, dates everything and separates fact from inference.
+description: Runs desk research and competitive teardowns, and plans interviews, surveys and usability tests. Use to research a topic, users or competitors, for "how do others handle this", an interview guide or a test plan.
 license: MIT
+compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
   author: Kemal Salih Carfi
   project: https://github.com/kscarfi/ux-grandmaster
@@ -36,7 +37,7 @@ For each product: what it does for the job, the flow step by step (with screensh
 
 When desk research cannot answer the question, plan research with real people:
 
-- **Interviews:** goal, who to recruit and how many (five to eight per segment is a common starting point for interviews), screener questions, and a guide that starts broad and asks about past behavior ("Tell me about the last time you…"), not opinions about the future or leading questions ("Wouldn't it be easier if…").
+- **Interviews:** goal, who to recruit and how many (say why: stop when new sessions stop adding new themes, and treat any fixed number as a budget, not a rule), screener questions, and a guide that starts broad and asks about past behavior ("Tell me about the last time you…"), not opinions about the future or leading questions ("Wouldn't it be easier if…").
 - **Usability tests:** tasks written as goals, not instructions ("You want to stop your card being used" rather than "Tap Freeze"), success criteria per task, what to measure (success, time, errors), and moderator notes.
 - **Surveys:** only for questions of "how many", with neutral wording, one idea per question and an "other" option.
 

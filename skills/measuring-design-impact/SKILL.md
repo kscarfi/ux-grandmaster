@@ -1,7 +1,8 @@
 ---
 name: measuring-design-impact
-description: Plans how to measure whether a design change worked. Use when the user asks how to measure, test, validate or track a design or redesign, when defining success metrics, KPIs, guardrails or an A/B test, and at the end of any full design project. Produces primary and guardrail metrics, instrumentation events, an experiment design with a computed sample size, and a review date.
+description: Plans how to measure whether a design change worked. Use to define success metrics, KPIs, guardrails, tracking events or an A/B test with a computed sample size, and at the end of a full design project.
 license: MIT
+compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
   author: Kemal Salih Carfi
   project: https://github.com/kscarfi/ux-grandmaster
