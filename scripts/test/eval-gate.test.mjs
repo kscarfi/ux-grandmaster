@@ -952,6 +952,25 @@ process.exit(partial ? 2 : 0);
     assert.match(table(), /Only a part of the suite:\*\* cases `a\*`/);
   });
 
+  test("the first file of a side says what was compared, not the extra one", () => {
+    const folder = join("results", "order");
+    const save = (name, cases, meta) => {
+      write(join(folder, `${name}.json`), JSON.stringify(result(cases)));
+      write(join(folder, `${name}.meta.json`), JSON.stringify(meta));
+    };
+    const all = { runner: "node scripts/run-evals.mjs --ref old", filter: { case: null, tag: null } };
+    const some = { runner: "node scripts/run-evals.mjs --ref old --case alpha", filter: { case: "alpha", tag: null } };
+    save("reference", { alpha: repeat(3, run(1)), beta: repeat(3, run(1)) }, all);
+    save("reference-extra", { alpha: repeat(7, run(0.5)) }, some);
+    save("current", { alpha: repeat(3, run(1)), beta: repeat(3, run(1)) }, all);
+    save("current-extra", { alpha: repeat(7, run(0.5)) }, some);
+    const r = evals(["--from", folder]);
+    assert.equal(r.status, 0, r.out);
+    const table = readFileSync(join(repo, folder, "comparison.md"), "utf8");
+    assert.match(table, /Mean score, 2 cases \| 1\.00 \| 1\.00 \|/);
+    assert.doesNotMatch(table, /Only a part of the suite/);
+  });
+
   test("--case takes a list of names", () => {
     forget();
     assert.equal(evals(["--case", "alpha,beta"]).status, 0);

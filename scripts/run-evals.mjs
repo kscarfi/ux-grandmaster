@@ -455,9 +455,11 @@ function compare() {
   return code;
 }
 
-/** The results a comparison wrote for one side, without their records. */
+/** The results a comparison wrote for one side, without their records, in the order they were measured. */
 function resultFiles(folder, side) {
-  return readdirSync(folder).filter((f) => f.startsWith(side) && f.endsWith(".json") && !f.endsWith(".meta.json")).map((f) => join(folder, f));
+  // By name, reference-extra.json comes before reference.json, and its few cases would be taken for the whole comparison.
+  const inOrder = (a, b) => a.length - b.length || (a < b ? -1 : 1);
+  return readdirSync(folder).filter((f) => f.startsWith(side) && f.endsWith(".json") && !f.endsWith(".meta.json")).sort(inOrder).map((f) => join(folder, f));
 }
 
 /** The first name that no result has yet: reference.json, reference-extra.json, reference-extra-2.json. */
