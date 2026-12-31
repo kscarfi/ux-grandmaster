@@ -10,6 +10,7 @@ import { detectPlatforms } from "../lib/platforms.mjs";
 import { Source } from "../lib/source.mjs";
 import * as corpus from "./corpus/score.mjs";
 import { fill, growsTooFast } from "./corpus/growth.mjs";
+import { ASKS_IN_PLACE, DOES_NOT_ASK } from "./corpus/delete-cases.mjs";
 import { REVIEW_CASES } from "./corpus/review-cases.mjs";
 
 const CLI = join(dirname(fileURLToPath(import.meta.url)), "..", "uxg.mjs");
@@ -167,6 +168,18 @@ const TRICKY = [
   ["focus-outline-removed", ".css", ".search:focus-within { border-color: blue; }\n.login input { outline: none; }", true],
   ["focus-outline-removed", ".css", ".menu:focus-within .items { opacity: 1; }\n.menu input { outline: none; }", true],
   ["focus-outline-removed", ".css", ".tabs:focus-within .tab.active { outline: 2px solid; }\n.tabs { outline: none; }", false],
+  ["focus-outline-removed", ".css", ".tabs:focus-within .tab.active { box-shadow: 0 0 0 2px blue; }\n.tabs { outline: none; }", false],
+  ["focus-outline-removed", ".css", ".code:focus-within .digit.active { border-color: blue; }\n.code input { outline: none; }", false],
+  // The edge of a menu that opens is no focus ring.
+  ["focus-outline-removed", ".css", ".dropdown:focus-within .dropdown-menu { display: block; border: 1px solid #ccc; }\n.dropdown .dropdown-toggle { outline: none; }", true],
+  ["focus-outline-removed", ".css", ".nav:focus-within .submenu { visibility: visible; opacity: 1; box-shadow: 0 8px 20px #0002; }\n.nav a { outline: none; }", true],
+  ["focus-outline-removed", ".css", ".search:focus-within .suggestions { display: block; box-shadow: 0 4px 12px #0002; }\n.search input { outline: none; }", true],
+  ["focus-outline-removed", ".css", ".nav:focus-within .submenu { border: 1px solid #ccc; }\n.nav:focus-within .submenu { max-height: 400px; }\n.nav a { outline: none; }", true],
+  // The ring stands on the element next to a hidden input.
+  ["focus-outline-removed", ".css", ".check input { outline: none; }\n.check input:focus-visible + .box { outline: 2px solid #06f; }", false],
+  ["focus-outline-removed", ".css", ".radio__input { outline: none; }\n.radio__input:focus-visible + .radio__dot { box-shadow: 0 0 0 2px #06f; }", false],
+  ["focus-outline-removed", ".css", ".radio__input { outline: none; }\n.other__input:focus-visible + .radio__dot { box-shadow: 0 0 0 2px #06f; }", true],
+  ["focus-outline-removed", ".css", ".field input { outline: none; }\n.field:focus-within .ring { opacity: 1; box-shadow: 0 0 0 2px #06f; }", false],
   ["focus-outline-removed", ".css", ".field:has(input:focus-visible) { box-shadow: 0 0 0 2px blue; }\n.field input { outline: none; }", false],
   ["focus-outline-removed", ".css", ".a:focus { outline: 2px solid !important; }\n.a:focus { outline: 1px solid; }\n.a { outline: none !important; }", false],
   ["icon-button-no-name", ".tsx", 'import { X } from "lucide-react";\n<Dialog.Close asChild><Button aria-label="Close"><X /></Button></Dialog.Close>', false],
@@ -182,6 +195,17 @@ const TRICKY = [
   ["img-missing-alt", ".html", "<textarea><img src=x></textarea><img src=y>", true],
   ["img-missing-alt", ".html", "<textarea><img src=x>", true], // without an end the rest is not hidden
   ["raw-error-shown", ".vue", "<template><textarea>{{ error.message }}</textarea></template>", true],
+  // The message is only looked at, and the text is written for people.
+  ["raw-error-shown", ".tsx", "catch (err) { setError(err.message.includes('network') ? 'You are offline.' : 'Could not save.'); }\nreturn <p>{error}</p>;", false],
+  ["raw-error-shown", ".tsx", "catch (err) { toast.error(err.message === 'offline' ? 'You are offline.' : 'Could not save.'); }\nreturn <p>x</p>;", false],
+  ["raw-error-shown", ".tsx", "catch (err) { toast.error(err.message?.toLowerCase().match(/network/) ? 'You are offline.' : 'Could not save.'); }\nreturn <p>x</p>;", false],
+  ["raw-error-shown", ".vue", "<template><p>{{ error.message === 'offline' ? 'You are offline.' : 'Could not save.' }}</p></template>", false],
+  ["raw-error-shown", ".tsx", "catch (err) { toast.error(err.message.includes('network') ? 'You are offline.' : err.message); }\nreturn <p>x</p>;", true],
+  ["raw-error-shown", ".tsx", "catch (err) { toast.error(err.message ? err.message : 'Could not save.'); }\nreturn <p>x</p>;", true],
+  ["raw-error-shown", ".tsx", "catch (err) { setError(err.message && err.message.includes('x') ? 'You are offline.' : 'Could not save.'); }\nreturn <p>{error}</p>;", false],
+  ["raw-error-shown", ".tsx", "export const A = ({ error }) => <div>{error.message && <p>Could not load the list.</p>}</div>;", false],
+  ["raw-error-shown", ".tsx", "export const A = ({ error }) => <div>{error.message && <p>{error.message}</p>}</div>;", true],
+  ["raw-error-shown", ".tsx", "catch (err) { toast.error(err.message.split(':')[0]); }\nreturn <p>x</p>;", true],
   ["swiftui-tap-gesture-on-view", ".swift", "Text(\"Open\")\n  .onTapGesture(count: 2) { zoom() }\n  .onTapGesture { open() }", true],
   ["swiftui-small-target", ".swift", "Text(\"x\")\n  .onTapGesture(count: 2) { zoom() }\n  .frame(width: 20, height: 20)\n  .onTapGesture { open() }\n  .padding(20)", true],
 ];
@@ -253,6 +277,14 @@ test("a function that asks is found behind the handler that calls it", () => {
   assert.equal(has(code("handleDelete(); api.delete(n.id);"), ".tsx", "destructive-without-confirm"), true, "functions that call each other");
 });
 
+test("a component that asks in place is left alone", () => {
+  assert.deepEqual(ASKS_IN_PLACE.filter(([, ext, code]) => has(code, ext, "destructive-without-confirm")).map(([name]) => name), []);
+});
+
+test("a delete with a busy flag, a menu, a permission or the question of another delete is reported", () => {
+  assert.deepEqual(DOES_NOT_ASK.filter(([, ext, code]) => !has(code, ext, "destructive-without-confirm")).map(([name]) => name), []);
+});
+
 test("the cases of the review of 1.3.1", () => {
   const wrong = [];
   for (const [rule, cases] of Object.entries(REVIEW_CASES)) {
@@ -300,19 +332,20 @@ test("the corpus covers every rule", () => {
 
 // scanText hides an error in a rule, so the rules are called here without it.
 test("no rule throws, also when a file ends too early", () => {
+  const texts = [...ASKS_IN_PLACE, ...DOES_NOT_ASK].map(([, ext, code]) => [ext, code]);
   for (const set of corpus.sets()) {
-    for (const file of new Set(corpus.readLabels(set).map((l) => l.file))) {
-      const text = corpus.readSource(set, file);
-      for (let part = 1; part <= 20; part++) {
-        const source = new Source(text.slice(0, Math.ceil((text.length * part) / 20)), extname(file));
-        for (const rule of RULES) if (rule.exts.includes(extname(file))) rule.test(source, {});
-      }
+    for (const file of new Set(corpus.readLabels(set).map((l) => l.file))) texts.push([extname(file), corpus.readSource(set, file)]);
+  }
+  for (const [ext, text] of texts) {
+    for (let part = 1; part <= 20; part++) {
+      const source = new Source(text.slice(0, Math.ceil((text.length * part) / 20)), ext);
+      for (const rule of RULES) if (rule.exts.includes(ext)) rule.test(source, {});
     }
   }
 });
 
 test("the quick look for words before a file is read hides no finding", () => {
-  const texts = [...CASES.map(([, ext, bad]) => [ext, bad]), ...TRICKY.map(([, ext, code]) => [ext, code]), ...Object.values(REVIEW_CASES).flat().map(([ext, , code]) => [ext, code])];
+  const texts = [...CASES.map(([, ext, bad]) => [ext, bad]), ...TRICKY.map(([, ext, code]) => [ext, code]), ...Object.values(REVIEW_CASES).flat().map(([ext, , code]) => [ext, code]), ...[...ASKS_IN_PLACE, ...DOES_NOT_ASK].map(([, ext, code]) => [ext, code])];
   for (const set of corpus.sets()) for (const file of new Set(corpus.readLabels(set).map((l) => l.file))) texts.push([extname(file), corpus.readSource(set, file)]);
   for (const [ext, text] of texts) {
     const source = new Source(text, ext);
@@ -352,6 +385,12 @@ test("the time for a file grows with its size and not faster, up to 1 MB", () =>
     ["<p>{e.message}</p>", ".tsx"],
     ["@for (a of b(); track a) {", ".html"],
     ["<button onClick={() => db.doc(id).delete()}>x</button>\n", ".tsx"],
+    // Many deletes, each with a handler, a state or a condition of its own.
+    [numbered("const deleteNote# = () => { if (!a) { setA(true); return; } x ? y() : setB(1); if (c) d(); api.delete('/x'); };\nexport const A# = () => <button onClick={deleteNote#}>Delete</button>;\n"), ".tsx"],
+    [numbered("const A# = () => { const [s#, setS#] = useState(false); return s# ? <button onClick={() => deleteNote(id)}>Go</button> : <button onClick={() => setS#(true)}>Delete</button>; };\n"), ".tsx"],
+    [(size) => `const A = () => <div><input value={typed} />\n${numbered("{a# && <button disabled={typed !== b#} onClick={() => deleteNote(id)}>Go</button>}\n")(size)}`, ".tsx"],
+    [numbered('@if (a#) {<button (click)="deleteNote(id)">Go</button>\n'), ".html"],
+    [(size) => numbered("{@if a#}<button onclick={() => deleteNote(id)}>Go</button>\n")(size).replaceAll("{@if", "{#if"), ".svelte"],
   ];
   const seen = new Set();
   for (const { file } of corpus.readLabels("main")) {

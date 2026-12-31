@@ -218,6 +218,31 @@ test("a submodule does not stop the question to git about the other folders", no
   assert.deepEqual(read(root).filter((f) => /build\//.test(f)), ["lib/src/build/B.tsx", "src/build/Build.tsx"]);
 });
 
+test("git is started once for each repository, not for each folder in a submodule", noGit, () => {
+  const lib = project({ "a.js": "" });
+  git(lib, "init", "-q");
+  git(lib, "add", ".");
+  git(lib, "commit", "-qm", "lib");
+  const root = project({ ".gitignore": "/public/build\n", "package.json": "{}", "public/build/app.js": "" });
+  git(root, "init", "-q");
+  git(root, "submodule", "--quiet", "add", lib, "lib");
+  writeFileSync(join(root, "lib", ".gitignore"), "/m1/src/vendor\n");
+  for (let n = 1; n <= 30; n++) {
+    mkdirSync(join(root, "lib", `m${n}`, "src", "vendor"), { recursive: true });
+    writeFileSync(join(root, "lib", `m${n}`, "src", "vendor", "a.js"), "");
+  }
+  const count = `import cp from "node:child_process"; import { syncBuiltinESMExports } from "node:module";
+    const real = cp.spawnSync;
+    let starts = 0;
+    cp.spawnSync = (name, ...rest) => { if (name === "git") starts++; return real(name, ...rest); };
+    process.on("exit", () => console.error("git starts: " + starts));
+    syncBuiltinESMExports();`;
+  const r = spawnSync(process.execPath, ["--import", `data:text/javascript,${encodeURIComponent(count)}`, CLI, "scan", root, "--json"], { encoding: "utf8" });
+  assert.equal(JSON.parse(r.stdout).scannedFiles, 30, "a.js of the submodule and 29 of 30 vendor folders");
+  const starts = Number(/git starts: (\d+)/.exec(r.stderr)?.[1]);
+  assert.ok(starts > 0 && starts <= 6, `git was started ${starts} times`);
+});
+
 test("paths are compared the same way on Windows", () => {
   const names = projectNames("C:\\work\\game", ["C:\\work\\game\\ProjectSettings\\ProjectVersion.txt", "C:\\work\\game\\src\\App.tsx"], win32);
   assert.deepEqual(names, ["ProjectSettings/ProjectVersion.txt", "src/App.tsx"]);

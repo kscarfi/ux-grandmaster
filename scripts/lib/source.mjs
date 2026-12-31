@@ -155,12 +155,25 @@ export class Source {
     });
   }
 
+  /** The positions of each word in the code, so that a file with many names is not searched for each of them. */
+  get positions() {
+    return this.#once("positions", () => {
+      const out = new Map();
+      for (const m of this.code.matchAll(/[\w$]+/g)) {
+        const known = out.get(m[0]);
+        if (known) known.push(m.index);
+        else out.set(m[0], [m.index]);
+      }
+      return out;
+    });
+  }
+
   /** Where a name stands in the code: [text before it, position after it, text after it]. */
   *places(name) {
     const { code } = this;
-    for (let i = code.indexOf(name); i !== -1; i = code.indexOf(name, i + name.length)) {
+    for (const i of this.positions.get(name) ?? []) {
       const end = i + name.length;
-      if (!/[\w$.]/.test(code[i - 1] ?? "") && !/[\w$]/.test(code[end] ?? "")) yield [code.slice(Math.max(0, i - 40), i), end, code.slice(end, end + 400)];
+      if (code[i - 1] !== ".") yield [code.slice(Math.max(0, i - 40), i), end, code.slice(end, end + 400)];
     }
   }
 
@@ -189,10 +202,11 @@ export class Source {
       const start =
         /\bfunction\s+$/.test(before) ? 0
         : /\b(?:const|let|var)\s+$/.test(before) ? (/^[^=;\n]{0,120}=(?!=)/.exec(after)?.[0].length ?? -1)
-        : /(?:^|[,{;}\n])\s*(?:(?:public|private|protected|async)\s+)*$/.test(before) ? (/^\s*\([^()]*\)\s*(?::[^{;\n]{0,80})?(?=\{)/.exec(after)?.[0].length ?? -1)
         : -1;
-      if (start === -1) continue;
-      body = this.clean.slice(end, statementEnd(this.code, end + start));
+      const method = start === -1 && /(?:^|[,{;}\n])\s*(?:(?:public|private|protected|async)\s+)*$/.test(before) && /^\s*\([^()]*\)\s*(?::[^{;\n]{0,80})?(?=\{)/.exec(after);
+      if (start === -1 && !method) continue;
+      // In an object the next method follows after a comma.
+      body = this.clean.slice(end, method ? bracketEnd(this.code, end + method[0].length, 6000) : statementEnd(this.code, end + start));
       break;
     }
     this.#bodies.set(name, body);

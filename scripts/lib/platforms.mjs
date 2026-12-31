@@ -5,7 +5,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import * as nodePath from "node:path";
 
-const { basename, dirname, join } = nodePath;
+const { dirname, join } = nodePath;
 
 export const GUIDELINES = {
   web: {
@@ -178,16 +178,36 @@ function isInsideProject(folder) {
 
 /** Which of these folders does git ignore? None when git is missing or the project does not use it. */
 function ignoredByGit(root, folders) {
-  const names = projectNames(root, folders);
-  const ignored = askGit(root, [".", ...names]);
+  const answer = ignoredIn(root, folders);
+  if (answer) return answer;
+  if (!askGit(root, ["."])) return new Set(); // no git, or no repository
+  // git gives up at a folder in a submodule: ask each repository for its own folders, all at once.
+  const byRepository = new Map();
+  const known = new Map();
+  for (const folder of folders) {
+    const repository = repositoryOf(dirname(folder), root, known);
+    if (!byRepository.has(repository)) byRepository.set(repository, []);
+    byRepository.get(repository).push(folder);
+  }
+  return new Set([...byRepository].flatMap(([repository, own]) => [...(ignoredIn(repository, own) ?? [])]));
+}
+
+/** The folders that git ignores, asked in one of their parents; null when git has no answer. */
+function ignoredIn(cwd, folders) {
+  const names = projectNames(cwd, folders);
+  const ignored = askGit(cwd, [".", ...names]);
   // An outer repository can ignore the whole project, for example in a folder for work
   // copies. Its answers say nothing about the project then.
-  if (ignored) return new Set(ignored.has(".") ? [] : folders.filter((_, i) => ignored.has(names[i])));
-  if (!askGit(root, ["."])) return new Set(); // no git, or no repository
-  // git gives up at a folder in a submodule: find it, and ask the repository that it belongs to.
-  if (folders.length === 1) return new Set(askGit(dirname(folders[0]), [basename(folders[0])])?.size ? folders : []);
-  const half = folders.length >> 1;
-  return new Set([...ignoredByGit(root, folders.slice(0, half)), ...ignoredByGit(root, folders.slice(half))]);
+  if (ignored?.has(".")) return new Set();
+  return ignored && new Set(folders.filter((_, i) => ignored.has(names[i])));
+}
+
+/** The nearest folder with a .git entry around `folder`, up to the root of the scan. */
+function repositoryOf(folder, root, known) {
+  const up = dirname(folder);
+  if (folder === root || up === folder) return root;
+  if (!known.has(folder)) known.set(folder, existsSync(join(folder, ".git")) ? folder : repositoryOf(up, root, known));
+  return known.get(folder);
 }
 
 /** The folders that git ignores, of the ones given as names relative to `cwd`; null when git has no answer. */

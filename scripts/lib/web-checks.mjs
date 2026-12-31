@@ -413,7 +413,7 @@ export function disabledSubmit(src) {
 // ---------------------------------------------------------------- destructive actions
 
 const CONFIRM_CALL = /\bconfirm\w*\s*\(|\$confirm|areYouSure|are you sure|Alert\.alert|\bswal\b|\bSwal\b/;
-const CONFIRM_PART = /AlertDialog|Popconfirm|[cC]onfirm(?:ation)?(?:Dialog|Modal|Popover|Sheet)|(?:[dD]elete|[rR]emove)\w*(?:Dialog|Modal)|useConfirm|\b[uU]ndo\b|(?:cannot|can't|can\u2019t) be undone|\b(?:confirm|confirming|pending|isConfirming)(?:Delete|Remove|Removal|Deletion)\b|[dD]eleteTarget|(?:item|to|pending)ToDelete|[tT]oDelete\b/;
+const CONFIRM_PART = /AlertDialog|Popconfirm|[cC]onfirm(?:ation)?-?(?:[dD]ialog|[mM]odal|[pP]opover|[pP]opup|[sS]heet)|(?:[dD]elete|[rR]emove)\w*(?:Dialog|Modal)|(?:delete|remove)-(?:[\w-]+-)?(?:dialog|modal)|useConfirm|\b[uU]ndo\b|(?:cannot|can't|can\u2019t) be undone|\b(?:confirm|confirming|pending|isConfirming)(?:Delete|Remove|Removal|Deletion)\b|[dD]eleteTarget|(?:item|to|pending)ToDelete|[tT]oDelete\b/;
 // What stands in a handler that asks first.
 const ASKS = [
   /confirm|dialog|modal|swal|popup/i,
@@ -422,14 +422,21 @@ const ASKS = [
   /(?<![\w$])(?:ask|prompt)\w*\s*\(|\bif\s*\(\s*!\s*(?:ok|yes|answer|proceed|agreed|accepted)\s*\)/,
 ];
 // Opens something, or leaves the work to the parent: only a question when the handler deletes nothing itself.
-const PASSES_ON = /(?<![\w$]|(?:[tT]oast|[bB]ar|[nN]otification|message)\.)(?:open|present|show(?!\w*(?:Toast|Success|Error|Snack|Notification|Message)))\w*\s*\(|(?<![\w$.])(?:(?:this\.)?props\.)?on\w*(?:Open|Delete|Remove|Destroy|Clear|Discard|Reset)\w*\s*\(|\bemit\s*\(/;
+const PASSES_ON = /(?<![\w$]|(?:[tT]oast|[bB]ar|[nN]otification|message)\.)(?:open|present|show(?!\w*(?:Toast|Success|Error|Snack|Notification|Message)))\w*\s*\(|(?<![\w$])on\w*(?:Open|Toggle)\w*\s*\(|(?<![\w$.])(?:(?:this\.)?props\.)?on\w*(?:Delete|Remove|Destroy|Clear|Discard|Reset)\w*\s*\(|\bemit\s*\(/;
+// requestDelete(note), deleteToggle.on() and dispatch({ type: "OPEN_DELETE" }) hand the question to a hook or a reducer.
+const HANDS_ON = /(?<![\w$])(?:request|ask|schedule|start|prompt|initiate)(?:Delete|Remove|Deletion|Removal)\w*\s*\(|(?:[dD]elete|[rR]emove)\w*\.on\s*\(/;
+const HANDS_ON_TYPE = /\btype\s*:\s*["'`](?=[^"'`]*(?:delet|remov))[^"'`]*(?:open|ask|show|start|request)/i;
+// The other way of a toggle, or of a handler that asks when there is something to lose.
+const OTHER_WAY = /(?<![\w$])(?:open|present)\w*\s*\(|(?<![\w$]|classList\.)(?:add|append|insert|upsert|create|mute)\w*\s*\(/;
+// Calls that choose what is shown next. Any other call can be the work itself.
+const CHOOSES = /(?:^|\.)(?:set|set(?!Timeout|Interval|Immediate|Item)[A-Z]\w*|toggle\w*|preventDefault|stop\w*Propagation)$/;
+const GOES_TO = /(?:^|\.)(?:(?:\$?\w*[rR]outer|history|nav\w*)\??\.\w+|navigate\w*|goto|redirect)$/;
+const NO_CALL = /^(?:if|for|while|switch|catch|function|async|await|return|void|typeof)$|(?:^|\.)use[A-Z]\w*$/;
 // setOpen(x), open.value = x, open.set(x) and open = x
 const SETS_STATE = /\bset([A-Z]\w*)\s*\(|(?<!\b(?:const|let|var)\s+)(?<![\w$])([\w$]+)(?:\.value)?\s*(?:\.set\s*\(|=(?![=>]))/g;
 const STATE_SETTER = /\bset(?!Timeout|Interval|Immediate)[A-Z]\w*\s*\(/g;
 const NO_VALUE = /^\s*(?:null|undefined|false|""|\[\s*\]|new Set\(\s*\)|\))/;
 const DIALOG = /Dialog|Modal|Drawer|Popover|Sheet|Popconfirm/;
-// The text in front of the button that says yes, in a panel without a dialog element.
-const QUESTION = /\bare you sure\b|(?<![-\w])(?:delete|remove)\b[^<>{}.?;"'`]{0,60}\?(?![.?])/i;
 const LEAD = /^(?:handle|on|do|perform|execute|bulk|batch|force|submit|run|try)$/;
 const VERBS = /^(?:delete|destroy|erase|wipe|purge|remove)$/;
 const HARMLESS = /^(?:filter|filters|tag|tags|chip|toast|notification|highlight|quote|embed|media|gif|emoji|value|selection|selected|cart|basket|wishlist|favorite|favourite|bookmark|row|column|field|fields|file|files|attachment|image|photo|avatar|preview|class|listener|query|search|sort|alert|banner|error|errors|option|step|item\s?from|token|query|param|focus|hover|input|line|breakpoint|badge|option|overlay)$/;
@@ -455,19 +462,21 @@ function isDestructiveName(name, src) {
 
 export function destructiveAction(src) {
   const out = [];
-  for (const t of src.tags) {
-    const a = event(t, "click", "press", "tap") ?? (/(?:Menu|Command)Item$/.test(t.name) ? event(t, "select") : undefined);
-    if (!a || !a.expr || a.expr.length > 3000) continue;
-    const found = destructive(a.expr, src);
-    if (!found) continue;
-    // Inside a dialog the question has been asked.
-    if (inside(t, (p) => DIALOG.test(p.name) && !/(?:Trigger|MenuItem)$/.test(p.name)) || inside(t, (p) => /^(?:alert)?dialog$/.test(word(p, "role") ?? ""))) continue;
-    if (inside(t, (p) => QUESTION.test(src.clean.slice(Math.max(p.openEnd, t.start - 600), t.start)), 3)) continue;
-    out.push({ start: a.start, read: found === "read" });
+  for (const doc of src.docs) {
+    for (const t of doc.tags) {
+      const a = event(t, "click", "press", "tap") ?? (/(?:Menu|Command)Item$/.test(t.name) ? event(t, "select") : undefined);
+      if (!a || !a.expr || a.expr.length > 3000) continue;
+      const found = destructive(a.expr, src);
+      if (!found) continue;
+      // Inside a dialog the question has been asked.
+      if (inside(t, (p) => DIALOG.test(p.name) && !/(?:Trigger|MenuItem)$/.test(p.name)) || inside(t, (p) => /^(?:alert)?dialog$/.test(word(p, "role") ?? ""))) continue;
+      out.push({ start: a.start, read: found === "read", tag: t, doc });
+    }
   }
   if (!out.length || CONFIRM_PART.test(src.clean)) return [];
   // confirm() in another function says nothing about a handler that was read here.
-  return report(src, CONFIRM_CALL.test(src.clean) ? out.filter((o) => o.read) : out);
+  const sure = CONFIRM_CALL.test(src.clean) ? out.filter((o) => o.read) : out;
+  return report(src, sure.filter((o) => !asksInPlace(o.tag, o.doc, src)));
 }
 
 const MAY_DESTROY = /delet|destroy|eras|wip|purg|remov|clear|reset/i;
@@ -476,16 +485,17 @@ const MAY_DESTROY = /delet|destroy|eras|wip|purg|remov|clear|reset/i;
 function destructive(expr, src) {
   if (!MAY_DESTROY.test(expr)) return false;
   const calls = deletesIn(expr, src);
-  if (!calls.length || asks(withoutNames(expr.replace(/\bconfirm(?:ed)?\b\s*[:,)]/g, ""), calls), true)) return false;
+  if (!calls.length || asks(expr.replace(/\bconfirm(?:ed)?\b\s*[:,)]/g, blanked), calls, true)) return false;
   const found = calls.find((c) => !c.asks);
   return found ? (found.read ? "read" : "named") : false;
 }
 
+const blanked = (s) => " ".repeat(s.length);
 const blankStrings = (text) => text.replace(/(["'`])(?:\\.|(?!\1)[^\\])*\1/g, (s) => `"${" ".repeat(s.length - 2)}"`);
-const withoutNames = (text, calls) => calls.reduce((t, c) => (c.verb ? t.replaceAll(c.verb, "") : t), text);
+const withoutNames = (text, calls) => calls.reduce((t, c) => (c.verb ? t.replaceAll(c.verb, blanked) : t), text);
 
 /**
- * What a handler deletes: [{ verb, read, asks }]. `read` is true when more than a name says
+ * What a handler deletes: [{ at, verb, read, asks }]. `read` is true when more than a name says
  * so, `asks` when the function behind the name asks first. `own` is the name of the handler.
  */
 function deletesIn(text, src, own = "", depth = 0) {
@@ -494,10 +504,10 @@ function deletesIn(text, src, own = "", depth = 0) {
   // What a setter takes is no delete: setNext(() => deleteNote(id)) keeps it for later.
   const kept = [...code.matchAll(STATE_SETTER)].map((m) => [m.index, bracketEnd(code, m.index + m[0].length - 1)]);
   const isKept = (i) => kept.some(([from, to]) => i > from && i < to);
-  for (const m of text.matchAll(/\bmethod\s*:\s*["'`]DELETE["'`]/gi)) if (!isKept(m.index)) out.push({ verb: "", read: true, asks: false });
+  for (const m of text.matchAll(/\bmethod\s*:\s*["'`]DELETE["'`]/gi)) if (!isKept(m.index)) out.push({ at: m.index, verb: "", read: true, asks: false });
   // supabase.from("notes").delete().eq("id", id)
   for (const m of code.matchAll(/(?:\)\s*!?\s*\??\.\s*(?:delete|destroy)|\]\s*!?\s*\??\.\s*\$?delete)\s*\(/g)) {
-    if (!isKept(m.index) && !/\bnew\s+(?:Set|Map|URLSearchParams|FormData|Headers)\b[^;]*$/.test(code.slice(Math.max(0, m.index - 200), m.index))) out.push({ verb: "", read: true, asks: false });
+    if (!isKept(m.index) && !/\bnew\s+(?:Set|Map|URLSearchParams|FormData|Headers)\b[^;]*$/.test(code.slice(Math.max(0, m.index - 200), m.index))) out.push({ at: m.index, verb: "", read: true, asks: false });
   }
   const collections = new Set([...code.matchAll(/([\w$]+)\s*=\s*new\s+(?:Set|Map|URLSearchParams|FormData|Headers)\b/g)].map((m) => m[1]));
   const whole = /^\s*[\w$.?]+\s*$/.test(code);
@@ -509,15 +519,25 @@ function deletesIn(text, src, own = "", depth = 0) {
     const verb = path.length > 1 && /^(?:mutate|mutateAsync|run|execute|trigger|submit|call)$/.test(path.at(-1)) ? path.at(-2) : path.at(-1);
     if (!once(src, `destroys ${verb}`, () => isDestructiveName(verb, src))) continue;
     if ((path.length === 1 && verb === own) || collections.has(path[0]) || isKept(m.index)) continue;
-    // remove(index) takes a row out of a form that has not been sent yet.
-    if (/^remove/.test(verb) && /^\(\s*(?:i|idx|index|\w+Index)\s*\)/.test(code.slice(m.index + m[0].length))) continue;
+    // remove(index) and deleteOption(index) take a row out of a form that has not been sent yet.
+    if (/^(?:remove|delete)/.test(verb) && /^\(\s*(?:i|idx|index|\w+Index)\s*\)/.test(code.slice(m.index + m[0].length))) continue;
     if (path.length > 1 && /^(?:classList|localStorage|sessionStorage|searchParams|params|url|map|set|cache|formData|headers|params?)$/i.test(path.at(-2))) continue;
     const read = path.length === 1 && Boolean(src.bodyOf(verb));
+    if (read && /remove/i.test(verb) && once(src, `${verb} takes back`, () => onlyTakesBack(verb, src))) continue;
     // onDelete comes from the parent, which may ask first.
     if (path.length === 1 && /^on[A-Z]/.test(verb) && !read) continue;
-    out.push({ verb, read, asks: read && depth < 5 && Boolean(once(src, `${verb} asks`, () => asksFirst(verb, src, depth))) });
+    out.push({ at: m.index, verb, read, asks: read && depth < 5 && Boolean(once(src, `${verb} asks`, () => asksFirst(verb, src, depth))) });
   }
   return out;
+}
+
+/** Does this function only empty a state? onRemove = () => setEmbed(undefined) takes something out of a draft. */
+function onlyTakesBack(name, src) {
+  const body = src.bodyOf(name);
+  const code = blankStrings(body.slice(body.search(/[=({]/) + 1));
+  const calls = [...code.matchAll(/(?<![\w$.])([\w$]+(?:\??\.[\w$]+)*)\s*\(\s*([^)]{0,20})/g)].filter((m) => !NO_CALL.test(m[1]));
+  const clears = (m) => (/^set[A-Z]/.test(m[1]) && /^(?:null|undefined|false|""|)$/.test(m[2].trim())) || /^clear[A-Z]/.test(m[1]);
+  return calls.some(clears) && calls.every((m) => clears(m) || /\.(?:preventDefault|stopPropagation|configureNext|focus)$/.test(m[1]));
 }
 
 /** Does this function of the file ask before it deletes? */
@@ -526,7 +546,7 @@ function asksFirst(name, src, depth) {
   const text = body.slice(body.search(/[=({]/) + 1);
   const calls = deletesIn(text, src, name, depth + 1);
   const deletes = calls.some((c) => !c.asks);
-  return (calls.length > 0 && !deletes) || asks(withoutNames(text, [...calls, { verb: name }]), deletes);
+  return (calls.length > 0 && !deletes) || asks(text, calls, deletes, name);
 }
 
 /**
@@ -534,17 +554,352 @@ function asksFirst(name, src, depth) {
  * setDeleting(true) is a busy flag; without a delete, setDeletingId(id) names what a
  * dialog asks about. A handler that only takes the name back is the one in that dialog.
  */
-function asks(text, deletes) {
-  if (ASKS.some((question) => question.test(text))) return true;
-  const code = blankStrings(text);
-  if (!deletes && PASSES_ON.test(code)) return true;
+function asks(text, calls, deletes, own = "") {
+  const named = withoutNames(text, [...calls, { verb: own }]);
+  if (ASKS.some((question) => question.test(named))) return true;
+  const code = blankStrings(named);
+  const sets = statesSetIn(text, code);
+  if (deletes ? needsTwoClicks(code, sets, calls) || hasOtherWay(code, calls) : PASSES_ON.test(code) || HANDS_ON.test(code) || HANDS_ON_TYPE.test(text) || onlyChooses(code, sets)) return true;
   const flags = new Map(); // name: does it ever get a value?
-  for (const m of code.matchAll(SETS_STATE)) {
-    const name = m[1] ?? m[2];
+  for (const { name, value } of sets) {
     if (/open|show|visible/i.test(name)) return true;
-    if (/target|pending|delet|remov/i.test(name)) flags.set(name, flags.get(name) || !NO_VALUE.test(code.slice(m.index + m[0].length, m.index + m[0].length + 40)));
+    if (/target|pending|delet|remov/i.test(name)) flags.set(name, flags.get(name) || value !== "");
   }
   return flags.size > 0 && (!deletes || [...flags.values()].includes(false));
+}
+
+/** The states that get a value: [{ at, name, value }]. `value` is empty when the state is taken back. */
+function statesSetIn(text, code = blankStrings(text)) {
+  return [...code.matchAll(SETS_STATE)].map((m) => {
+    const from = m.index + m[0].length;
+    const name = m[1] ? m[1][0].toLowerCase() + m[1].slice(1) : m[2];
+    if (NO_VALUE.test(code.slice(from, from + 40))) return { at: m.index, name, value: "" };
+    const to = m[0].endsWith("(") ? bracketEnd(code, from - 1) - 1 : from + code.slice(from, from + 80).search(/[;,)}\n]|$/);
+    return { at: m.index, name, value: text.slice(from, to).trim() || "?" };
+  });
+}
+
+/**
+ * Does this code only choose what comes next: another page, or a state that is switched on or
+ * says delete? With any other call in it, the state can be a busy flag.
+ */
+function onlyChooses(code, sets) {
+  const calls = [...code.matchAll(/(?<![\w$.])([\w$]+(?:\??\.[\w$]+)*)\s*\(/g)].map((m) => m[1]).filter((name) => !NO_CALL.test(name));
+  if (!calls.every((name) => CHOOSES.test(name) || GOES_TO.test(name))) return false;
+  return calls.some((name) => GOES_TO.test(name) || /toggle\w*$/.test(name)) || sets.some((s) => /^true\b|delet(?!ed)|remov(?!ed)/i.test(s.value));
+}
+
+/** isAdded(x) ? remove(x) : add(x), and if (hasText) prompt.open(); else removePost(id) */
+function hasOtherWay(code, calls) {
+  return choicesIn(code).some(({ yes, no }) =>
+    [[yes, no], [no, yes]].some(([one, other]) => calls.some((c) => c.at >= one[0] && c.at < one[1]) && OTHER_WAY.test(code.slice(...other))),
+  );
+}
+
+/** if (!armed) { setArmed(true); return; } deleteNote(id): the first click only sets the state that the second one needs. */
+function needsTwoClicks(code, sets, calls) {
+  const given = sets.filter((s) => s.value);
+  if (!given.length) return false;
+  const has = ([from, to], at) => at >= from && at < to;
+  return choicesIn(code).some(({ condition, yes, no }) =>
+    given.some((s) => namesOf(condition).has(s.name) && calls.some((c) => (has(yes, s.at) && has(no, c.at)) || (has(no, s.at) && has(yes, c.at)))),
+  );
+}
+
+/** The two ways at each `if` and each `a ? b : c`: [{ condition, yes: [from, to], no: [from, to] }]. */
+function choicesIn(code) {
+  const out = [];
+  const statement = (i) => {
+    const from = i + code.slice(i).search(/\S|$/);
+    return code[from] === "{" ? [from, bracketEnd(code, from)] : [i, levelEnd(code, from, ";\n")];
+  };
+  for (const m of code.matchAll(/\bif\s*\(/g)) {
+    const open = m.index + m[0].length - 1;
+    const yes = statement(bracketEnd(code, open));
+    const other = /^\s*;?\s*else\b/.exec(code.slice(yes[1], yes[1] + 40));
+    // After a branch that returns, the rest only runs in the other case.
+    const no = other ? statement(yes[1] + other[0].length) : /\breturn\b/.test(code.slice(...yes)) ? [yes[1], code.length] : null;
+    if (no) out.push({ condition: code.slice(open, yes[0]), yes, no });
+  }
+  for (const m of code.matchAll(/(?<!\?)\?(?![.?:])/g)) {
+    const colon = levelEnd(code, m.index + 1, ":");
+    const condition = code.slice(Math.max(0, m.index - 200), m.index).split(/[;{}]|=>|\breturn\b/).at(-1);
+    out.push({ condition, yes: [m.index + 1, colon], no: [colon, levelEnd(code, colon, ";")] });
+  }
+  return out;
+}
+
+/** The next of the `stops` outside of brackets, or the end of the bracket that `i` is in. */
+function levelEnd(code, i, stops) {
+  for (let depth = 0; i < code.length; i++) {
+    const c = code[i];
+    if (c === "(" || c === "[" || c === "{") depth++;
+    else if (c === ")" || c === "]" || c === "}") {
+      if (--depth < 0) break;
+    } else if (depth === 0 && stops.includes(c)) break;
+  }
+  return i;
+}
+
+const namesOf = (code) => new Set(code.match(/[A-Za-z_$][\w$]*/g));
+
+// ---------------------------------------------------------------- questions without a dialog
+
+const QUESTION = /\bare you sure\b|(?<![-\w])(?:delete|remove)\b(?:[^.?;!]|\.(?=\w)){0,150}\?(?![.?])/i;
+// A condition that names a question, wherever its state comes from.
+const ASKING = /confirm(?!ed)|\bsure\b|dialog|modal|popup/i;
+const CANCEL = /^(?:cancel|no(?:,.*)?|no thanks|keep\b.*|don['\u2019]t\b.*|never ?mind|not now)[.!]?$/i;
+const SAYS_DELETE = /delet|remov|destroy|eras|wipe|trash|confirm/i;
+const SAYS_CLEAR = /clear|reset|discard/i; // setNotes(initial) of a Reset button asks nothing, setAsking(true) does
+// "Edit or delete note" opens a menu.
+const OTHER_ACTION = "(?:edit|rename|copy|duplicate|move|share|archive|manage)";
+const NAMES_A_MENU = new RegExp(`\\b${OTHER_ACTION}\\b[^<>"'\`]{0,30}\\b(?:delete|remove)\\b|\\b(?:delete|remove)\\b[^<>"'\`]{0,30}\\b${OTHER_ACTION}\\b`, "i");
+// setView("trash") opens a list, and setNotes(notes.filter(...)) deletes from one.
+const NO_QUESTION = /trash|deleted|removed|\.(?:filter|slice|splice|toSpliced|map|concat)\s*\(|\[\s*\.\.\./i;
+// Work with an end: what is set here is a busy flag.
+const WORKS = /\bawait\b|\.(?:then|catch|finally)\s*\(|\bon(?:Success|Error|Settled)\b/;
+
+/** Does the component ask before this button deletes, without a dialog element? */
+function asksInPlace(t, doc, src) {
+  if (hasQuestion(t, doc, src) || standsNextToCancel(t, doc, src)) return true;
+  const { shown, used } = gatesOf(t, doc);
+  if (ASKING.test(shown.join("\n"))) return true;
+  let gates = [...shown, ...used].join("\n");
+  for (const name of [...namesOf(gates)].slice(0, 40)) {
+    const value = src.bodyOf(name); // const isArmed = armedId === note.id
+    if (value && value.length < 200) gates += `\n${value}`;
+  }
+  return isSecondStep(t, gates, src) || waitsForField(t, gates, shown.join("\n"), src);
+}
+
+/** Is there a question in the text in front of the button or on it? The values in the text are left out. */
+function hasQuestion(t, doc, src) {
+  let group = t;
+  for (const p of ancestors(t, 3)) group = p;
+  const from = group === t ? t.start : Math.max(group.openEnd, t.start - 600);
+  const to = Math.min(t.end, t.start + 600);
+  const asked = (text) => QUESTION.test(decode(text).replace(/&#?\w+;/g, "").replace(/\s+/g, " "));
+  const literals = (expr) => [...expr.matchAll(/(["'`])((?:\\.|(?!\1)[^\\])*)\1/g)].some((m) => asked(m[2].replace(/\$\{[^{}]*\}/g, "")));
+  const isAsked = (u) => {
+    if (u.attrs.some((a) => !a.event && (typeof a.value === "string" ? asked(a.value) : literals(a.expr.slice(0, 600))))) return true;
+    let text = "";
+    for (let n = Math.max(0, startedBefore(u.kids, from) - 1); n < u.kids.length && u.kids[n].start < to; n++) {
+      const kid = u.kids[n];
+      if (kid.type === "text") text += src.text.slice(Math.max(from, kid.start), Math.min(to, kid.end));
+      else if (kid.type === "expr" && !kid.tags.length && literals(src.clean.slice(kid.start, Math.min(to, kid.end)))) return true;
+    }
+    // <p>Delete <b>{name}</b>?</p>: what stands between the words belongs to the sentence.
+    return asked(text);
+  };
+  if (group !== t && isAsked({ attrs: [], kids: group.kids })) return true;
+  for (let n = startedBefore(doc.tags, from); n < doc.tags.length && doc.tags[n].start < to; n++) if (isAsked(doc.tags[n])) return true;
+  return false;
+}
+
+/** The delete button and a Cancel button, with no other control near them in their group. */
+function standsNextToCancel(t, { tags }, src) {
+  if (!t.parent) return false;
+  let found = false;
+  const own = startedBefore(tags, t.start);
+  for (let n = Math.max(own - 20, startedBefore(tags, t.parent.openEnd)); n < own + 20 && tags[n]?.start < t.parent.contentEnd; n++) {
+    const c = tags[n];
+    if (c === t || !(isButton(c, src) || CONTROL.test(elementOf(c, src)) || /^(?:a|A|select|\w*Link)$/.test(c.name) || c.attrs.some((a) => a.event))) continue;
+    const label = contentOf(c, src);
+    const says = label.unknown ? /\bcancel["'`]/i.test(src.clean.slice(c.start, c.end)) : CANCEL.test(label.text); // t("common.cancel")
+    if (!says) return false;
+    found = true;
+  }
+  return found;
+}
+
+/**
+ * Is this button the second step of a question? Then another control says delete, only gives
+ * a state a value, and that state decides whether this button is shown or can be used.
+ */
+function isSecondStep(t, gates, src) {
+  const setters = once(src, "controls that set a state", () => controlsThatSet(src));
+  if (!setters.size) return false;
+  const label = contentOf(t, src).text.toLowerCase();
+  return [...namesOf(gates)].some((name) =>
+    setters.get(name)?.some((c) => {
+      if (c.tag === t || (c.tag.start < t.start && c.tag.end > t.start)) return false;
+      if (c.saysDelete) return true;
+      // In any language: "Ja, l\u00f6schen" after "L\u00f6schen". setTab("all") chooses a view.
+      const own = c.isText ? "" : contentOf(c.tag, src).text.toLowerCase();
+      return own.length > 3 && label.includes(own);
+    }),
+  );
+}
+
+/** Map of a state to the controls that give it a value and do nothing else that takes time. */
+function controlsThatSet(src) {
+  const out = new Map();
+  const given = (text) => (WORKS.test(text) ? [] : statesSetIn(text).filter((s) => s.value && !NO_QUESTION.test(`${s.name} ${s.value}`)));
+  for (const { tags } of src.docs) {
+    tags.forEach((tag, n) => {
+      const handlers = tag.attrs.filter((a) => a.event && a.expr && a.expr.length < 3000);
+      if (!handlers.length) return;
+      let end = Math.min(tag.end, tag.start + 1000); // without the controls inside it
+      for (let i = n + 1; i < n + 40 && tags[i]?.start < end; i++) if (tags[i].attrs.some((a) => a.event)) end = tags[i].start;
+      const says = src.clean.slice(tag.start, end);
+      for (const { expr } of handlers) {
+        if (destructive(expr, src)) continue;
+        const names = new Set([...blankStrings(expr).matchAll(/(?<![\w$.])(?:this\.)?([\w$]+)\s*(?:\(|$)/g)].map((m) => m[1]));
+        const states = [given(expr), ...[...names].slice(0, 10).map((name) => once(src, `${name} sets`, () => given(src.bodyOf(name) ?? "")))].flat();
+        for (const { name, value } of states) {
+          if (!out.has(name)) out.set(name, []);
+          const saysDelete = (SAYS_DELETE.test(says) && !NAMES_A_MENU.test(says)) || (SAYS_CLEAR.test(says) && /^true\b/.test(value));
+          if (out.get(name).length < 20) out.get(name).push({ tag, saysDelete, isText: /^["'`]/.test(value) });
+        }
+      }
+    });
+  }
+  return out;
+}
+
+/** A name or a password that has to be typed, or a box that has to be ticked, before this button deletes. */
+function waitsForField(t, gates, shown, src) {
+  const fields = once(src, "fields to fill in", () => fieldsIn(src));
+  const handler = event(t, "click", "press", "tap", "select")?.expr ?? "";
+  const all = plain([gates, ...conditionsOfDelete(handler, src)].join("\n"));
+  for (const m of all.matchAll(/([\w$.]+)\s*[!=]==?\s*([\w$.]+|"[^"]+"|'[^']+'|`[^`]+`)/g)) {
+    if (/^(?:\d|true$|false$|null$|undefined$)/.test(m[2])) continue;
+    if (fields.typed.has(m[1]) || fields.typed.has(m[2])) return true;
+  }
+  const uses = (code) => [...code.matchAll(/!?\s*(?<![\w$.])([\w$.]+)/g)];
+  if (uses(all).some((m) => fields.secret.has(m[1].replace(/\.length$/, "")))) return true;
+  const unticked = [get(t, "disabled")?.expr ?? "", ...conditionsOfDelete(handler, src)].join("\n");
+  for (const m of plain(unticked).matchAll(/!\s*([\w$.]+)|([\w$.]+)\s*={2,3}\s*false\b/g)) if (fields.ticked.has(m[1] ?? m[2])) return true;
+  // A box can also hold a setting or a selected row, so the name has to say that it is a promise.
+  return uses(plain(shown)).some((m) => fields.ticked.has(m[1]) && PROMISE.test(m[1]));
+}
+
+const PROMISE = /confirm|sure|under|agree|accept|ack|consent|certain|ready/i;
+const plain = (code) => code.replace(/\bthis\.|\.value\b|\.(?:trim|to\w+Case)\(\)|\(\)/g, "");
+
+/** The states that hold what is typed or ticked in this file, `secret` for a password. */
+function fieldsIn(src) {
+  const out = { typed: new Set(), ticked: new Set(), secret: new Set() };
+  for (const tag of src.tags) {
+    const isBox = /^(?:checkbox|radio)$/.test(word(tag, "type") ?? "") || /(?:[cC]heckbox|Switch|Toggle)$/.test(tag.name);
+    const isField = !isBox && /input|text(?:area|field)/i.test(elementOf(tag, src)) && !get(tag, "select");
+    if (!isBox && !isField && !get(tag, "checked")) continue;
+    const model = get(tag, "v-model") ?? get(tag, "ngmodel");
+    const value = isField ? (get(tag, "value") ?? model) : (get(tag, "checked") ?? model);
+    const names = value ? [plain(value.expr)] : [];
+    if (isField && get(tag, "ref")) names.push(`${get(tag, "ref").expr}.current`);
+    // onChange={(e) => setTyped(e.target.value)}, onChangeText={setTyped}, onCheckedChange={(on) => setAgreed(on === true)}
+    for (const a of tag.attrs.filter((x) => x.event && x.expr && x.expr.length < 500)) {
+      const setter = /^\s*set([A-Z]\w*)\s*$/.exec(a.expr);
+      if (setter) names.push(setter[1][0].toLowerCase() + setter[1].slice(1));
+      else if (isField || /\.checked\b|[cC]hecked/.test(`${a.key} ${a.expr}`)) names.push(...statesSetIn(a.expr).filter((x) => x.value).map((x) => x.name));
+    }
+    for (const name of names) {
+      (isField ? out.typed : out.ticked).add(name);
+      if (isField && (word(tag, "type") === "password" || get(tag, "securetextentry"))) out.secret.add(name);
+    }
+  }
+  // react-hook-form: const typed = watch("title")
+  for (const m of src.code.matchAll(/\b(?:const|let)\s+([\w$]+)\s*=\s*(?:\w+\.)?(?:watch|useWatch)\s*\(/g)) out.typed.add(m[1]);
+  return out;
+}
+
+/** The conditions in a handler, and in the functions it calls, that decide whether it deletes. */
+function conditionsOfDelete(expr, src) {
+  const names = new Set([...blankStrings(expr).matchAll(/(?<![\w$.])(?:this\.)?([\w$]+)\s*(?:\(|$)/g)].map((m) => m[1]));
+  return [conditionsIn(expr, "", src), ...[...names].slice(0, 10).map((name) => once(src, `${name} waits`, () => conditionsIn(src.bodyOf(name) ?? "", name, src)))].flat();
+}
+function conditionsIn(body, name, src) {
+  const text = name ? body.slice(body.search(/[=({]/) + 1) : body;
+  if (!text || text.length > 5000 || !MAY_DESTROY.test(text)) return [];
+  const calls = deletesIn(text, src, name, 1);
+  if (!calls.length) return [];
+  const has = ([from, to]) => calls.some((c) => c.at >= from && c.at < to);
+  return choicesIn(blankStrings(text)).filter(({ yes, no }) => has(yes) !== has(no)).map((c) => c.condition);
+}
+
+/**
+ * The code that decides whether a tag is there (`shown`), and the attributes of the tag and of
+ * the elements around it (`used`), such as disabled={!armed} or <Collapse in={armed}>.
+ */
+function gatesOf(tag, doc) {
+  const shown = doc.syntax === "svelte" ? blocksAround(doc, tag.start) : doc.syntax === "vue" ? [] : branchesAround(doc, tag.start);
+  const used = [];
+  for (let t = tag, up = 0; t && up < 12; t = t.parent ?? t.owner, up++) {
+    for (const a of t.attrs) if (a.kind === "dynamic" && !a.event) (/^(?:[vx]-(?:if|show|else-if)|\*ngif)$/.test(a.key) ? shown : used).push(a.expr.slice(0, 300));
+    if (!t.parent || !t.attrs.some((a) => a.key === "v-else" || a.key === "v-else-if")) continue;
+    // The condition of v-else stands on an element before it.
+    const { kids } = t.parent;
+    for (let n = startedBefore(kids, t.start) - 1, last = n - 10; n >= 0 && n > last; n--) {
+      const condition = kids[n].type === "tag" && kids[n].tag.attrs.find((a) => a.key === "v-if" || a.key === "v-else-if");
+      if (condition) shown.push(condition.expr.slice(0, 300));
+      if (condition?.key === "v-if") break;
+    }
+  }
+  return { shown, used };
+}
+
+/** The conditions of the {#if} blocks around a position in Svelte. */
+function blocksAround({ blocks, text }, at) {
+  const out = [];
+  let depth = 0;
+  for (let n = startedBefore(blocks, at) - 1, last = n - 200; n >= 0 && n > last; n--) {
+    const b = blocks[n];
+    if (b.kind === "/if") depth++;
+    else if (depth === 0 && (b.kind === "#if" || b.kind === ":else")) out.push(text.slice(b.exprStart, b.exprEnd));
+    if (b.kind === "#if" && depth > 0) depth--;
+  }
+  return out;
+}
+
+/**
+ * The conditions around a position in code with tags, read backwards from bracket to bracket:
+ * {armed && (<b>, armed ? <b> : <i>, if (!armed) return <i>; return <b>, and @if (armed) { of Angular.
+ */
+function branchesAround(doc, at) {
+  // In a template the conditions stand in the text between the tags.
+  const code = doc.syntax === "html" ? doc.clean : doc.code;
+  const out = [];
+  /** Keep what stands in front of a ?, a : or an && of the last statement, before its first tag. */
+  const add = (level) => {
+    const condition = level.split(/;|=>|\breturn\b/).at(-1).split(/<(?=[A-Za-z>])/)[0];
+    if (/(?:[?:]|&&|\|\|)\s*$/.test(condition)) out.push(condition.slice(-500));
+  };
+  let level = ""; // the code on this level, without what stands in brackets
+  let to = at;
+  let depth = 0;
+  let close = 0;
+  // The two brackets after the one that is read. The end of one around the position is not known.
+  let next = { from: at, to: at };
+  let second = next;
+  const floor = Math.max(doc.from, at - 4000);
+  for (let i = at - 1; i >= floor; i--) {
+    const c = code[i];
+    if (c === ")" || c === "]" || c === "}") {
+      if (depth++ > 0) continue;
+      close = i;
+      level = ` ${code.slice(i + 1, to)}${level}`;
+    } else if (c === "(" || c === "[" || c === "{") {
+      if (depth === 0) {
+        add(code.slice(i + 1, to) + level);
+        level = "";
+        [next, second] = [{ from: i, to: Infinity }, next];
+      } else if (--depth > 0) continue;
+      else {
+        if (c === "(" && /\bif\s*$/.test(code.slice(Math.max(0, i - 12), i))) {
+          // It counts when the position stands in the block, in its else, or after a return.
+          const block = /^\s*$/.test(code.slice(close + 1, next.from)) && code[next.from] === "{";
+          const counts = !block ? /^\s*return\b/.test(code.slice(close + 1, close + 40))
+            : next.to === Infinity || (second.to === Infinity && /^\s*@?else\s*$/.test(code.slice(next.to, second.from))) || /\breturn\b/.test(code.slice(next.from, next.to));
+          if (counts) out.push(code.slice(i + 1, close));
+        }
+        [next, second] = [{ from: i, to: close + 1 }, next];
+      }
+      to = i;
+    }
+  }
+  add(code.slice(floor, to) + level);
+  return out;
 }
 
 // ---------------------------------------------------------------- scripts
@@ -579,6 +934,8 @@ function declares(src, name) {
 // error.message, (err as Error).message, e?.toString(), String(error), JSON.stringify(err)
 const RAW_END = /\??\.(?:message|stack)\b|\??\.toString\(\)|\b(?:String|JSON\.stringify)\(/g;
 const ERROR_VALUE = /(?:^|[^\w$.])((?:[\w$]+!?\??\.)*(?:e|err|error|ex|exception)(?:\.value)?!?|\(\s*(?:[\w$]+\??\.)*(?:e|err|error|ex|exception)\s+as\s+[^()]{1,60}\))$/;
+// The text is only looked at: err.message.includes("network") ? "You are offline." : "Could not save."
+const TESTED = /^(?:\??\.(?:trim|to\w+Case)\(\))*\s*(?:\??\.(?:includes|startsWith|endsWith)\s*\(|\??\.length\b|[=!]==?|&&|\?(?![.?])|\??\.(?:match|search|indexOf)\s*\([^()]*\)\s*(?:\?(?![.?])|[=!<>]))/;
 const ERROR_ARGUMENT = /^\s*(?:[\w$]+\??\.)*(?:e|err|error|ex|exception)\s*[,)]/;
 const SHOWS = /(?:^|[^\w$.])(?:(?:[\w$]+\.)*\$?(?:[tT]oast(?:Android)?|notify|message|notification|_?[sS]nack(?:[bB]ar)?|Alert)(?:\.\w+)?|(?:window\.)?alert|set\w*(?:Error|Message|Err|Failed|Failure)\w*|enqueueSnackbar|show(?:Toast|Error|Snackbar|Notification|Message)|openSnackbar|addToast|createToast)$/;
 // t("failed", { reason: e.message }), _(msg`Failed: ${e.message}`) and t`Failed: ${e.message}` put the error into a text.
@@ -597,6 +954,8 @@ export function rawError(src) {
   let validation;
   for (const m of code.matchAll(RAW_END)) {
     let start = m.index;
+    const end = m[0].endsWith("(") ? bracketEnd(code, start + m[0].length - 1, 300) : start + m[0].length;
+    if (TESTED.test(code.slice(end, end + 200))) continue;
     if (m[0].endsWith("(")) {
       if (!ERROR_ARGUMENT.test(code.slice(start + m[0].length, start + m[0].length + 80))) continue;
     } else {
@@ -773,6 +1132,8 @@ export function tinyText(src) {
 const TINY_CLASS = /(?<![\w-])text-\[(?:\d|1[01])(?:\.\d+)?px\]/;
 
 const FOCUS = /:focus(?:-visible|-within)?\b/;
+// A rule with one of these opens something.
+const OPENS = /^(?:display|visibility|max-height|pointer-events)$/;
 // A style that can show the focus when it stands in a :focus rule.
 const INDICATOR = /^(?:outline(?:-(?:width|style|color))?|box-shadow|border(?:-[\w-]+)?|background(?:-color|-image)?|text-decoration(?:-[\w-]+)?|color|fill|stroke|filter|transform|scale|opacity|--[\w-]+|@include)$/;
 const NOTHING = /^(?:none|0|0px|0 none|none 0|transparent|unset|initial|0 solid transparent)$/i;
@@ -797,14 +1158,17 @@ const stems = (names) => names.flatMap((n) => wordsOf(n.replace(/[^\w$]+/g, " ")
  */
 function focusRulesOf(css) {
   const rules = new Map(); // one for each selector
+  const opened = new Set(css.filter((rule) => rule.declarations.some((d) => OPENS.test(d.name))).flatMap((rule) => rule.selectors));
   css.forEach((rule, order) => {
     const shown = rule.declarations.filter(showsFocus);
     if (!shown.length) return;
     const onlyOutline = shown.every((d) => d.name.startsWith("outline"));
     const important = shown.some((d) => d.important);
-    const drawsRing = shown.some((d) => /^(?:outline|box-shadow|border)/.test(d.name));
+    const hasOutline = shown.some((d) => d.name.startsWith("outline"));
+    const hasEdge = shown.some((d) => /^(?:box-shadow|border)/.test(d.name));
     for (const s of rule.selectors) {
       if (!FOCUS.test(s) || /:not\([^)]*:focus/.test(s)) continue;
+      const drawsRing = hasOutline || (hasEdge && !opened.has(s)); // an opened menu has an edge of its own
       const known = rules.get(s);
       if (!known) {
         const parts = selectorParts(s);
@@ -829,7 +1193,13 @@ function focusRulesOf(css) {
       out.wraps.some ||= target.names.some((n) => SOME_WRAPPER.test(n));
       for (const w of stems(target.names)) out.stems.add(w);
     } else if (f.within && !(f.drawsRing && f.within.names.length)) {
-      continue; // .dropdown:focus-within .menu opens a menu; a ring on a part, such as the active tab, shows the focus
+      continue; // .dropdown:focus-within .menu opens a menu; a ring on a part that is always there, such as the active tab, shows the focus
+    }
+    // input:focus-visible + .box { outline: ... } draws the ring of the input on the element next to it.
+    const own = f.within ? -1 : f.parts.findIndex((p) => p.states.some((s) => /^:focus(?:-visible)?$/.test(s)));
+    if (own >= 0 && own < f.parts.length - 1 && f.drawsRing) {
+      f.parts = f.parts.slice(0, own + 1);
+      f.onlyOutline = false;
     }
     f.names = f.within ? f.within.names : f.parts.flatMap((p) => p.names);
     for (const n of f.names) count.set(n, (count.get(n) ?? 0) + 1);
