@@ -1,6 +1,6 @@
 ---
 name: operating-ai-in-design
-description: Helps design and research teams adopt and run AI tools responsibly - choosing tools, writing usage policies, protecting user and company data, setting quality gates for AI output, building shared prompts, skills and agents, measuring whether AI helps, and handling disclosure, intellectual property and bias. Use when someone asks about AI in design workflows, AI policy for a design team, AIOps or AI operations for design, which AI tools to use, or how to keep AI-generated design work at a high standard.
+description: Helps design and research teams adopt AI tools responsibly. Use for AI policy, tool choice, data protection, quality gates for AI output, shared prompts and skills, disclosure, bias, or whether AI helps the team. Not for designing an AI feature in a product.
 license: MIT
 metadata:
   author: Kemal Salih Carfi
@@ -9,6 +9,8 @@ metadata:
 # Operating AI in design
 
 AI speeds up design work only if its output is held to the same standard as human work, and if nobody leaks data to get there. Treat AI as a team member that needs onboarding, rules and review.
+
+This skill is about how a team uses AI. Designing an AI feature inside a product (a chat, an assistant, generated answers) is product design: start with `framing-design-problems`.
 
 ## 1. Map the work
 
@@ -34,7 +36,7 @@ A one-page policy the team can follow:
 
 ## 3. Shared building blocks
 
-Collect what works so every designer benefits: prompts and skills for recurring tasks, design system context the AI can read (a design guide for agents, a component manifest, an MCP server, see `building-design-systems`), and examples of good output. UX Grandmaster itself is one such layer; extend it with `writing-grandmaster-skills`.
+Collect what works so every designer benefits: prompts and skills for recurring tasks, design system context the AI can read (a design guide for agents, a component manifest, an MCP server, see `building-design-systems`), and examples of good output.
 
 ## 4. Measure
 

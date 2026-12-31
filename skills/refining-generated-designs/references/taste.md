@@ -11,7 +11,7 @@ Patterns that make a design look machine-made. Avoid them unless the brief or th
 - A row of three identical feature cards with an icon, a title and two lines of text, as the default answer to any layout.
 - Huge rounded corners on everything, regardless of the system's radius scale.
 - Centered body text in long paragraphs.
-- Low-contrast grey text "for elegance".
+- Low-contrast gray text "for elegance".
 - Decorative blobs, sparkles and abstract 3D shapes with no meaning.
 - A dark mode that is pure black with pure white text.
 - Fake data that is too perfect: round numbers, every name "John Doe", every chart going up.

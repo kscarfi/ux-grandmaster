@@ -24,7 +24,8 @@ Look at every file, link and paste first. The input often decides the route bett
 | An org chart, team plan or job description | `leading-design-teams` | `growing-design-careers`, `running-design-operations` |
 | A portfolio or case study | `growing-design-careers` | `presenting-design-work` |
 | A slide deck or presentation | `presenting-design-work` | `refining-generated-designs` |
-| A research plan, consent form or screener | `running-research-operations` | `researching-users-and-markets` |
+| A research plan, interview guide or screener | `researching-users-and-markets` | `running-research-operations` |
+| A consent form or a research data question | `running-research-operations` | |
 
 ## By what the person says
 
@@ -32,17 +33,21 @@ Look at every file, link and paste first. The input often decides the route bett
 |---|---|
 | "Design a …" with no context | `framing-design-problems` → `writing-design-briefs` → `diverging-concepts` → design skills → verify |
 | "Build the … screen" with users and goal given | `designing-with-design-systems` + `designing-in-code` + `designing-all-states` + `writing-ux-copy` → `refining-generated-designs` → `critiquing-designs` → `auditing-accessibility` |
-| "Check my app", "is my UI good", "find UX bugs", "polish this" | `reviewing-ux-in-code` → `improving-ui` |
-| "Review", "critique", "feedback on this design" | `critiquing-designs` (+ `following-platform-guidelines` when a platform is known) |
-| "Is this accessible", "WCAG", "a11y" | `auditing-accessibility` |
+| "Check my app", "is my UI good", "UX audit", "find UX bugs", "polish this" | `reviewing-ux-in-code` → `improving-ui` |
+| "Review", "critique", "feedback on this design", "heuristic evaluation" | `critiquing-designs` (+ `following-platform-guidelines` when a platform is known) |
+| "Is this the right pattern", "tabs or a dropdown", "modal or page" | `critiquing-designs` when there is a screen to look at, else `diverging-concepts` to compare the patterns; answer the question first (`following-platform-guidelines` when a platform is named, `mapping-flows-and-ia` for menus and navigation) |
+| "Is this accessible", "WCAG", "a11y", "can people read this color" | `auditing-accessibility` |
+| "Is it ready", "can I ship this", "is it done" | `verifying-before-handoff` |
+| "Looks off", "looks dated", "make it look better or more modern" | `improving-ui` |
 | "Why do users drop off", "did the test win" | `analyzing-ux-data` |
 | "How should we measure", "KPIs", "A/B test plan" | `measuring-design-impact` |
-| "Research …", "how do competitors …" | `researching-users-and-markets` → `synthesizing-research` |
+| "Research …", "how do competitors …", "interview guide", "usability test plan", "survey" | `researching-users-and-markets` → `synthesizing-research` |
 | "Give me ideas", "options", "directions" | `diverging-concepts` |
-| "User flow", "IA", "navigation" | `mapping-flows-and-ia` |
+| "User flow", "IA", "navigation", "journey map" | `mapping-flows-and-ia` |
+| "Where will users get stuck", "walk through this flow" | `mapping-flows-and-ia` (step 4: the `usability-walker` subagent) |
 | "What should this button say", "error message" | `writing-ux-copy` |
-| "Our design system …", "tokens" | `designing-with-design-systems` or `building-design-systems` |
-| "For Vision Pro / Android XR / Quest / watch / TV / car" | `following-platform-guidelines` + the design or review skills |
+| "Our design system …", "tokens", "dark mode" | `designing-with-design-systems` or `building-design-systems` |
+| "For iPhone / iPad / Mac / Android / Vision Pro / Android XR / Quest / watch / TV / car", "should feel native", Flutter, React Native | `following-platform-guidelines` + the design or review skills |
 | "Hand off", "spec", "acceptance criteria" | `verifying-before-handoff` → `preparing-handoff` |
 | "The PM / developers / stakeholders …", "how do I work with …" | `collaborating-across-disciplines` |
 | "Present", "pitch", "convince leadership" | `presenting-design-work` |

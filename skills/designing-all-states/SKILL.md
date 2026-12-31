@@ -1,6 +1,6 @@
 ---
 name: designing-all-states
-description: Designs every state of a screen or component, not just the happy path. Use whenever designing or building a screen, list, form, data view, dashboard or component, and when reviewing one. Covers default, loading, empty, error, success, disabled, partial and long content, first use, offline and permission states.
+description: Designs every state of a screen or component, not just the happy path. Use when designing, building or reviewing a screen, list, form, dashboard or component (loading, empty, error, offline, long content).
 license: MIT
 metadata:
   author: Kemal Salih Carfi
@@ -24,7 +24,7 @@ Go through the list for every screen and component. For each one, design it or w
 | **Partial** | Some data loaded, some failed. Show what is there and mark what is missing. |
 | **Success** | The action worked. Confirm what happened and what comes next. |
 | **Form submission** | Every form: validation per field, a submitting state that prevents double submits, success, and failure with retry. |
-| **Disabled and read-only** | Why can't the user act, and how do they unlock it? Prefer explaining over a silently disabled button. |
+| **Disabled and read-only** | Why can't the user act, and what would let them? Prefer explaining over a silently disabled button. |
 | **Long content** | Long names, big numbers, many items, translated text, which often runs much longer than English. Truncate with care and keep the full value reachable. |
 | **Permissions** | The user lacks access, or a system permission (camera, location, notifications) was refused. |
 | **Offline** | What still works, what is queued, what is blocked. |

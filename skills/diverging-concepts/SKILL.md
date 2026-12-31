@@ -1,6 +1,6 @@
 ---
 name: diverging-concepts
-description: Explores 2 to 4 genuinely different design directions before committing to one. Use when the user asks for ideas, options, concepts, directions or approaches, when a brief could be solved in very different ways, or before designing any new feature or flow at full-project scale. Each direction sits on a named axis, stays low fidelity, and comes with an honest downside. The user picks.
+description: Explores 2 to 4 genuinely different design directions before committing to one. Use when someone asks for ideas, options, concepts or directions, and before designing a new feature or flow at full-project scale.
 license: MIT
 metadata:
   author: Kemal Salih Carfi
@@ -50,4 +50,4 @@ Put the directions side by side. If you can make files, a single local HTML page
 
 ## 5. Gate
 
-Ask the user to pick a direction, combine specific parts, or ask for another round. Do not design one direction in detail before they choose. Log the choice and the reason in the decision log.
+Ask the user to pick a direction, combine specific parts, or ask for another round. Do not design one direction in detail before they choose. Log the choice and the reason in the decision log. When they want the chosen direction designed and nobody has confirmed the problem and the success metric yet, load `framing-design-problems` before you design it.

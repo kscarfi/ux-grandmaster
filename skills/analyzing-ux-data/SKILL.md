@@ -1,6 +1,6 @@
 ---
 name: analyzing-ux-data
-description: Analyzes product and UX data correctly, with computed numbers and stated caveats. Use when the user shares analytics, event logs, CSV exports, survey numbers or A/B test results, or asks why users drop off, where a funnel leaks, how retention looks, or whether a test won. Computes funnels, cohorts and experiment results with scripts, checks segments, and runs a pitfall checklist before concluding.
+description: Analyzes product and UX data with computed numbers and caveats. Use for analytics, event logs, CSV exports, survey numbers or A/B results, and for questions about drop-off, where a funnel leaks, retention, cohorts, segments or whether a test won.
 license: MIT
 metadata:
   author: Kemal Salih Carfi
@@ -25,7 +25,13 @@ Look at the file before analyzing: columns, row count, date range, one row per w
 | Did the test win? | A two-proportion test on users and conversions per group, after a sample ratio check |
 | How many users does a test need? | A sample size calculation from the baseline rate and the smallest change worth detecting |
 
+When the question names a step, give the rates and intervals by segment for that step.
+
+If a file has dates such as 05/01/2026, first ask whether the day or the month comes first. Do not report a period that is not over yet as a retention rate.
+
 For anything else, write a small script and keep it with the analysis so it can be rerun. Do not compute in your head.
+
+**Survey numbers.** Before the results, give the number of answers, the response rate and how people were invited: a link in the app only reaches people who still use it. Give a share with its count and a 95% interval ("62%, 31 of 50, 48% to 74%"). Show a rating question as a distribution, not only as an average. Open answers are research notes: use `synthesizing-research`.
 
 ## 3. Look for the segment
 
@@ -35,7 +41,7 @@ An average hides the story. Split the key step by device, platform, country, new
 
 Before concluding, check each one and say what you found:
 
-- [ ] **Tracking changes:** did an event start, stop or change during the period? Look for users who appear at a later step without an earlier one, and sudden jumps on one date.
+- [ ] **Tracking changes:** did an event start, stop or change during the period? For every step, not only the one in the question, count the users who have it but not the step before it. Report them: how many, which segment, from which date, and which rates they make wrong. Call it a tracking gap unless that earlier step is optional or lies before the first date in the file. When only one segment has them, or they start on one date, it is a gap. Look for sudden jumps on one date too.
 - [ ] **Simpson's paradox:** does the effect reverse or vanish when split by another column?
 - [ ] **Survivorship:** are you only seeing users who got far enough to be logged?
 - [ ] **Sample ratio mismatch:** in a test, is the split what was planned?

@@ -1,6 +1,6 @@
 ---
 name: framing-design-problems
-description: Frames a design problem before any design work, the way a design lead would. Use when a request to design, redesign or improve something leaves the users, the problem, the evidence or the success measure unclear, such as "redesign our onboarding", "design a transfer screen" or "make the dashboard better". Interviews the user one question at a time, then plays back a problem statement and a success metric for confirmation.
+description: Frames a design problem before any design work, one question at a time. Use when a request such as "redesign our onboarding", "design a transfer screen" or "make the dashboard better" leaves the users, the problem or the success measure unclear.
 license: MIT
 metadata:
   author: Kemal Salih Carfi
@@ -11,6 +11,8 @@ metadata:
 A screen built on the wrong problem is waste, however good it looks. Before any design, get to a problem statement and a success metric the user has confirmed.
 
 Do not design, sketch, list components or write code during framing. Not even a "quick first draft".
+
+> **Measuring:** this edition has no helper scripts. Measure with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. Never state a number you did not measure.
 
 ## 1. Find out what you already know
 
@@ -65,8 +67,14 @@ Record the confirmed framing in the project, for example `design/brief.md`, so l
 
 ## When the user wants to skip framing
 
-If the user says "just design it", respect that. State your assumptions about users, job and success in three lines, mark them as assumptions, and continue. Add them to the decision log as assumptions with a revisit condition.
+If the user says "just design it", respect that. State your assumptions about users, job and success in three lines, mark them as assumptions, and continue. Add each one to the decision log as an assumption, with what would change it.
+
+## When they did not ask for a design
+
+Ideas, options or directions to compare, an answer about data, research, copy or metrics do not need this skill first. State your assumptions about users and success, and load the skill for that result, for example `diverging-concepts` for directions. Come back here when they want one of the directions designed.
 
 ## When there is no way to ask
 
-If you are running without a person to answer (a batch job, an automated run), do not invent answers. Write the questions you would ask, state the assumptions you will use instead, and keep the design minimal until those assumptions are confirmed.
+When the request, the session's instructions or the agent that started you says that nobody will answer (a batch job, an automated run, a subagent), do not invent answers. Write the questions you would ask, state the assumptions you will use instead, and keep the design minimal until those assumptions are confirmed.
+
+A question tool that fails or returns nothing is not such a case. Write the question in your reply and stop there: the person may answer later, and a design built on guesses costs them more than the wait.

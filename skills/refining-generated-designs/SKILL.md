@@ -1,6 +1,6 @@
 ---
 name: refining-generated-designs
-description: The quality gate every AI-generated design output passes before anyone sees it - HTML pages, artifacts, prototypes, Claude Design canvases, Figma frames, slides, mockups and components. Use whenever the agent has generated or changed a visual design or UI, before presenting it, sharing it, publishing it or calling it done. Renders it, checks it against the brief, the design system, platform guidelines, states, accessibility and taste, fixes what fails, and shows the result.
+description: Checks and fixes generated design output before anyone sees it. Use whenever you generated or changed a page, artifact, prototype, canvas, Figma frame, slide, mockup or component, before showing or publishing it.
 license: MIT
 metadata:
   author: Kemal Salih Carfi
@@ -14,7 +14,7 @@ Generated designs fail in predictable ways: they look plausible at first glance,
 
 ## 1. Render and look
 
-- **HTML, artifacts and prototypes:** screenshots at 360, 768 and 1280 px (add the dark theme when supported) and open each image.
+- **HTML, artifacts and prototypes:** screenshots at 320, 360, 768 and 1280 px (add the dark theme when supported) and open each image.
 - **Figma, Claude Design and other canvases:** take a screenshot of every frame with the tool you have.
 - **Slides and documents:** render or export each page.
 
@@ -35,7 +35,7 @@ Go through every item. Fix failures, then render again.
 - [ ] Numbers, dates and currency formatted for the locale.
 
 **Layout and states**
-- [ ] Holds at 360 px and at desktop width; nothing overlaps, is cut off or scrolls sideways.
+- [ ] Holds at 320 px (the reflow width of WCAG 1.4.10), at 360 px and at desktop width; nothing overlaps, is cut off or scrolls sideways.
 - [ ] States are designed (`designing-all-states`): loading, empty, error, success at minimum where they can occur.
 - [ ] Every form has designed outcomes: field validation messages, a submitting state, a success message that says what happens next, and an error message with a way to retry. A form that does nothing visible on submit fails this gate.
 - [ ] Clear hierarchy: the most important thing is seen first; one primary action per view.

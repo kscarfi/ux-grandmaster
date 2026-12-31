@@ -1,6 +1,6 @@
 ---
 name: writing-design-briefs
-description: Writes a design brief that a designer or another agent can execute without guessing. Use after framing or research, when the user asks for a brief, a problem definition, requirements for a design, or a handover of a design task. Covers problem, users, jobs, evidence, success metrics, constraints, scope, out of scope, risks and open questions, shown in short parts for approval.
+description: Writes a design brief that a designer or another agent can execute without guessing. Use after framing or research, or when someone asks for a brief, a problem definition or design requirements.
 license: MIT
 metadata:
   author: Kemal Salih Carfi
@@ -24,6 +24,8 @@ A brief is a contract about the problem, not the solution. Someone who reads onl
 10. **Open questions:** with an owner for each.
 
 Keep the whole brief to about one page. Link to detail instead of copying it in.
+
+Write as fact only what the user, the framing or a source you have read says. What you add about the users, the cause of the problem or how the product works today is an assumption: label it where it stands, in every section, or make it an open question. Name a source only as it was given to you: a number from a message is the user's number, not a report you checked.
 
 ## Approval
 

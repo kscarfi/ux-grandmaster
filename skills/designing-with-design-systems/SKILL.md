@@ -1,6 +1,6 @@
 ---
 name: designing-with-design-systems
-description: Designs inside the team's existing design system instead of inventing one. Use before designing or building any screen or component in a product that may have a design system, and whenever the user mentions tokens, components, a style guide, a design guide for agents, Figma variables or a design system MCP server. Finds and reads the system first, uses only its tokens and components, follows its rules, and proposes additions instead of hardcoding.
+description: Designs inside the team's existing design system instead of inventing one. Use before designing or building any screen in a product, and when tokens, components, a style guide, a design guide for agents, Figma variables or a dark theme come up.
 license: MIT
 metadata:
   author: Kemal Salih Carfi

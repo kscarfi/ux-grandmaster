@@ -1,6 +1,6 @@
 ---
 name: measuring-design-impact
-description: Plans how to measure whether a design change worked. Use when the user asks how to measure, test, validate or track a design or redesign, when defining success metrics, KPIs, guardrails or an A/B test, and at the end of any full design project. Produces primary and guardrail metrics, instrumentation events, an experiment design with a computed sample size, and a review date.
+description: Plans how to measure whether a design change worked. Use to define success metrics, KPIs, guardrails, tracking events or an A/B test with a computed sample size, to validate a redesign, and at the end of a full design project.
 license: MIT
 metadata:
   author: Kemal Salih Carfi
@@ -38,7 +38,7 @@ Note any tracking change in the same period: it can fake a result.
 
     For example: baseline conversion 0.59, smallest change worth detecting 0.03.
 
-  State the baseline, the minimum detectable effect (absolute or relative), alpha and power. Translate the result into duration from real daily traffic, rounded up to whole weeks.
+  State the baseline, the minimum detectable effect (absolute or relative), alpha and power. For an uneven split, add the control group's share. Translate the result into duration from real daily traffic, rounded up to whole weeks.
 - **Before and after** when a test is impossible. Compare equal periods, watch for seasonality and other launches, and say that the evidence is weaker.
 - **Qualitative** when traffic is too low: task success and time in moderated usability tests, with the number of participants stated.
 

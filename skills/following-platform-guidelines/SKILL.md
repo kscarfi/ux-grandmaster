@@ -1,6 +1,6 @@
 ---
 name: following-platform-guidelines
-description: Applies the official design guidelines of the platform an app runs on - Apple Human Interface Guidelines (iOS, iPadOS, macOS, watchOS, tvOS, visionOS, CarPlay), Material Design and Android (phones, tablets, foldables, Wear OS, TV, cars, Android XR, AI glasses), Meta Horizon OS, Windows and Fluent, and the web (WCAG, WAI-ARIA). Use when designing, building or reviewing for a specific device or OS, when a project targets Apple Vision Pro, Android XR, Quest, a watch, a TV or a car, or when someone asks what the platform expects.
+description: 'Applies the official platform guidelines: Apple HIG (iOS, iPadOS, macOS, watchOS, tvOS, visionOS), Material and Android, Meta Horizon OS, Windows, web. Use for any specific device or OS, when an app must feel native, for Flutter and React Native apps, and for watch, TV, car, Vision Pro, Android XR and Quest.'
 license: MIT
 metadata:
   author: Kemal Salih Carfi
@@ -49,6 +49,6 @@ For visionOS, Android XR and Meta Horizon OS, also check: content placed in a co
 
 - Standards and platform requirements (store review rules, accessibility) win.
 - A team's design system can deviate from platform style on purpose (brand, cross-platform consistency). Follow the system, but keep platform behavior: navigation, gestures, text scaling and accessibility.
-- When iOS and Android expect different things, adapt behavior per platform even if the visual design is shared.
+- When iOS and Android expect different things, adapt behavior per platform even if the visual design is shared. This is the usual case in Flutter and React Native: check back navigation, date and time pickers, switches, dialogs, text scaling and target sizes on each system, not only on the one the team tests on.
 
 Log deliberate deviations in the decision log.

@@ -1,6 +1,6 @@
 ---
 name: growing-design-careers
-description: Helps designers and researchers at every level grow - from intern to head of design - with level expectations, skill gaps, feedback, portfolios and case studies, interviews, mentoring, promotions, and choosing between the manager and individual contributor tracks. Also helps managers write career ladders and growth plans. Use when someone asks how to grow as a designer, what a senior or staff designer does, how to build a portfolio or case study, prepare for a design interview, get promoted, give feedback, or create a design career ladder.
+description: Helps designers and researchers grow, from intern to head of design. Use for level expectations, portfolios, case studies, design interviews, promotions, mentoring, career ladders, and manager or IC choices.
 license: MIT
 metadata:
   author: Kemal Salih Carfi
@@ -27,6 +27,10 @@ Individual contributor and manager tracks should reach the same seniority. Manag
 ## 2. Finding the next step
 
 Ask what the person does today and what they want. Compare with the next level's scope and name two or three gaps with concrete actions, for example "run the next kickoff", "own the research plan for the onboarding redesign", "present to the leadership team once this quarter". Pair each with a way to get feedback.
+
+**Promotion.** The case is work already done at the next level: two or three projects, the person's own part in each, the effect, and who can confirm it. Agree with the manager early on which evidence is missing, and give it time to happen.
+
+**Mentoring.** One goal at a time, chosen by the mentee. Ask before advising, work on something real together, and end each session with one thing to try.
 
 ## 3. Feedback
 

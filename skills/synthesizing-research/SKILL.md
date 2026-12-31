@@ -1,6 +1,6 @@
 ---
 name: synthesizing-research
-description: Turns raw research into insights a team can act on. Use when the user has interview notes, transcripts, usability test results, survey answers, support tickets, reviews or desk research to make sense of, or asks for themes, insights, personas, jobs to be done or "how might we" opportunities. Produces atomic observations, clusters, insight statements with evidence counts and confidence, and ranked opportunities.
+description: Turns raw research into insights a team can act on. Use for interview notes, transcripts, usability test results, survey answers, support tickets or reviews, and for themes, insights, personas, jobs to be done or opportunities.
 license: MIT
 metadata:
   author: Kemal Salih Carfi
@@ -28,11 +28,12 @@ Group observations by what they mean, not by where they came from. Name each clu
 
 For each important cluster:
 
-> **Insight:** [what we learned about people] **because** [the reason behind it] **so** [what it means for the design].
+> **Insight:** [what we learned about people] **because** [the reason people gave or showed; mark one you infer as "our guess"] **so** [what it means for the design].
 >
 > Evidence: 6 observations from 4 of 8 participants (O3, O7, O12, …). Confidence: medium.
 
-- Count evidence honestly: participants, not mentions.
+- Count evidence honestly: participants, not mentions, and only those whose notes support everything the sentence states as fact (not the part marked as a guess, and not the "so" part). When more people show the behavior than give the reason, give both counts. If four people talk about the fee and one of them left because of it, "people leave because of the fee" has 1 participant, not 4.
+- A cause, a habit, a feeling or a detail of how the study was run that is not in the material is a guess. Leave it out or mark it as one, and turn the guesses that matter into questions for the next round.
 - Confidence: high (most participants, several methods), medium (a pattern in one method), low (a few people, or one striking story).
 - Note contradicting evidence. An insight with no counter-evidence was probably not looked for.
 

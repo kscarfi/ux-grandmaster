@@ -1,6 +1,6 @@
 ---
 name: running-design-operations
-description: Helps set up and improve DesignOps - how a design team works, gets work done and has impact - covering people (hiring, onboarding, ladders, capacity), process (intake, prioritization, rituals, critique, reviews, design QA), tools (stack, licenses, file and library governance) and measurement. Use when someone asks about DesignOps, design team processes, rituals, tooling, capacity planning, design debt, scaling a design team, or making designers more effective.
+description: Sets up and improves DesignOps, how a design team works and gets work done. Use for intake, prioritization, rituals, critique cadence, design QA, tooling, file and library rules, capacity or design debt.
 license: MIT
 metadata:
   author: Kemal Salih Carfi
@@ -9,6 +9,8 @@ metadata:
 # Running design operations
 
 DesignOps exists so designers spend their time on design and the organization gets more value from it. Start from the team's real pain, not from a framework.
+
+> **Measuring:** this edition has no helper scripts. Measure with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. Never state a number you did not measure.
 
 ## 1. Diagnose first
 
@@ -21,9 +23,9 @@ Ask, one question at a time, or read what exists:
 
 Write the diagnosis as problems with evidence ("handoff questions take 6 meetings per feature, from the last two releases"), not as missing best practices.
 
-## 2. The three areas
+## 2. The four areas
 
-A common way to organize DesignOps is around how people work together, how work gets done, and how work creates impact (InVision's *DesignOps Handbook*; Nielsen Norman Group's DesignOps writing). In practice:
+Nielsen Norman Group describes DesignOps as three areas: how people work together, how work gets done, and how work creates impact. We split tools and assets out of the second, because that is where many teams start:
 
 | Area | What to look at |
 |---|---|

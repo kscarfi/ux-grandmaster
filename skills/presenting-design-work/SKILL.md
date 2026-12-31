@@ -1,6 +1,6 @@
 ---
 name: presenting-design-work
-description: Prepares design presentations, reviews and updates that get the right decision from the right audience - executives, product partners, engineers, clients or a design critique. Use when someone needs to present, pitch or defend a design, run a design review, write a stakeholder update, ask for feedback or a decision, or explain design's business impact.
+description: Prepares design presentations, reviews and updates that get a decision from the audience. Use to present, pitch or defend a design, run a design review, write a stakeholder update or explain business impact.
 license: MIT
 metadata:
   author: Kemal Salih Carfi
@@ -9,6 +9,8 @@ metadata:
 # Presenting design work
 
 A presentation is a design for an audience. Decide what you need from them, then show only what gets you there.
+
+> **Measuring:** this edition has no helper scripts. Measure with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. Never state a number you did not measure.
 
 ## 1. Before building anything
 
@@ -27,13 +29,15 @@ Answer three questions:
 5. **Risks, trade-offs and open questions**, stated plainly.
 6. **The ask again**, with the decision needed and by when.
 
+When there is a time slot, give each part its minutes, keep a fifth to a third of the slot for questions, and add the minutes up before you hand the outline over. When the sum is over the slot, cut a part, not the questions.
+
 For executives, compress to one slide or a short memo: problem, recommendation, impact on the metric, cost and risk, decision needed.
 
 ## 3. Show it well
 
 - Real screens with real copy and data, refined with `refining-generated-designs`.
 - One idea per slide or section. Use the user's journey as the order.
-- Show numbers with their source and uncertainty; never present a guess as a measurement.
+- Show numbers with their source and uncertainty; never present a guess as a measurement. A number that is not from the user, not from a source you read and cite, and not from a tool you ran on their data is marked as an assumption, durations and sample sizes included. A check that ran on assumed numbers has not passed: say what it needs.
 - Prepare answers for the obvious objections, with evidence.
 
 ## 4. Running a review or critique

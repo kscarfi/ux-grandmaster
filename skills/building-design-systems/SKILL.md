@@ -1,6 +1,6 @@
 ---
 name: building-design-systems
-description: Builds, extends or audits a design system - token architecture (primitive, semantic, component), DTCG token files, themes and brands, components with documented rules, governance checks in CI, and an agent-ready layer (a design guide for agents, a component manifest, an MCP server). Use when the user wants to create, refactor, audit, document or scale a design system or its tokens.
+description: 'Builds, extends or audits a design system: tokens (DTCG), themes, components, governance and an agent-ready layer (a design guide for agents, manifest, MCP server). Use to create, refactor, document or scale a design system, or to make one readable by AI agents.'
 license: MIT
 metadata:
   author: Kemal Salih Carfi
@@ -27,7 +27,7 @@ Collect what exists: every color, font size, spacing value, radius, shadow and c
 - Store tokens in the DTCG format (value and type fields, aliases in braces) and generate platform outputs (CSS variables, iOS, Android, Figma variables).
 - Name semantic tokens by role and intent, not by appearance.
 - Themes and brands swap the semantic mapping; components never change.
-- Check every text and UI pair in every theme with a contrast check of the token files. Fail the build on any WCAG 2.2 AA miss.
+- Check every text and UI pair in every theme with a contrast check of the token files. Translucent colors need the background of each theme (a background token). Fail the build on any WCAG 2.2 AA miss.
 
 ## 3. Components
 

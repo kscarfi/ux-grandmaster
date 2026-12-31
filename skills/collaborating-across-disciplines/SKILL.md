@@ -1,6 +1,6 @@
 ---
 name: collaborating-across-disciplines
-description: Helps designers work well with every partner - product managers, engineers, data, content, research, marketing, legal, support and leadership - at any career level. Covers kickoffs, shared goals, roles, design reviews, designer-developer handoff and design QA, disagreements, scope negotiation and remote work. Use when someone asks how to work with PMs or developers, how to run a kickoff or design review, how to handle pushback or conflict, how to get design involved earlier, or how to improve designer-developer or product-designer collaboration.
+description: Helps designers work with product, engineering, research, marketing and leadership. Use for kickoffs, roles, design reviews, design QA with developers, pushback, conflict, scope talks or getting design involved earlier.
 license: MIT
 metadata:
   author: Kemal Salih Carfi
@@ -9,6 +9,8 @@ metadata:
 # Collaborating across disciplines
 
 Good design ships through other people. Most collaboration problems come from unclear goals, unclear roles and late involvement, not from bad intentions.
+
+> **Measuring:** this edition has no helper scripts. Measure with a tool you have (a short script you write, a browser or design tool check) and say how each number was produced. Never state a number you did not measure.
 
 ## 1. Start every project the same way
 
@@ -49,6 +51,8 @@ Run a short kickoff with product, engineering and design (and research, content 
 ## 5. When people disagree
 
 Separate the question type (`receiving-design-feedback`): evidence, standards and constraints decide; taste is discussed against the goal. Propose the smallest test when nobody has evidence. Escalate as a shared question with options, never as a complaint about a person. Log the decision and move on.
+
+To run a design review with other disciplines, use `presenting-design-work`, section 4: a set scope, a facilitator, one top concern from each person, and decisions with owners.
 
 ## 6. By career level
 
