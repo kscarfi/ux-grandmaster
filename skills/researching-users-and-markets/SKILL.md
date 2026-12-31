@@ -14,6 +14,12 @@ Research is only as good as its sources. Every claim has a source, a date and a 
 
 > **Running `uxg`:** `node "${CLAUDE_PLUGIN_ROOT}/scripts/uxg.mjs" <command>`. If `${CLAUDE_PLUGIN_ROOT}` is not filled in on your platform, the script is `../../scripts/uxg.mjs` from this skill's folder. It is not on the PATH. Below, `uxg <command>` is short for this.
 
+**Order of work for desk research on a product or a market:**
+
+1. Write the question, the decision behind it, and three to five angles (sections 1 and 2).
+2. Start one `research-scout` subagent per angle, before you search yourself (section 2).
+3. Compare what they bring back, and report with sources (sections 3 and 5).
+
 ## 1. Start from the question
 
 Write the research question and what decision it informs: "How do neobanks let people freeze a card, so we can decide where the control lives." Agree on it with the user if it is not obvious.
