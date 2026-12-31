@@ -1,8 +1,7 @@
 ---
-type: llm
-focus:
+type: regex
+target:
   source: file
   path: ai-policy.md
+pattern: '^\s*(?:\S+\s+){149,799}\S+\s*$'
 ---
-
-PASS if the policy is about one page (up to roughly 700 words). FAIL if it is clearly longer.

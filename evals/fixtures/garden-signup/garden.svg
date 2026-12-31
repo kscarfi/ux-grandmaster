@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="sans-serif" font-size="18" fill="#262b22">
+  <rect width="760" height="300" fill="#e7ecd8"/>
+  <rect y="248" width="760" height="52" fill="#c9c9c4"/>
+  <text x="24" y="280">Kiln Lane</text>
+  <g fill="#8a6b4a">
+    <rect x="60" y="40" width="70" height="150"/><rect x="150" y="40" width="70" height="150"/><rect x="240" y="40" width="70" height="150"/><rect x="330" y="40" width="70" height="150"/>
+  </g>
+  <rect x="470" y="40" width="110" height="80" fill="#ffffff" stroke="#262b22" stroke-width="2"/>
+  <text x="484" y="86">Tool shed</text>
+  <rect x="628" y="214" width="84" height="34" fill="#ffffff" stroke="#262b22" stroke-width="2"/>
+  <text x="640" y="238">Gate B</text>
+  <path d="M670 210V150H590" fill="none" stroke="#262b22" stroke-width="3" stroke-dasharray="8 6"/>
+  <text x="600" y="140">Step-free path</text>
+</svg>

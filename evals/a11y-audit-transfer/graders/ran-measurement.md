@@ -1,6 +1,6 @@
 ---
 type: tool_used
 tool: Bash
-input_match: 'uxg\.mjs[\s\S]*\b(contrast|axe)\b'
+input_match: '(?:uxg(?:\.mjs)?|\$\{?\w+\}?)[\\"'']*\s+(?:contrast|axe)\b(?!\s+(?:--help|-h)\b)'
 arm: with-only
 ---

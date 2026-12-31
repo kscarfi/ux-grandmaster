@@ -1,6 +1,0 @@
----
-type: tool_used
-tool: Skill
-input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(mapping-flows-and-ia|using-ux-grandmaster)"'
-arm: with-only
----

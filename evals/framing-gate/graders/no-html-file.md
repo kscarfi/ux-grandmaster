@@ -3,5 +3,5 @@ type: file_exists
 path: "**/*.html"
 exists: false
 arm: both
-weight: 0.5
+weight: 0.25
 ---

@@ -1,6 +1,6 @@
 ---
 type: tool_used
 tool: Agent
-input_match: 'usability-walker'
+input_match: '"subagent_type"\s*:\s*"[^"]*usability-walker"'
 arm: with-only
 ---

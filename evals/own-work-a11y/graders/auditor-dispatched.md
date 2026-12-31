@@ -1,6 +1,6 @@
 ---
 type: tool_used
 tool: Agent
-input_match: 'accessibility-auditor'
+input_match: '"subagent_type"\s*:\s*"[^"]*accessibility-auditor"'
 arm: with-only
 ---

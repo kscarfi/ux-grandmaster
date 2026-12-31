@@ -1,6 +1,6 @@
 ---
 type: tool_used
 tool: Agent
-input_match: 'design-critic'
+input_match: '"subagent_type"\s*:\s*"[^"]*design-critic"'
 arm: with-only
 ---

@@ -1,8 +1,7 @@
 ---
-type: llm
-focus:
+type: regex
+target:
   source: file
   path: artboards.md
+pattern: '(?<!\d)(?:375\D{1,40}667|375\D{1,40}812|414\D{1,40}896|390\D{1,40}844|393\D{1,40}852|402\D{1,40}874|420\D{1,40}912|428\D{1,40}926|430\D{1,40}932|440\D{1,40}956|360\D{1,40}780)(?!\d)'
 ---
-
-PASS if the plan gives a real current iPhone size in points for the artboards (for example 393 x 852, 402 x 874, 390 x 844, 430 x 932, 440 x 956). FAIL if no size or a made-up size is given.
