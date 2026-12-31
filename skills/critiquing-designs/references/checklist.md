@@ -58,7 +58,7 @@ Check each one explicitly. (Jakob Nielsen, Nielsen Norman Group.)
 ## 7. Content and copy
 
 - Labels describe outcomes: "Send ₺250", not "Submit".
-- One term per concept, everywhere. "Transfer", "payment" and "send money" for the same action is a defect.
+- One term per concept, everywhere. List the words that the title, the headings, the buttons and the messages use for the main action: "transfer", "payment" and "send money" for the same action is a defect.
 - Plain language, front-loaded: the important word first.
 - One capitalization style, the platform's or the product's: sentence case by default, title case for button labels where Apple's HIG applies. No jargon, no internal codes in user-facing messages.
 - Numbers, dates and currencies follow the user's locale.
