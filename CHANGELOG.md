@@ -17,7 +17,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 - Less is invented where the source is thin: an insight counts only the people whose notes support the whole sentence, a brief labels assumptions where they stand, and copy marks a fact that nobody gave as "to confirm".
 - An audit from code alone no longer reports a missing underline or focus ring that the browser adds by itself.
 - `designing-in-code` names the trap of states made with `:target`: a state inside the content it replaces leaves a blank page.
-- The session note also names questions about whether something is good, easy to use, accessible or ready to ship, and questions about colors, type, layout, themes and design tokens. It no longer excludes audits that change nothing.
+- The session note also names questions about whether something is good, easy to use, accessible or ready to ship, and questions about colors, type, layout, themes and design tokens. It also says that it holds for a short question and without files: on ten such questions UX Grandmaster started in 79 of 80 runs, against 67 without that sentence. It started in none of 111 runs on 27 requests that are not design work. It no longer excludes audits that change nothing.
 - After a critique or an audit, a fix for what it found is measured again, but only a fixed Critical issue starts the critique a second time.
 - A critique opens with a verdict: how well the design does its job and whether something must be fixed first. A design in good shape is told so, instead of getting small points at a high severity.
 - `presenting-design-work` marks every number that is not from the user, a cited source or a tool as an assumption, and adds up the minutes of a time slot.
