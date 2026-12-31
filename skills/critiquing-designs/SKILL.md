@@ -63,7 +63,7 @@ Severity scale:
 | **Medium** | Friction or inconsistency that a careful user works around. |
 | **Low** | Polish. |
 
-Rate what the material shows. An issue that holds only if something you cannot see works a certain way (the server, another page, where the data comes from) is a question: list it under the table, without a severity. A state, a summary or a confirmation that this screen needs and does not have stays an issue. In a mockup, a prototype or a one-file screen, fixed names, dates and amounts are sample data and a form may send nothing: neither is a defect. When the request says that this page itself will ship or launch, a form that sends nothing and sample data left in it are defects.
+Rate what the material shows. An issue that holds only if something you cannot see works a certain way (the server, another page, where the data comes from) is a question: list it under the table, without a severity. A state, a summary or a confirmation that this screen needs and does not have stays an issue.
 
 Rules for the report:
 

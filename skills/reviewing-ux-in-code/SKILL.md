@@ -75,7 +75,7 @@ Then the full table:
 - "Where" is `file:line`, or the screen and element when found visually. Count lines within that one file: `cat -n a b` numbers both files as one. When your number differs from the scan's, open the file before you call the scan wrong.
 - Cite the source: a WCAG criterion, a Nielsen heuristic, a platform guideline page, or a named principle. See [references/authorities.md](references/authorities.md).
 - Separate standards (WCAG, platform requirements) from recommendations.
-- A finding that is true only if something you cannot see works a certain way (the server, a page you were not given) is a question for the team: list it after the table, without a severity. What this code shows, such as a response that is never checked, stays a finding. In a mockup, a prototype or a single file without the app around it, fixed names, dates and amounts are sample data and not a finding, unless the request says that this page itself will ship.
+- A finding that is true only if something you cannot see works a certain way (the server, a page you were not given) is a question for the team: list it after the table, without a severity. What this code shows, such as a response that is never checked, stays a finding.
 - Add **quick wins**: fixes under an hour with visible impact, such as labels, empty states, error copy and focus styles.
 
 ## 8. Offer to fix
