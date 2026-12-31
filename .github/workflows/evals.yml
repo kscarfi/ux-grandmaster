@@ -35,9 +35,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The full plugin, and the directory edition, which has no session hook:
-        # the closest stand-in for agents that only get the skill descriptions.
-        edition: [full, no-hook]
+        # full: the plugin as Claude Code installs it. directory: the text-only edition of
+        # the Claude directory, without scripts and session hook. A third edition, no-hook
+        # (the full plugin without its session note), runs only by hand.
+        edition: [full, directory]
+        # Graders for scripts and the session note fail by design in the directory edition,
+        # so its scores are recorded and do not decide whether the job passes.
+        include:
+          - { edition: full, threshold: "0.8" }
+          - { edition: directory, threshold: "0" }
     steps:
       - name: Look for the API key
         id: key
@@ -63,7 +69,7 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CASE: ${{ inputs.case }}
-        run: node scripts/run-evals.mjs --edition "${{ matrix.edition }}" --model "$MODEL" --judge-model "$JUDGE_MODEL" --max-cost-usd "$MAX_COST_USD" --threshold 0.8 ${CASE:+--case "$CASE"}
+        run: node scripts/run-evals.mjs --edition "${{ matrix.edition }}" --model "$MODEL" --judge-model "$JUDGE_MODEL" --max-cost-usd "$MAX_COST_USD" --threshold "${{ matrix.threshold }}" ${CASE:+--case "$CASE"}
       - uses: actions/upload-artifact@v4
         if: always() && steps.key.outputs.present == 'true'
         with:

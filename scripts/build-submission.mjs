@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Builds directory submission archives that follow each directory's rules.
+// Builds directory submission archives that follow each directory's rules. Prints the
+// commit it was built from and writes it next to the output, in dist/<name>.build.json.
 //
 //   node scripts/build-submission.mjs openai
 //     Skills-only archive for the OpenAI plugin portal (platform.openai.com/plugins).
@@ -7,13 +8,17 @@
 //     .claude-plugin/plugin.json with a description and skills/<name>/SKILL.md at the root;
 //     no lifecycle hooks; no userConfig; Claude-specific wording made provider-neutral;
 //     commands and agents converted or left out.
+//   node scripts/build-submission.mjs claude-directory
+//     Text-only folder for the Claude directory; see buildClaudeDirectory below.
 
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+// Comments that build-platforms.mjs uses to copy a block. No agent needs to read them.
+const SHARED_MARKER = /<!-- \/?shared:[\w-]+ -->\n/g;
 const target = process.argv[2];
 if (target === "claude-directory") {
   await buildClaudeDirectory();
@@ -28,6 +33,7 @@ const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
 const out = join(ROOT, "dist");
 const stage = join(out, "ux-grandmaster");
 rmSync(stage, { recursive: true, force: true });
+forgetStamp(`ux-grandmaster-${pkg.version}-openai`);
 mkdirSync(join(stage, ".claude-plugin"), { recursive: true });
 
 // Manifest without hooks, userConfig or Claude-only fields.
@@ -45,14 +51,16 @@ for (const name of readdirSync(join(ROOT, "skills"))) {
   cpSync(src, dst, { recursive: true });
   const file = join(dst, "SKILL.md");
   let text = readFileSync(file, "utf8").replace(NOTE_CLAUDE, NOTE_NEUTRAL);
-  text = text.replace(/In Claude Code the path is `\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/uxg\.mjs`\. /g, "");
+  text = text.replace(/In Claude Code the path is `\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/uxg\.mjs`\. /g, "").replace(SHARED_MARKER, "");
   writeFileSync(file, text);
 }
 
-// The helper scripts the skills run (no tests, no build tools), and public files.
+// The helper the skills run, with every folder it reads (no tests, no build tools), and public files.
 cpSync(join(ROOT, "scripts", "uxg.mjs"), join(stage, "scripts", "uxg.mjs"));
-cpSync(join(ROOT, "scripts", "lib"), join(stage, "scripts", "lib"), { recursive: true });
-cpSync(join(ROOT, "scripts", "commands"), join(stage, "scripts", "commands"), { recursive: true });
+for (const d of readdirSync(join(ROOT, "scripts"), { withFileTypes: true })) {
+  if (d.isDirectory() && d.name !== "test") cpSync(join(ROOT, "scripts", d.name), join(stage, "scripts", d.name), { recursive: true });
+}
+rmSync(join(stage, "scripts", "lib", "eval-gate.mjs"), { force: true });
 for (const f of ["README.md", "LICENSE", "assets/icon.png"]) cpSync(join(ROOT, f), join(stage, f), { recursive: true });
 // Root Agent Plugins manifest with extensions.com.openai.interface: the portal reads the listing from it.
 // The portal takes no hooks, so the pointer to them goes too.
@@ -64,12 +72,13 @@ writeFileSync(join(stage, "plugin.json"), JSON.stringify(portable, null, 2) + "\
 rmSync(join(stage, "skills", "using-ux-grandmaster", "references", "claude-code.md"), { force: true });
 
 // Fail if anything Claude-only is left.
-const leftovers = spawnSync("grep", ["-rlE", "CLAUDE_PLUGIN_ROOT|user_config\\.", join(stage, "skills")], { encoding: "utf8" }).stdout.trim();
-if (leftovers) {
-  console.error(`Claude-only references remain in:\n${leftovers}`);
+const leftovers = listFiles(join(stage, "skills")).filter((f) => /CLAUDE_PLUGIN_ROOT|user_config\./.test(readFileSync(f, "utf8")));
+if (leftovers.length) {
+  console.error(`Claude-only references remain in:\n${leftovers.join("\n")}`);
   process.exit(1);
 }
 
+stamp(`ux-grandmaster-${pkg.version}-openai`, pkg.version);
 const zip = join(out, `ux-grandmaster-${pkg.version}-openai.zip`);
 rmSync(zip, { force: true });
 const r = spawnSync("zip", ["-qr", zip, "ux-grandmaster"], { cwd: out });
@@ -90,6 +99,7 @@ console.log(existsSync(zip) ? "Upload it at https://platform.openai.com/plugins 
 async function buildClaudeDirectory() {
   const stage = join(ROOT, "dist", "claude-directory");
   rmSync(stage, { recursive: true, force: true });
+  forgetStamp("claude-directory");
   mkdirSync(join(stage, ".claude-plugin"), { recursive: true });
   mkdirSync(join(stage, "assets"), { recursive: true });
 
@@ -183,6 +193,30 @@ async function buildClaudeDirectory() {
     process.exit(1);
   }
   console.log(`Wrote ${stage}`);
+  stamp("claude-directory", m.version);
+}
+
+function stampFile(name) {
+  return join(ROOT, "dist", `${name}.build.json`);
+}
+
+// A build that is refused leaves its text for a look. The stamp of an older build next to
+// it would vouch for that text.
+function forgetStamp(name) {
+  rmSync(stampFile(name), { force: true });
+}
+
+// What a build was made from. Next to the output, not in it: the portal takes only the
+// files it knows, and an upload should not change because of a date.
+function stamp(name, version) {
+  const git = (...args) => spawnSync("git", args, { cwd: ROOT, encoding: "utf8" });
+  // run-evals.mjs builds in a copy without a repository and passes the commit.
+  const head = process.env.UXG_BUILD_COMMIT ? null : git("rev-parse", "HEAD");
+  const commit = process.env.UXG_BUILD_COMMIT || (head.status === 0 ? head.stdout.trim() : null);
+  const sources = ["skills", "agents", "commands", "assets", "scripts", ".claude-plugin", "plugin.json", "LICENSE", "README.md"];
+  const dirty = head?.status === 0 ? git("status", "--porcelain", "--", ...sources).stdout.trim() !== "" : null;
+  writeFileSync(stampFile(name), JSON.stringify({ name, version, commit, dirty, builtAt: new Date().toISOString() }, null, 2) + "\n");
+  console.log(`Built from ${commit ? `commit ${commit.slice(0, 7)}` : "an unknown commit"}${dirty ? " with uncommitted changes: do not submit this build" : ""}, version ${version}.`);
 }
 
 // ---------------------------------------------------------------------------
@@ -268,6 +302,9 @@ function flagWords() {
   "--json": "JSON output",
   "--pairs": "pair lists",
   "--backdrop": "the backdrop color",
+  "--backdrop <token>": "a background token",
+  "--date-format": "the date format",
+  "--split <control share>": "the control group's share",
   "--relative": "relative",
   "--evidence-type assumption": "assumptions",
   "--revisit": "revisit",
@@ -276,6 +313,7 @@ function flagWords() {
 
 function plainPhrases() {
   return [
+  [SHARED_MARKER, ""],
   // Frontmatter link: the manifest's homepage field carries it.
   [/\n {2}project: https?:\/\/\S+/g, ""],
   // following-platform-guidelines
@@ -344,11 +382,14 @@ function plainPhrases() {
 function plainForDirectory(text) {
   let t = text;
   for (const [from, to] of plainPhrases()) t = t.replace(from, to);
-  t = t.replace(/`(--[a-z-]+(?: [a-z0-9]+)?)`/g, (m, flag) => flagWords()[flag] ?? m);
+  // An option without plain words stays as it is, and directoryTextFindings() refuses it.
+  t = t.replace(/`(--[^`]+)`/g, (m, flag) => flagWords()[flag] ?? m);
   t = t.replace(/`(uxg(?: [^`]*)?)`/g, (m, cmd, at, all) => {
     const words = plainUxg(cmd);
     const before = all.slice(all.lastIndexOf("\n", at - 1) + 1, at);
-    return /^\s*(?:[-*]|\d+\.)\s+(?:\[[ x]\]\s+)?$|\|\s*$/.test(before) ? words[0].toUpperCase() + words.slice(1) : words;
+    // The start of a line, a list item, a table cell or a sentence.
+    const starts = /^\s*(?:(?:[-*]|\d+\.)\s+(?:\[[ x]\]\s+)?)?$|\|\s*$|[.!?][*"')]*\s+$/.test(before) && !/\b(?:e\.g|i\.e|vs)\.\s+$/.test(before);
+    return starts ? words[0].toUpperCase() + words.slice(1) : words;
   });
   // Tables whose last column is a web address become lists of page names.
   t = t.replace(/^\| (Platform|Topic|Framework) \| Page \|\n\|---\|---\|\n((?:\|[^\n]*\| https?:\/\/[^\n]*\|\n)+)/gm, (m, head, rows) =>
@@ -360,6 +401,7 @@ function plainForDirectory(text) {
 
 function directoryRefuses() {
   return [
+  ["build marker", /<!--/],
   ["web address", /https?:\/\/|\bwww\./i],
   ["bare domain", /\b[a-z0-9-]+\.(?:com|org|net|io|dev|app|design|gov|uk)\b|\b[A-Z][A-Z0-9_-]+\.(?:md|txt)\b/],
   ["names the README or a link field", /\b(?:readme|urls?|homepage|changelog)\b/i],
@@ -386,7 +428,7 @@ export function directoryTextFindings(stage) {
     }
   }
   for (const file of listFiles(stage)) {
-    const rel = file.slice(stage.length + 1);
+    const rel = relative(stage, file).replaceAll("\\", "/");
     if (!/\.(md|txt|json|ya?ml)$/.test(rel) || rel === "LICENSE") continue;
     const text = readFileSync(file, "utf8");
     for (const [what, re] of directoryRefuses()) {

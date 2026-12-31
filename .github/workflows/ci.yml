@@ -2,19 +2,55 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
   pull_request:
 
 permissions:
   contents: read
+
+# A new push makes the older run of the same branch or pull request pointless.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   # Pinned, so a new CLI release cannot change a result by itself. Raise it on purpose.
   CLAUDE_CODE_VERSION: 2.1.358
 
 jobs:
-  check:
+  # The scripts promise Node 20 or later on every system. The color oracle, the browser
+  # tests and, on Windows, the tests with shell scripts are skipped here; "browser" runs them.
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, node: 20 }
+          - { os: ubuntu-latest, node: 22 }
+          - { os: ubuntu-latest, node: 24 }
+          - { os: windows-latest, node: 24 }
+    name: Tests (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The eval runner is tested on the commits of earlier versions.
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Script tests
+        run: npm test
+      - name: Skills and agents
+        run: node scripts/check-skills.mjs
+      - name: Platform files in sync
+        run: node scripts/build-platforms.mjs --check
+
+  browser:
+    name: All tests, with a browser
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,16 +58,30 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Development tools (vally, colorjs.io, Claude Code)
+      - name: Development tools (colorjs.io)
+        run: npm run setup:dev
+      - name: Browser runtime, installed the way a user does it
+        run: node scripts/uxg.mjs setup
+      - name: Script tests, where a missing browser is a failure
+        run: npm test
+        env:
+          UXG_REQUIRE_BROWSER: "1"
+
+  submission:
+    name: Platforms, install and secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Development tools (vally, Claude Code)
         run: |
           npm run setup:dev
           npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
-      - name: Script tests
-        run: npm test
-      - name: Skills and agents
-        run: node scripts/check-skills.mjs
-      - name: Platform files in sync
-        run: node scripts/build-platforms.mjs --check
       - name: Submission checks (manifest, vally lint, claude plugin validate --strict, directory edition)
         run: node scripts/check-platforms.mjs --require-all
       - name: Install test (Claude Code)

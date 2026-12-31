@@ -6,20 +6,29 @@
 // under test declares it. So this copies the real skills, agents, hooks and
 // scripts into evals/figma-link-review/harness/ and adds a placeholder "figma"
 // MCP server, which the case's mocks/ answer. The copy is not committed.
-// Run it before that case: node scripts/prepare-eval-harness.mjs
+// Run it before that case: node scripts/prepare-eval-harness.mjs [plugin folder]
+//
+// The folder defaults to this repository. run-evals.mjs passes the copy of the
+// version it measures, which can be an older one with other folders.
 
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const H = join(ROOT, "evals", "figma-link-review", "harness");
+const PLUGIN = resolve(process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), ".."));
+const H = join(PLUGIN, "evals", "figma-link-review", "harness");
 rmSync(H, { recursive: true, force: true });
 mkdirSync(join(H, ".claude-plugin"), { recursive: true });
-for (const d of ["skills", "agents", "commands", "hooks", "scripts"]) {
-  cpSync(join(ROOT, d), join(H, d), { recursive: true, filter: (p) => !p.includes(`${join("scripts", "test")}`) });
+// 1.2.0 keeps its commands and its hook file in .claude-plugin/. The marketplace
+// file stays out: it would make the copy a marketplace instead of a plugin.
+for (const d of [".claude-plugin", "skills", "agents", "commands", "hooks", "scripts"]) {
+  if (!existsSync(join(PLUGIN, d))) continue;
+  cpSync(join(PLUGIN, d), join(H, d), {
+    recursive: true,
+    filter: (p) => !p.includes(`${sep}${join("scripts", "test")}`) && basename(p) !== "marketplace.json",
+  });
 }
-const manifest = JSON.parse(readFileSync(join(ROOT, ".claude-plugin", "plugin.json"), "utf8"));
+const manifest = JSON.parse(readFileSync(join(PLUGIN, ".claude-plugin", "plugin.json"), "utf8"));
 delete manifest.userConfig;
 writeFileSync(join(H, ".claude-plugin", "plugin.json"), JSON.stringify(manifest, null, 2) + "\n");
 writeFileSync(

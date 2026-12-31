@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Runs the checks that directories and marketplaces run on submission, on a clean
 // copy of what a commit would contain (tracked and new files, minus ignored ones).
-// Every check that could not run is reported as skipped, never as passed.
+// Every check that could not run is reported as skipped, never as passed, and listed
+// again at the end.
 //
 //   1. Agent Plugins 1.0.0 root manifest: the closed field list the awesome-copilot
 //      intake checks.
@@ -12,7 +13,12 @@
 //      --profile directory --strict on the Claude directory edition, after
 //      the build has checked its file and text rules.
 //
-// Usage: node scripts/check-platforms.mjs [--require-all]   (a skipped check fails; for CI)
+// With --full, also what npm run check needs to be complete:
+//
+//   4. gitleaks on the files and on the history.
+//   5. The browser runtime: without it npm test skips the browser tests.
+//
+// Usage: node scripts/check-platforms.mjs [--full] [--require-all]   (--require-all: a skipped check fails)
 
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
@@ -106,13 +112,40 @@ if (claude.status !== 0) {
   }
 }
 
+if (process.argv.includes("--full")) {
+  // 4. Secrets
+  if (spawnSync("gitleaks", ["version"]).status !== 0) {
+    record("Secret scan (gitleaks)", "skipped", "gitleaks is not installed");
+  } else {
+    const scans = ["dir", "git"].map((kind) => spawnSync("gitleaks", [kind, ".", "--no-banner"], { cwd: ROOT, encoding: "utf8" }));
+    const found = scans.filter((s) => s.status !== 0);
+    record("Secret scan (gitleaks)", found.length ? "fail" : "pass", found.map((s) => s.stdout + s.stderr).join("\n"));
+  }
+  // 5. Browser tests
+  const ready = spawnSync(process.execPath, [join(ROOT, "scripts", "uxg.mjs"), "setup", "--check"], { encoding: "utf8" }).status === 0;
+  record("Browser tests in npm test", ready ? "pass" : "skipped", ready ? "" : "the browser runtime is not ready, so npm test left them out; run node scripts/uxg.mjs setup");
+}
+
 rmSync(work, { recursive: true, force: true });
 
 const mark = { pass: "pass   ", fail: "FAIL   ", skipped: "skipped" };
 for (const r of results) {
   console.log(`${mark[r.status]}  ${r.name}${r.detail ? `\n         ${r.detail.trim().split("\n").join("\n         ")}` : ""}`);
 }
-// In CI every tool is installed, so a skipped check means the setup broke.
+// In CI and before a release every tool is there, so a skipped check means the setup broke.
 const strict = process.argv.includes("--require-all");
-if (strict && results.some((r) => r.status === "skipped")) console.error("A check was skipped, and --require-all is set.");
+const skipped = results.filter((r) => r.status === "skipped");
+if (skipped.length) {
+  const line = "=".repeat(72);
+  console.error(
+    [
+      "",
+      line,
+      `NOT CHECKED: ${skipped.length} of ${results.length} checks could not run here.`,
+      ...skipped.map((r) => `  - ${r.name}: ${r.detail}`),
+      strict ? "This fails, because --require-all is set." : "The rest passing says nothing about them. npm run check:release needs all of them.",
+      line,
+    ].join("\n"),
+  );
+}
 process.exit(results.some((r) => r.status === "fail" || (strict && r.status === "skipped")) ? 1 : 0);

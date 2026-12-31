@@ -1,6 +1,6 @@
 {
   "name": "ux-grandmaster",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "private": true,
   "description": "A design methodology plugin for AI agents: frame, research, design, critique, verify.",
   "license": "MIT",
@@ -14,7 +14,8 @@
   },
   "scripts": {
     "test": "node --test scripts/test/*.test.mjs",
-    "check": "npm test && node scripts/check-skills.mjs && node scripts/build-platforms.mjs --check && node scripts/check-platforms.mjs && npm run scan:secrets",
+    "check": "npm test && node scripts/check-skills.mjs && node scripts/build-platforms.mjs --check && node scripts/check-platforms.mjs --full",
+    "check:release": "UXG_REQUIRE_BROWSER=1 npm test && node scripts/check-skills.mjs && node scripts/build-platforms.mjs --check && node scripts/check-install.mjs --require claude && node scripts/check-platforms.mjs --full --require-all",
     "check:install": "node scripts/check-install.mjs",
     "build:platforms": "node scripts/build-platforms.mjs",
     "scan:secrets": "if command -v gitleaks >/dev/null 2>&1; then gitleaks dir . --no-banner && gitleaks git . --no-banner; else echo \"gitleaks not installed: secret scan skipped\"; fi",

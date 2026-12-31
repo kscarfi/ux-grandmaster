@@ -6,10 +6,11 @@
 // Usage: node scripts/check-skills.mjs [folder]   (default: this repository)
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, resolve } from "node:path";
+import { join } from "node:path/posix"; // Paths in messages look the same on Windows.
 import { fileURLToPath } from "node:url";
 
-const ROOT = process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = process.argv[2] ?? resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PORTABLE_KEYS = new Set(["name", "description", "license", "compatibility", "metadata", "allowed-tools"]);
 const MAX_DESCRIPTION = 1024; // Agent Skills specification
 const MAX_LINES = 500; // Agent Skills specification recommendation
@@ -22,12 +23,13 @@ const SKILL_REF = /`([a-z]+ing(?:-[a-z0-9]+)+)`/g;
 const HYPE = /\b(revolutionary|seamless(ly)?|magic(al(ly)?)?|effortless(ly)?|supercharge[ds]?|game-?changing|unlock(s|ed|ing)?|elevate[ds]?|delightful(ly)?)\b/i;
 // Agents show skill names and descriptions in every session and cut the list when it
 // is long. Copilot CLI 1.0.129 drops descriptions after about 15,000 characters of
-// list, so the last skills (the router among them) had none in 1.2.0. The limits keep
-// all 34 inside it with room for the user's other skills. Router: using-ux-grandmaster.
+// list, so the last skills (the router among them) had none in 1.2.0. A list of
+// 11,000 leaves room for about 4,000 characters of the user's other skills, and with
+// 34 skills that is about 320 for each one. Router: using-ux-grandmaster.
 const ROUTER = "using-ux-grandmaster";
-const MAX_SKILL_DESCRIPTION = 230;
-const MAX_ROUTER_DESCRIPTION = 600;
-const WARN_LIST_SIZE = 9000;
+const MAX_SKILL_DESCRIPTION = 320;
+const MAX_ROUTER_DESCRIPTION = 700;
+const WARN_LIST_SIZE = 11000;
 // A skill or agent that runs `uxg` must say where the script is: it is not on the PATH.
 const PATH_NOTE = "> **Running `uxg`:**";
 const MAX_CHECK_AGE_DAYS = 90;
@@ -64,19 +66,38 @@ function checkProse(text, file) {
 const withoutFrontmatter = (text) => text.replace(/^---\n[\s\S]*?\n---\n/, "");
 const mentionsUxg = (body) => /`uxg\b/.test(body);
 
-// `uxg <command> --flag` in a text must exist in the helper.
+// An audit here does not test every criterion, so no report may say that a page meets
+// WCAG. Only the verdict itself is refused, in bold or after its label, so that a text can
+// still say which wording not to use: quoted, or inside a sentence.
+const FULL_VERDICT = /\*\*Meets WCAG\b[^*\n]*\*\*|(?<!["'`\u201c][*_]*)\b(?:verdict|accessibility)[*_]*:[*_\s]*meets WCAG\b/i;
+function checkVerdict(text, file) {
+  const m = text.match(FULL_VERDICT);
+  if (m) problems.push(`${file}: gives the verdict "${m[0]}"; write "No AA failure found in what was tested" and what was tested`);
+}
+
+// `uxg <command> <subcommand> --flag` in a text must exist in the helper.
 const helperDir = join(ROOT, "scripts", "commands");
 const helper = existsSync(helperDir)
   ? Object.fromEntries(readdirSync(helperDir).filter((f) => f.endsWith(".mjs")).map((f) => [basename(f, ".mjs"), readFileSync(join(helperDir, f), "utf8")]))
   : null;
+// A command's subcommands are the plain words after its name in its own usage text.
+const subcommands = (name) => [...new Set([...helper[name].matchAll(new RegExp(`^\\s*uxg ${name} ([a-z][a-z-]*)(?=\\s|$)`, "gm"))].map((m) => m[1]))];
 function checkUxgCommands(text, file) {
   if (!helper) return;
-  for (const [, command] of text.matchAll(/`uxg ([^`]+)`/g)) {
-    const [name, ...rest] = command.split(/\s+/);
-    if (/^[<"]/.test(name)) continue;
+  const inline = [...text.matchAll(/`uxg ([^`]+)`/g)];
+  const inBlocks = [...text.matchAll(/^\s*uxg (.+)$/gm)];
+  for (const [, command] of [...inline, ...inBlocks]) {
+    const [name, ...rest] = command.trim().split(/\s+/);
+    if (/^[<"]/.test(name) || name === "help") continue;
     if (!helper[name]) {
       problems.push(`${file}: \`uxg ${name}\` is not a command of the helper`);
       continue;
+    }
+    const known = subcommands(name);
+    if (known.length && rest.length && !/^(--help|-h)$/.test(rest[0])) {
+      const given = /^[a-z][a-z-]*(\|[a-z][a-z-]*)*$/.test(rest[0]) ? rest[0].split("|") : [];
+      if (!given.length) problems.push(`${file}: \`uxg ${name}\` needs a subcommand (${known.join(", ")})`);
+      for (const sub of given) if (!known.includes(sub)) problems.push(`${file}: \`uxg ${name}\` has no subcommand "${sub}" (${known.join(", ")})`);
     }
     for (const flag of rest.join(" ").match(/--[a-z][a-z-]*/g) ?? []) {
       if (!helper[name].includes(flag)) problems.push(`${file}: \`uxg ${name}\` has no option ${flag}`);
@@ -108,11 +129,11 @@ for (const name of skillNames) {
   }
   if (fm.name !== name) problems.push(`${file}: name "${fm.name}" does not match folder "${name}"`);
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name) || name.length > 64) problems.push(`${file}: invalid skill name`);
-  const desc = (fm.description ?? "").trim();
+  const desc = (fm.description ?? "").trim().replace(/^(["'])([\s\S]*)\1$/, "$2");
   if (!desc) problems.push(`${file}: empty description`);
   if (desc.length > MAX_DESCRIPTION) problems.push(`${file}: description is ${desc.length} characters, max ${MAX_DESCRIPTION}`);
   const limit = name === ROUTER ? MAX_ROUTER_DESCRIPTION : MAX_SKILL_DESCRIPTION;
-  if (desc.length > limit) problems.push(`${file}: description is ${desc.length} characters; keep it under ${limit} so agents do not cut the skill list`);
+  if (desc.length > limit) problems.push(`${file}: description is ${desc.length} characters; keep it to ${limit} so agents do not cut the skill list`);
   if (/ - /.test(desc)) problems.push(`${file}: description uses a spaced hyphen as a dash; use a comma, a colon or parentheses`);
   if (/^(the|a|an|rules|guide|how)\b/i.test(desc)) problems.push(`${file}: description starts with a noun phrase; start with what the skill does ("Audits ...")`);
   if (!/\buse\b/i.test(desc)) problems.push(`${file}: description does not say when to use the skill`);
@@ -120,6 +141,7 @@ for (const name of skillNames) {
   const lines = text.split("\n").length;
   if (lines > MAX_LINES) problems.push(`${file}: ${lines} lines, keep under ${MAX_LINES}`);
   checkProse(text, file);
+  checkVerdict(text, file);
   const body = withoutFrontmatter(text);
   checkUxgCommands(body, file);
   checkDates(body, file);
@@ -159,6 +181,7 @@ for (const name of skillNames) {
     for (const f of readdirSync(refs)) {
       const t = readFileSync(join(refs, f), "utf8");
       checkProse(t, join("skills", name, "references", f));
+      checkVerdict(t, join("skills", name, "references", f));
       checkSkillRefs(t, join("skills", name, "references", f));
       checkUxgCommands(t, join("skills", name, "references", f));
       checkDates(t, join("skills", name, "references", f));
@@ -202,6 +225,7 @@ for (const f of agentFiles) {
   if (mentionsUxg(body) && !body.includes(PATH_NOTE)) problems.push(`${file}: uses \`uxg\` without the "Running \`uxg\`" path note; a subagent does not see the skill that has it`);
   if (!/do not start another/i.test(body)) problems.push(`${file}: say that the agent does the work itself and must not start another one`);
   checkProse(text, file);
+  checkVerdict(text, file);
   checkSkillRefs(text, file);
   checkUxgCommands(body, file);
   for (const copy of [join("agents", "claude", f), join("com.github.copilot", "agents", f.replace(/\.md$/, ".agent.md"))]) {
