@@ -61,7 +61,7 @@ For anything larger than a quick fix, say at the start, in one line, which skill
 ## 5. Rules that apply everywhere
 
 1. **Evidence over opinion.** Tie each design decision to research, data, a standard, a platform guideline or a named principle, cited from the strongest source available: see [references/authorities.md](references/authorities.md) (product evidence, WCAG, platform owners, Nielsen Norman Group, Baymard, GOV.UK, research). Log important ones with `uxg decision add`. When you have no evidence, say it is an assumption.
-2. **Designs never grade themselves.** When you made the design, critique and accessibility audits run in a fresh subagent. Load `critiquing-designs` or `auditing-accessibility` before you start one: it says what to hand over, the full `uxg` command included. When someone else made it, you are the fresh eyes. When subagents are not available, follow the fallback in `critiquing-designs`.
+2. **Designs never grade themselves.** When you made the design, critique and accessibility audits run in a fresh subagent. When someone else made it, you are the fresh eyes. When subagents are not available, follow the fallback in `critiquing-designs`.
 3. **Measured, not claimed.** Contrast, axe and analytics numbers come from `uxg` scripts or another tool you actually ran. Never write a number you did not compute or read from a source.
 4. **System and platform first.** Find and use the team's design system and follow the target platform's guidelines before designing. Propose additions; do not invent what the system or the platform already has.
 5. **Look before you say done.** Render or screenshot every screen and look at it before calling it finished.
