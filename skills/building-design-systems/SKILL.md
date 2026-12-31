@@ -18,7 +18,7 @@ A design system is worth it when using an existing pattern a second time costs f
 
 Collect what exists: every color, font size, spacing value, radius, shadow and component variant in use. Count duplicates and near-duplicates. This shows the design debt and is the argument for the work.
 
-In the documentation, keep three things apart: **found** (it is in the files you read), **decided** (your choice, with the reason) and **to confirm** (who uses it, why a value was chosen, brand fonts, what teams agreed). Never write a guess about teams, products or usage as a fact.
+In the documentation, keep three things apart: **found** (it is in the files you read), **decided** (your choice, with the reason) and **to confirm** (who uses it, why a value was chosen, brand fonts, what teams agreed). Count in the files before you write "most used" or "all teams". A rule that is missing from the files means "not defined here", not "does not exist" or "broken".
 
 ## 2. Token architecture
 
