@@ -119,3 +119,10 @@ test("a skipped heading level is reported as good practice, not as a WCAG failur
   const [f] = scanText("<h1>A</h1><h3>B</h3>", ".html").filter((x) => x.rule === "heading-level-skip");
   assert.match(f.principle, /not a WCAG failure/);
 });
+
+test("scan refuses a second folder instead of skipping it", () => {
+  const root = mkdtempSync(join(tmpdir(), "uxg-two-"));
+  const r = spawnSync(process.execPath, [CLI, "scan", root, root, "--fail-on", "high"], { encoding: "utf8" });
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /one folder/);
+});

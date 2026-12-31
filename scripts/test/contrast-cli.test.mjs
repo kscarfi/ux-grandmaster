@@ -117,3 +117,46 @@ test("a quoted pair counts as two colors, and an odd color is an error", () => {
   assert.equal(r.status, 2);
   assert.match(r.stderr, /two colors for each pair/);
 });
+
+test("color objects in every shape are measured or reported, never dropped", () => {
+  const f = tmp(
+    "t.json",
+    JSON.stringify({
+      text: {
+        $type: "color",
+        body: { $value: "#1f2937" },
+        muted: { $value: { r: 0.8, g: 0.8, b: 0.8, a: 1 } },
+        old: { $value: { r: 204, g: 204, b: 204 } },
+        hint: { $value: { hex: "#eeeeee" } },
+        link: { $value: { $ref: "#/palette/pale/$value" } },
+        alias: { $ref: "#/palette/pale" },
+        odd: { $value: { cyan: 1 } },
+      },
+      palette: { pale: { $type: "color", $value: "#dddddd" } },
+      bg: { page: { $type: "color", $value: "#ffffff" } },
+    }),
+  );
+  const r = run("--tokens", f, "--fg", "text.*", "--bg", "bg.*", "--json");
+  const out = JSON.parse(r.stdout);
+  assert.equal(out.checked, 6);
+  assert.equal(out.failures, 5, "all but the body text are too light");
+  assert.equal(out.skipped.length, 1);
+  assert.match(out.skipped[0], /text\.odd/);
+  assert.equal(r.status, 2);
+});
+
+test("a shadow or font token that a glob matches is not a color", () => {
+  const f = tmp("t.json", JSON.stringify({ text: { a: { $value: "#000" }, font: { $type: "typography", $value: { fontSize: "16px" } } }, bg: { $value: "#fff" } }));
+  assert.equal(run("--tokens", f, "--fg", "text.*", "--bg", "bg").status, 0);
+});
+
+test("calculated sizes are ignored like plain ones", () => {
+  const f = tmp("t.css", ":root{--text-body:#1f2937;--text-base:clamp(1rem, 0.9rem + 0.5vw, 1.25rem);--text-lh:calc(1.25 / 0.875);--surface:#fff}");
+  const r = run("--tokens", f, "--fg", "text-*", "--bg", "surface");
+  assert.equal(r.status, 0, r.stdout);
+  assert.match(r.stdout, /Ignored 2 matching/);
+});
+
+test("the backdrop also works without the # sign", () => {
+  assert.equal(run("111111", "ffffff", "--backdrop", "000000").status, 0);
+});

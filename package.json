@@ -13,7 +13,7 @@
     "uxg": "scripts/uxg.mjs"
   },
   "scripts": {
-    "test": "node --test \"scripts/test/*.test.mjs\"",
+    "test": "node --test scripts/test/*.test.mjs",
     "check": "npm test && node scripts/check-skills.mjs && node scripts/build-platforms.mjs --check && node scripts/check-platforms.mjs && npm run scan:secrets",
     "check:install": "node scripts/check-install.mjs",
     "build:platforms": "node scripts/build-platforms.mjs",

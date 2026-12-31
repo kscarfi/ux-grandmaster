@@ -112,3 +112,15 @@ test("ab-test reads a clean result and plans a test", () => {
   assert.equal(JSON.parse(plan.stdout).perArm, 8158);
   assert.equal(run("ab-test", "--control", "10,20", "--variant", "10,1").status, 2);
 });
+
+test("funnel reads a step that is listed twice, and counts each event once", () => {
+  const csv = tmp(
+    "e.csv",
+    ["user_id,event,time,device", "u1,view,2026-01-01,a", "u1,cart,2026-01-01,a", "u2,view,2026-01-01,b", "u2,cart,2026-01-02,b", "u2,view,2026-01-03,b"].join("\n"),
+  );
+  const args = ["funnel", csv, "--steps", "view,cart,view", "--time", "time"];
+  assert.deepEqual(JSON.parse(run(...args, "--json").stdout).steps.map((s) => s.users), [2, 2, 1]);
+  const bySegment = run(...args, "--segment", "device");
+  assert.equal(bySegment.status, 0, bySegment.stderr);
+  assert.equal(run(...args, "--segment", "device", "--focus", "view").status, 0);
+});

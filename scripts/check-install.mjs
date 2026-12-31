@@ -4,7 +4,7 @@
 // awesome-copilot intake smoke test (marketplace add, then install, then look for
 // the installed manifest). CLIs that are not installed are reported as skipped.
 //
-// Usage: node scripts/check-install.mjs
+// Usage: node scripts/check-install.mjs [--require claude]
 
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
@@ -129,11 +129,18 @@ if (!has("claude")) {
     hooks.map((h) => spawnSync("sh", ["-c", h.command], { env: { PATH: "/usr/bin:/bin", CLAUDE_PLUGIN_ROOT: stage, ...extra }, encoding: "utf8" }));
   const plain = shell({});
   if (plain.some((r) => r.status !== 0) || !plain[0].stdout.includes("UX Grandmaster is installed")) problems.push("the session hook does not print the note");
-  if (plain[1].stdout) problems.push("the library note is printed without a library");
+  if (plain[1].stdout.trim()) problems.push("the library note is printed without a library");
   if (!shell({ CLAUDE_PLUGIN_OPTION_LIBRARY_PATH: "/tmp/My Books" })[1].stdout.includes("/tmp/My Books")) problems.push("the chosen library folder does not reach the session note");
   results.push(["Claude Code", problems.length ? "fail" : "pass", problems.length ? problems.join("\n") : `${expectedSkills} skills, 6 commands, 4 agents, 1 hook, ${mb(installed)} of files`]);
 }
 
 rmSync(work, { recursive: true, force: true });
 for (const [name, status, detail] of results) console.log(`${status.padEnd(7)}  ${name}${detail ? `: ${detail}` : ""}`);
+// CI names the CLI it installed, so that a missing one is a failure there and not a skip.
+const at = process.argv.indexOf("--require");
+const required = at === -1 ? null : results.find(([name]) => name.toLowerCase().startsWith(process.argv[at + 1] ?? "?"));
+if (at !== -1 && required?.[1] !== "pass") {
+  console.error(`Required and not tested: ${process.argv[at + 1]}`);
+  process.exit(1);
+}
 process.exit(results.some((r) => r[1] === "fail") ? 1 : 0);

@@ -27,7 +27,7 @@ Write the research question and what decision it informs: "How do neobanks let p
 ## 2. Desk and web research
 
 1. **Plan angles.** Three to five different angles, for example: official product docs and help centers, app store pages and release notes, regulator and standards documents, independent research and articles, user discussions (forums, reviews).
-2. **Search in parallel.** Start one `research-scout` subagent for each angle, all in one message (the name may carry the plugin's name as a prefix). Give each its angle, the question, the decision and the full `uxg` command. Your part is to compare what they bring back, not to repeat their searches. No subagents? Run the searches one angle at a time.
+2. **Search in parallel.** Start one `research-scout` subagent for each angle, all in one message (the name may carry the plugin's name as a prefix). Give each its angle, the question and the decision, plus the full `uxg` command. Your part is to compare what they bring back, not to repeat their searches. No subagents? Run the searches one angle at a time.
 3. **Open and read.** Do not cite a search snippet. Open the page and read the relevant part.
 4. **Prefer primary sources:** the product itself, its official docs, the original study or dataset. A blog post about a study is secondary.
 5. **Triangulate key claims.** A claim the design depends on needs at least two independent sources, one of them primary.

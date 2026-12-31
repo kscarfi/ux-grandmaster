@@ -35,7 +35,7 @@ jobs:
       - name: Submission checks (manifest, vally lint, claude plugin validate --strict, directory edition)
         run: node scripts/check-platforms.mjs --require-all
       - name: Install test (Claude Code)
-        run: node scripts/check-install.mjs
+        run: node scripts/check-install.mjs --require claude
       - name: Secret scan
         uses: gitleaks/gitleaks-action@v2
         env:

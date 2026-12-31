@@ -17,7 +17,7 @@
 // These runs call real models with your Claude login or ANTHROPIC_API_KEY.
 
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -86,10 +86,13 @@ args.push("--runs", opt.runs, "-j", opt.concurrency, "--max-cost-usd", opt["max-
 if (opt.case) args.push("--case", opt.case);
 if (opt.tag) args.push("--tag", opt.tag);
 if (opt["keep-temp"]) args.push("--keep-temp");
+const started = Date.now();
 const run = spawnSync("claude", args, { cwd: work, stdio: ["ignore", "pipe", "inherit"], encoding: "utf8", maxBuffer: 1 << 28 });
 
 let result;
 try {
+  // A file from an earlier run is not a result of this one.
+  if (statSync(out).mtimeMs < started - 2000) throw new Error("old file");
   result = JSON.parse(readFileSync(out, "utf8"));
 } catch {
   console.error(`No result file. ${run.stdout?.slice(-2000) ?? ""}`);

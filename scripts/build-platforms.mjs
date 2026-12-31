@@ -198,8 +198,10 @@ put(
   "hooks/claude-hooks.json",
   sessionHooks([
     'cat "${CLAUDE_PLUGIN_ROOT}/hooks/claude-note.json"',
-    // The library folder chosen at install reaches hooks only, so the hook passes it on.
-    `if [ -n "$CLAUDE_PLUGIN_OPTION_LIBRARY_PATH" ]; then printf 'The user chose a design library for UX Grandmaster: %s. When a design decision needs a source, search it with "uxg library search" (the skills explain how to run uxg). If "uxg library status" shows no index, run "uxg library index --dir" with that folder once.' "$CLAUDE_PLUGIN_OPTION_LIBRARY_PATH"; fi`,
+    // The library folder chosen at install reaches hooks only, so the hook passes it on. With no folder
+    // it prints an empty line. One expansion instead of an "if", because Windows without Git Bash runs
+    // hooks in PowerShell, where a shell "if" is a syntax error (PowerShell prints the empty line).
+    'echo "${CLAUDE_PLUGIN_OPTION_LIBRARY_PATH:+The user chose a design library for UX Grandmaster: $CLAUDE_PLUGIN_OPTION_LIBRARY_PATH - when a design decision needs a source, search it with the uxg library search command, which the skills explain. If uxg library status shows no index, run uxg library index --dir with that folder once.}"',
   ]),
 );
 for (const [name, c] of Object.entries(COMMANDS)) {

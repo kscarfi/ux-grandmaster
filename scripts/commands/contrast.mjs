@@ -64,7 +64,7 @@ export function run(argv) {
   });
   if (values.help) return { output: help, code: 0 };
 
-  const opts = { kind: values.kind, backdrop: values.backdrop };
+  const opts = { kind: values.kind, backdrop: values.backdrop && withHash(values.backdrop) };
   const results = [];
   const skipped = []; // pairs that should have been measured and were not
   let ignored = []; // tokens a glob matched that are plain numbers or sizes
@@ -135,7 +135,7 @@ export function run(argv) {
     // One argument may hold a whole pair: "#6b7280 #ffffff".
     const colors = positionals
       .flatMap((p) => p.match(/[a-z]+\([^)]*\)|\S+/gi) ?? [])
-      .map((c) => (/^([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(c) ? `#${c}` : c));
+      .map(withHash);
     if (!colors.length || colors.length % 2) {
       throw new UsageError("Give two colors for each pair, foreground first, or use --tokens with --fg and --bg.");
     }
@@ -196,8 +196,11 @@ export function run(argv) {
   return { output: lines.join("\n"), code };
 }
 
-/** A single number or CSS length, percentage, time or angle. */
-const SIZE = /^[+-]?(\d+\.?\d*|\.\d+)(px|rem|em|ch|ex|lh|rlh|vw|vh|pt|%|ms|s|deg|fr)?$/i;
+/** A single number or CSS length, percentage, time or angle, or a calculated one. */
+const SIZE = /^([+-]?(\d+\.?\d*|\.\d+)(px|rem|em|ch|ex|lh|rlh|vw|vh|pt|%|ms|s|deg|fr)?|(calc|clamp|min|max)\(.*\))$/is;
+
+/** On the command line a hex color may come without its #. */
+const withHash = (c) => (/^([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(c) ? `#${c}` : c);
 
 function clippedNames(results) {
   return unique(results.filter((r) => r.clipped).map((r) => `${r.foreground} on ${r.background}`)).slice(0, 5).join(", ");

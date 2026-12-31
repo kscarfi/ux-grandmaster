@@ -79,6 +79,9 @@ export function parseCssCustomProperties(css, selector) {
  * Parse DTCG JSON. Returns Map "group.token" -> raw $value (strings, numbers and colors).
  * The 2025.10 format writes a color as an object:
  * { "colorSpace": "oklch", "components": [0.7, 0.1, 200], "alpha": 1 }.
+ * Older exports use { "hex": "#eeeeee" } or { "r": 0.8, "g": 0.8, "b": 0.8, "a": 1 },
+ * and an alias may be a JSON pointer: { "$ref": "#/palette/gray/$value" }.
+ * A color in any other shape stays in the map, so that the caller reports it as not measured.
  * https://www.designtokens.org/tr/2025.10/color/
  */
 export function parseDtcg(text, file = "tokens") {
@@ -89,21 +92,37 @@ export function parseDtcg(text, file = "tokens") {
     throw new Error(`"${file}" is not valid JSON: ${err.message}`);
   }
   const out = new Map();
-  const walk = (node, path) => {
-    if (node && typeof node === "object" && "$value" in node) {
-      const v = node.$value;
-      if (typeof v === "string" || typeof v === "number") out.set(path.join("."), String(v));
-      else if (Array.isArray(v?.components) && typeof v.colorSpace === "string") out.set(path.join("."), dtcgColorToCss(v));
+  const walk = (node, path, inherited) => {
+    if (!node || typeof node !== "object") return;
+    const type = node.$type ?? inherited;
+    if ("$value" in node || typeof node.$ref === "string") {
+      const v = "$value" in node ? node.$value : { $ref: node.$ref };
+      const text = typeof v === "string" || typeof v === "number" ? String(v) : colorObjectToCss(v, type);
+      if (text !== null) out.set(path.join("."), text);
       return;
     }
-    if (node && typeof node === "object") {
-      for (const [k, child] of Object.entries(node)) {
-        if (!k.startsWith("$")) walk(child, [...path, k]);
-      }
+    for (const [k, child] of Object.entries(node)) {
+      if (!k.startsWith("$")) walk(child, [...path, k], type);
     }
   };
   walk(data, []);
   return out;
+}
+
+/** An object value as CSS color text or an alias. Null when it is not a color (a shadow, a font). */
+function colorObjectToCss(v, type) {
+  if (Array.isArray(v?.components) && typeof v.colorSpace === "string") return dtcgColorToCss(v);
+  if (typeof v?.$ref === "string") {
+    const pointer = /^#\/(.+?)(?:\/\$value)?$/.exec(v.$ref);
+    if (pointer) return `{${pointer[1].split("/").map((p) => p.replace(/~1/g, "/").replace(/~0/g, "~")).join(".")}}`;
+  }
+  if (typeof v?.hex === "string") return v.hex;
+  if ([v?.r, v?.g, v?.b].every((n) => typeof n === "number")) {
+    const alpha = v.a ?? v.alpha ?? 1;
+    // Figma writes channels from 0 to 1, other tools from 0 to 255.
+    return Math.max(v.r, v.g, v.b) <= 1 ? `color(srgb ${v.r} ${v.g} ${v.b} / ${alpha})` : `rgb(${v.r} ${v.g} ${v.b} / ${alpha})`;
+  }
+  return type === "color" ? `unknown color object (${Object.keys(v ?? {}).join(", ")})` : null;
 }
 
 /** A DTCG color object as a CSS color string. */

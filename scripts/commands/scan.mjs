@@ -68,6 +68,7 @@ export function run(argv) {
     if (unknown.length) throw usage(`Unknown rule(s): ${unknown.join(", ")}. Run uxg scan --rules.`);
   }
 
+  if (positionals.length > 1) throw usage("Give one folder. Run the command once for each.");
   const root = resolve(positionals[0] ?? ".");
   try {
     if (!statSync(root).isDirectory()) throw new Error();

@@ -131,7 +131,7 @@ async function buildClaudeDirectory() {
     const file = join(stage, "skills", name, "SKILL.md");
     let t = readFileSync(file, "utf8").replace(RUN_NOTE, EDITION_NOTE).replace(/^compatibility: [^\n]*uxg[^\n]*\n/m, "");
     // No script, so nothing to hand to a reviewer.
-    t = t.replace(/^- \*\*The full `uxg` command,\*\*[^\n]*\n/m, "").replace(/,? the full `uxg` command[^,.]*(?=,| \(not)/g, "").replace(/ Subagents do not see this skill: when you start one that measures[^\n]*/g, "");
+    t = t.replace(/^- \*\*The full `uxg` command,\*\*[^\n]*\n/m, "").replace(/,?(?: and| plus)? the full `uxg` command(?: with its real path filled in \([^)]*\))?/g, "").replace(/ Subagents do not see this skill: when you start one that measures[^\n]*/g, "");
     if (name === "using-ux-grandmaster") {
       t = t.replace(/Find it once per session:[^\n]*\n/, EDITION_NOTE + "\n");
       t = t.replace(/UX Grandmaster ships one command-line helper, `uxg`[^\n]*\n/, "The full edition of UX Grandmaster ships a command-line helper, `uxg`. This edition does not. The table says what each command measures, so you can do the same with the tools you have.\n");
@@ -146,6 +146,8 @@ async function buildClaudeDirectory() {
       t = t.replace(/2\. \*\*Figma REST API\*\*[\s\S]*?(?=3\. \*\*Neither:\*\*)/, "");
       t = t.replace("3. **Neither:**", "2. **No Figma server:**");
     }
+    // The skill about changing UX Grandmaster is not in this edition.
+    t = t.replace(/ UX Grandmaster itself is one such layer; extend it with `writing-grandmaster-skills`\./, "");
     t = t.replace(/`uxg setup`[^.]*\./g, "a browser tool.");
     writeFileSync(file, t);
   }
@@ -375,6 +377,14 @@ function directoryRefuses() {
 
 export function directoryTextFindings(stage) {
   const found = [];
+  // A cut that is too greedy once removed "to the design-critic subagent" with the text around it.
+  for (const skill of readdirSync(join(stage, "skills"))) {
+    const source = readFileSync(join(ROOT, "skills", skill, "SKILL.md"), "utf8");
+    const built = readFileSync(join(stage, "skills", skill, "SKILL.md"), "utf8");
+    for (const agent of ["design-critic", "accessibility-auditor", "research-scout", "usability-walker"]) {
+      if (source.includes(agent) && !built.includes(agent)) found.push(`  skills/${skill}/SKILL.md: no longer names the ${agent} subagent`);
+    }
+  }
   for (const file of listFiles(stage)) {
     const rel = file.slice(stage.length + 1);
     if (!/\.(md|txt|json|ya?ml)$/.test(rel) || rel === "LICENSE") continue;
@@ -386,6 +396,14 @@ export function directoryTextFindings(stage) {
       if (what === "names the README or a link field" && rel === ".claude-plugin/plugin.json") continue;
       const m = re.exec(text);
       if (m) found.push(`  ${rel}: ${what} ("${text.slice(Math.max(0, m.index - 30), m.index + 40).replace(/\n/g, " ")}")`);
+    }
+    if (rel.endsWith(".md")) {
+      // Text cut for this edition must not leave a skill or agent that is not in it, or a broken sentence.
+      for (const [, name] of text.matchAll(/`(?:ux-grandmaster:)?([a-z]+ing-[a-z-]+)`/g)) {
+        if (!existsSync(join(stage, "skills", name))) found.push(`  ${rel}: names a skill this edition does not ship ("${name}")`);
+      }
+      const broken = /,,| ,|\b(?:a|the) full an? /i.exec(text);
+      if (broken) found.push(`  ${rel}: a sentence was cut ("${text.slice(Math.max(0, broken.index - 30), broken.index + 40).replace(/\n/g, " ")}")`);
     }
   }
   return found;

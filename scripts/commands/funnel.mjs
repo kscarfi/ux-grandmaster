@@ -81,11 +81,14 @@ export function run(argv) {
   const reached = (u) => {
     let k = 0;
     let last = -Infinity;
+    const used = new Map(); // a step may be listed twice; each event counts once
     for (const s of steps) {
       // The first time this step happens at or after the previous step.
-      const t = u.times.get(s)?.find((x) => x >= last);
-      if (t === undefined) break;
-      last = t;
+      const times = u.times.get(s) ?? [];
+      const i = times.findIndex((x, n) => n >= (used.get(s) ?? 0) && x >= last);
+      if (i === -1) break;
+      used.set(s, i + 1);
+      last = times[i];
       k++;
     }
     return k;
@@ -123,7 +126,7 @@ export function run(argv) {
   let focus = lowest;
   if (values.focus) {
     if (!steps.slice(1).includes(values.focus)) throw usage(`--focus must be one of: ${steps.slice(1).join(", ")}.`);
-    focus = all[steps.indexOf(values.focus)];
+    focus = all[steps.indexOf(values.focus, 1)];
   }
 
   let segments = null;
@@ -187,7 +190,7 @@ export function run(argv) {
     if (segments.some((seg) => seg.steps.some((s) => s.small))) {
       lines.push(`* fewer than ${MIN_SEGMENT_USERS} users entered this step: too small to read.`);
     }
-    const idx = steps.indexOf(focus.step);
+    const idx = all.indexOf(focus);
     lines.push(``, `Into "${focus.step}" by ${values.segment}, with 95% intervals:`, ``, `| ${values.segment} | Entered | Converted | Rate | 95% interval |`, `|---|---|---|---|---|`);
     for (const seg of segments) {
       const s = seg.steps[idx];
