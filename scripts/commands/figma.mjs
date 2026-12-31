@@ -3,7 +3,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { api, inventory, outline, parseFigmaUrl, texts } from "../lib/figma.mjs";
+import { api, dropBody, inventory, nodeId, outline, parseFigmaUrl, texts } from "../lib/figma.mjs";
 
 export const help = `Usage:
   uxg figma outline <figma-url>            Pages and frames with node ids and sizes
@@ -22,10 +22,12 @@ Create it in Figma under Settings > Security. Set it in your own shell; never
 paste a token into a chat.
 
 A node id from a URL (node-id=12-34) is used automatically; --node overrides it.
-Node ids are written 12:34.`;
+Node ids are written 12:34 or 12-34. A link to a branch reads the branch.`;
 
 export async function run(argv, { fetchImpl = fetch, env = process.env } = {}) {
   const [sub, ...rest] = argv;
+  if (argv.includes("--help") || argv.includes("-h")) return { output: help, code: 0 };
+  if (!sub) return { output: help, code: 2 };
   const { values, positionals } = parseArgs({
     args: rest,
     allowPositionals: true,
@@ -36,14 +38,12 @@ export async function run(argv, { fetchImpl = fetch, env = process.env } = {}) {
       format: { type: "string", default: "png" },
       out: { type: "string", default: ".ux-grandmaster/figma" },
       json: { type: "boolean", default: false },
-      help: { type: "boolean", short: "h", default: false },
     },
   });
-  if (values.help || !sub) return { output: help, code: sub ? 0 : 2 };
   if (!["outline", "text", "inventory", "export"].includes(sub)) return { output: `Unknown subcommand "${sub}".\n\n${help}`, code: 2 };
   if (positionals.length !== 1) throw usage("Give one Figma URL or file key.");
   const { key, node: urlNode } = parseFigmaUrl(positionals[0]);
-  const node = values.node ?? urlNode;
+  const node = values.node ? nodeId(values.node) : urlNode;
   const opts = { fetchImpl, env };
 
   if (sub === "outline") {
@@ -97,7 +97,6 @@ export async function run(argv, { fetchImpl = fetch, env = process.env } = {}) {
   const res = await api(`/v1/images/${key}?ids=${encodeURIComponent(node)}&scale=${scale}&format=${values.format}`, opts);
   if (res.err) throw new Error(`Figma could not render: ${res.err}`);
   const out = resolve(values.out);
-  mkdirSync(out, { recursive: true });
   const files = [];
   for (const [id, url] of Object.entries(res.images ?? {})) {
     if (!url) {
@@ -105,9 +104,14 @@ export async function run(argv, { fetchImpl = fetch, env = process.env } = {}) {
       continue;
     }
     const img = await fetchImpl(url);
-    if (!img.ok) throw new Error(`Downloading the render of ${id} failed (${img.status}).`);
+    if (!img.ok) {
+      await dropBody(img);
+      throw new Error(`Downloading the render of ${id} failed (${img.status}).`);
+    }
     const file = join(out, `${key}-${id.replace(/[:;]/g, "-")}.${values.format}`);
-    writeFileSync(file, Buffer.from(await img.arrayBuffer()));
+    const data = Buffer.from(await img.arrayBuffer());
+    mkdirSync(out, { recursive: true });
+    writeFileSync(file, data);
     files.push({ id, file });
   }
   if (values.json) return { output: JSON.stringify(files, null, 2), code: 0 };

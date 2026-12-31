@@ -26,3 +26,6 @@ dist/
 
 # Generated eval harness (scripts/prepare-eval-harness.mjs)
 evals/*/harness/
+
+# Eval results (scripts/run-evals.mjs)
+/results/

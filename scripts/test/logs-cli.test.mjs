@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -30,6 +30,18 @@ test("decision add numbers entries and requires evidence", () => {
   assert.equal(run("decision", "add", "--title", "x", "--decision", "y", "--why", "z", "--evidence-type", "data").status, 2);
   assert.equal(run("decision", "add", "--title", "x", "--decision", "y", "--why", "z", "--evidence-type", "assumption").status, 2);
   assert.match(run("decision", "list").stdout, /D002: Fee next to amount/);
+});
+
+test("a removed decision never frees a number that is still in use", () => {
+  const file = join(mkdtempSync(join(tmpdir(), "uxg-gap-")), "decisions.md");
+  writeFileSync(file, "# Design decisions\n\n## D001: One\n\n## D003: Three\n");
+  const r = run(
+    "decision", "add", "--file", file, "--title", "Four", "--decision", "d", "--why", "w",
+    "--evidence-type", "principle", "--source", "Nielsen 1",
+  );
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Logged D004/);
+  assert.equal(readFileSync(file, "utf8").match(/^## D003/gm).length, 1);
 });
 
 test("sources check flags single-source key claims, missing primary and stale dates", () => {

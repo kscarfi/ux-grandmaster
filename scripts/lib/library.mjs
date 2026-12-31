@@ -23,9 +23,13 @@ const BM25_B = 0.75;
 
 const SUPPORTED = new Set([".pdf", ".md", ".markdown", ".txt"]);
 
-/** Where the index lives. Override with UX_GRANDMASTER_HOME. */
+/**
+ * Where the index and the browser runtime live. Override with UX_GRANDMASTER_HOME.
+ * `claude plugin eval` hides the home folder and passes only variables that start
+ * with EVAL_, so evals use EVAL_UX_GRANDMASTER_HOME to reach an installed runtime.
+ */
 export function homeDir() {
-  return process.env.UX_GRANDMASTER_HOME || join(homedir(), ".ux-grandmaster");
+  return resolve(process.env.UX_GRANDMASTER_HOME || process.env.EVAL_UX_GRANDMASTER_HOME || join(homedir(), ".ux-grandmaster"));
 }
 
 export function indexPath() {

@@ -18,34 +18,59 @@ const COMMANDS = {
 
 const [, , name, ...rest] = process.argv;
 
-if (!name || name === "help" || name === "--help" || name === "-h") {
-  const width = Math.max(...Object.keys(COMMANDS).map((k) => k.length));
-  console.log(
-    [
-      "Usage: uxg <command> [options]",
-      "",
-      "Commands:",
-      ...Object.entries(COMMANDS).map(([k, v]) => `  ${k.padEnd(width)}  ${v}`),
-      "",
-      "Run `uxg <command> --help` for a command's options.",
-    ].join("\n"),
-  );
-  process.exit(0);
+// A reader that stops early (`uxg scan . | head`) is not an error of this command.
+// Windows can report the closed pipe as EOF.
+let lost = false;
+for (const stream of [process.stdout, process.stderr]) {
+  stream.on("error", (err) => {
+    if (err.code === "EPIPE" || err.code === "EOF") return;
+    lost = true;
+    process.exitCode = 2;
+    if (stream === process.stdout) console.error(`uxg: the output could not be written: ${err.message}`);
+  });
 }
 
-if (!(name in COMMANDS)) {
-  console.error(`Unknown command "${name}". Run \`uxg help\` for the list.`);
-  process.exit(2);
+// Never process.exit(): it drops what a full pipe has not taken yet, so output
+// stops at 64 KiB. Set the exit code and let Node end when everything is written.
+// The write error can come before main() ends or after it.
+const exitCode = await main();
+process.exitCode = lost ? 2 : exitCode;
+
+async function main() {
+  if (!name || name === "help" || isHelp(name)) {
+    const width = Math.max(...Object.keys(COMMANDS).map((k) => k.length));
+    console.log(
+      [
+        "Usage: uxg <command> [options]",
+        "",
+        "Commands:",
+        ...Object.entries(COMMANDS).map(([k, v]) => `  ${k.padEnd(width)}  ${v}`),
+        "",
+        "Run `uxg <command> --help` for a command's options.",
+      ].join("\n"),
+    );
+    return 0;
+  }
+
+  if (!Object.hasOwn(COMMANDS, name)) {
+    console.error(`Unknown command "${name}". Run \`uxg help\` for the list.`);
+    return 2;
+  }
+
+  try {
+    const mod = await import(`./commands/${name}.mjs`);
+    // Asking for help wins over every other argument, also after a subcommand.
+    const { output, code } = rest.some(isHelp) ? { output: mod.help, code: 0 } : await mod.run(rest);
+    if (output) console.log(output);
+    return code;
+  } catch (err) {
+    const usage = err?.name === "UsageError" || err?.constructor?.name === "UsageError" || err?.code?.startsWith?.("ERR_PARSE_ARGS");
+    console.error(`uxg ${name}: ${err.message}`);
+    if (usage) console.error(`Run \`uxg ${name} --help\` for usage.`);
+    return 2;
+  }
 }
 
-try {
-  const mod = await import(`./commands/${name}.mjs`);
-  const { output, code } = await mod.run(rest);
-  if (output) console.log(output);
-  process.exit(code);
-} catch (err) {
-  const usage = err?.name === "UsageError" || err?.constructor?.name === "UsageError" || err?.code?.startsWith?.("ERR_PARSE_ARGS");
-  console.error(`uxg ${name}: ${err.message}`);
-  if (usage) console.error(`Run \`uxg ${name} --help\` for usage.`);
-  process.exit(2);
+function isHelp(arg) {
+  return arg === "--help" || arg === "-h";
 }

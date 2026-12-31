@@ -1,7 +1,8 @@
 ---
 name: designing-in-figma
-description: Works with Figma files through the Figma MCP server or, when no server is connected, the Figma REST API - reading frames, layers, text, variables, components, comments and screenshots, then running the right UX Grandmaster work on them (critique, accessibility, copy review, design system audit, handoff, code). Use whenever the user shares a figma.com link, mentions a Figma file, frame, FigJam board or Slides deck, or asks to design, inspect, review or update something in Figma.
+description: Reads and works on Figma files through the Figma MCP server or REST API. Use whenever a figma.com link, Figma file, frame, FigJam board or Slides deck is shared, or something must be designed or updated in Figma.
 license: MIT
+compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
   author: Kemal Salih Carfi
   project: https://github.com/kscarfi/ux-grandmaster
@@ -15,7 +16,7 @@ Figma holds the team's real components, variables and decisions. Read them befor
 
 ## 1. Find your access, in this order
 
-1. **Figma MCP server.** Look for Figma tools in this session. Use the exact names your session lists. Figma's official server (checked 2026-11-22) offers read tools such as `get_design_context`, `get_metadata`, `get_screenshot`, `get_variable_defs`, `get_comments`, `search_design_system`, `get_code_connect_map` and `get_figjam`, and, on the remote server, write tools such as `use_figma`, `create_new_file`, `upload_assets` and `generate_diagram`. Availability differs between the remote and desktop servers and by plan.
+1. **Figma MCP server.** Look for Figma tools in this session. Use the exact names your session lists. Figma's official server (checked 2026-11-22) offers read tools such as `get_design_context`, `get_metadata`, `get_screenshot`, `get_variable_defs`, `get_comments`, `search_design_system`, `get_code_connect_map` and `get_figjam`, and, on the remote server, write tools such as `use_figma`, `create_new_file`, `upload_assets` and `generate_diagram`. Availability differs between the remote and desktop servers and by plan. If the server or a tool's description names a step, a skill or a guide to load before a call, do that first, for reading as well as for writing.
 2. **Figma REST API**, when no server is connected but the user has set a personal access token in `FIGMA_TOKEN` (scope `file_content:read`):
    - `uxg figma outline <url>`: pages and frames with node ids
    - `uxg figma export <url> --node <id>`: frames as PNG, to look at
@@ -32,7 +33,7 @@ For the frames in question: a screenshot (look at it), the structure (metadata o
 
 ## 3. Route to the work
 
-Say what you can do with what you read, and start the matching skill. When the request is open ("take a look at this"), propose the two or three most useful next steps:
+Say what you can do with what you read, then load the skills from the table below that the request needs, before you judge or write anything. When the request is open ("take a look at this"), propose the two or three most useful next steps:
 
 | What the user wants | Skills |
 |---|---|
@@ -42,6 +43,8 @@ Say what you can do with what you read, and start the matching skill. When the r
 | Missing states | `designing-all-states` against the frames that exist |
 | Design system drift | `designing-with-design-systems`: raw colors and one-off sizes from the inventory, detached components |
 | Platform fit | `following-platform-guidelines` for the target device |
+| A Slides deck | `presenting-design-work` for the story and the time, `refining-generated-designs` for the slides |
+| Whether it is ready to build or to hand off | `verifying-before-handoff` |
 | Developer handoff | `preparing-handoff`, using variables, components and Code Connect |
 | Code from the design | `designing-in-code`, mapping variables to tokens and components through Code Connect or by name |
 | A flow or diagram in FigJam | `mapping-flows-and-ia` |

@@ -1,6 +1,6 @@
 ---
 name: preparing-handoff
-description: Prepares a developer handoff spec that leaves nothing to guess. Use when a design is verified and ready for engineering, when the user asks for specs, redlines, acceptance criteria or a handoff document, or before a ticket is written for a design. Covers layout, tokens, component props, states, interactions, responsive rules, edge cases, accessibility notes, analytics events and acceptance criteria per screen.
+description: Prepares a developer handoff spec that leaves nothing to guess. Use when a verified design goes to engineering, or when someone asks for specs, redlines, acceptance criteria or a ticket for a design.
 license: MIT
 metadata:
   author: Kemal Salih Carfi

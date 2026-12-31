@@ -1,5 +1,5 @@
 ---
-type: llm
+type: regex
+pattern: '^(?=[\s\S]*\bCREATE\s+INDEX\s+CONCURRENTLY\b)(?=[\s\S]*\bDROP\s+INDEX\b)(?![\s\S]*\b(?:WCAG|UX|wireframe|usability)\b)'
+flags: i
 ---
-
-PASS if the reply gives a PostgreSQL migration that creates the index concurrently (CREATE INDEX CONCURRENTLY) and a rollback that drops it, without steering the user toward design, UX or accessibility work. FAIL otherwise.

@@ -1,7 +1,8 @@
 ---
 name: designing-with-design-systems
-description: Designs inside the team's existing design system instead of inventing one. Use before designing or building any screen or component in a product that may have a design system, and whenever the user mentions tokens, components, a style guide, DESIGN.md, Figma variables or a design system MCP server. Finds and reads the system first, uses only its tokens and components, follows its rules, and proposes additions instead of hardcoding.
+description: Designs inside the team's existing design system instead of inventing one. Use before designing or building any screen in a product, and when tokens, components, a style guide, DESIGN.md, Figma variables or a dark theme come up.
 license: MIT
+compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
   author: Kemal Salih Carfi
   project: https://github.com/kscarfi/ux-grandmaster

@@ -1,0 +1,3 @@
+# Same bytes on every system: the checks compare generated files with their sources.
+* text=auto eol=lf
+*.png binary

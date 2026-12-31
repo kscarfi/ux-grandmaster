@@ -1,7 +1,8 @@
 ---
 name: collaborating-across-disciplines
-description: Helps designers work well with every partner - product managers, engineers, data, content, research, marketing, legal, support and leadership - at any career level. Covers kickoffs, shared goals, roles, design reviews, designer-developer handoff and design QA, disagreements, scope negotiation and remote work. Use when someone asks how to work with PMs or developers, how to run a kickoff or design review, how to handle pushback or conflict, how to get design involved earlier, or how to improve designer-developer or product-designer collaboration.
+description: Helps designers work with product, engineering, research, marketing and leadership. Use for kickoffs, roles, design reviews, design QA with developers, pushback, conflict, scope talks or getting design involved earlier.
 license: MIT
+compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
   author: Kemal Salih Carfi
   project: https://github.com/kscarfi/ux-grandmaster
@@ -10,6 +11,8 @@ metadata:
 # Collaborating across disciplines
 
 Good design ships through other people. Most collaboration problems come from unclear goals, unclear roles and late involvement, not from bad intentions.
+
+> **Running `uxg`:** `node "${CLAUDE_PLUGIN_ROOT}/scripts/uxg.mjs" <command>`. If `${CLAUDE_PLUGIN_ROOT}` is not filled in on your platform, the script is `../../scripts/uxg.mjs` from this skill's folder. It is not on the PATH. Below, `uxg <command>` is short for this.
 
 ## 1. Start every project the same way
 
@@ -50,6 +53,8 @@ Run a short kickoff with product, engineering and design (and research, content 
 ## 5. When people disagree
 
 Separate the question type (`receiving-design-feedback`): evidence, standards and constraints decide; taste is discussed against the goal. Propose the smallest test when nobody has evidence. Escalate as a shared question with options, never as a complaint about a person. Log the decision and move on.
+
+To run a design review with other disciplines, use `presenting-design-work`, section 4: a set scope, a facilitator, one top concern from each person, and decisions with owners.
 
 ## 6. By career level
 

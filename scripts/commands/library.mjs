@@ -28,6 +28,8 @@ Exit codes: 0 done, 1 no library or no results, 2 usage error.`;
 
 export function run(argv) {
   const [sub, ...rest] = argv;
+  if (sub === "help" || argv.includes("--help") || argv.includes("-h")) return { output: help, code: 0 };
+  if (!sub) return { output: help, code: 2 };
   const { values, positionals } = parseArgs({
     args: rest,
     allowPositionals: true,
@@ -35,10 +37,8 @@ export function run(argv) {
       dir: { type: "string" },
       limit: { type: "string", default: "5" },
       json: { type: "boolean", default: false },
-      help: { type: "boolean", short: "h", default: false },
     },
   });
-  if (values.help || !sub || sub === "help") return { output: help, code: sub ? 0 : 2 };
 
   if (sub === "index") {
     const dir = resolveLibraryDir(values.dir);

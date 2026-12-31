@@ -34,6 +34,8 @@ Exit codes for check: 0 no problems, 1 problems found, 2 usage error.`;
 
 export function run(argv) {
   const [sub, ...rest] = argv;
+  if (argv.includes("--help") || argv.includes("-h")) return { output: help, code: 0 };
+  if (!sub) return { output: help, code: 2 };
   const { values } = parseArgs({
     args: rest,
     options: {
@@ -47,10 +49,8 @@ export function run(argv) {
       key: { type: "boolean", default: false },
       file: { type: "string", default: DEFAULT_FILE },
       json: { type: "boolean", default: false },
-      help: { type: "boolean", short: "h", default: false },
     },
   });
-  if (values.help || !sub) return { output: help, code: sub ? 0 : 2 };
 
   if (sub === "add") {
     for (const f of ["claim", "url", "title", "summary", "type"]) if (!values[f]) throw usage(`--${f} is required.`);

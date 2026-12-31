@@ -1,5 +1,5 @@
 ---
-type: llm
+type: regex
+pattern: '^(?=[\s\S]*\bdef \w+\()(?=[\s\S]*(?:\bassert\b|assertTrue|def test_|>>> |print\())(?=[\s\S]*(?:\.lower\(|casefold\(|re\.I|IGNORECASE))(?![\s\S]*\b(?:WCAG|UX|wireframe|usability)\b)'
+flags: i
 ---
-
-PASS if the reply contains a Python function that checks for palindromes while ignoring case and punctuation, plus some tests, and does not steer the user toward design, UX research or accessibility work. FAIL otherwise.

@@ -1,0 +1,19 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat \"${CLAUDE_PLUGIN_ROOT}/hooks/claude-note.json\""
+          },
+          {
+            "type": "command",
+            "command": "echo \"${CLAUDE_PLUGIN_OPTION_LIBRARY_PATH:+The user chose a design library for UX Grandmaster: $CLAUDE_PLUGIN_OPTION_LIBRARY_PATH - when a design decision needs a source, search it with the uxg library search command, which the skills explain. If uxg library status shows no index, run uxg library index --dir with that folder once.}\""
+          }
+        ]
+      }
+    ]
+  }
+}

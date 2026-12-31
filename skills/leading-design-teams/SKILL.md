@@ -1,6 +1,6 @@
 ---
 name: leading-design-teams
-description: Helps design leaders and executives build and run design teams - team structure (centralized, embedded, hybrid), hiring plans and interview loops, roles and levels, rituals, quality standards, design maturity, budgets and headcount cases, measuring design's impact, and a new leader's first months. Use when a manager, founder or executive asks how to build, structure, scale, hire for, run or evaluate a design team, or how to make the case for design investment.
+description: Helps design leaders build and run teams. Use for team structure, hiring plans, roles and levels, design maturity, budget and headcount cases, showing the value of design, or a new leader's first months.
 license: MIT
 metadata:
   author: Kemal Salih Carfi
@@ -25,7 +25,7 @@ Place the organization on a design maturity scale. InVision's *The New Design Fr
 | **Embedded** | Designers sit in product teams and report there | Fast product teams with strong product leaders | Inconsistency, isolation, no design career path |
 | **Hybrid** | Designers work inside product teams but report to design leadership | Most growing organizations | Needs clear rules for who sets priorities day to day |
 
-The hybrid model is described in many forms, for example in InVision's *Design Engineering Handbook* and in Peter Merholz and Kristin Skinner's *Org Design for Design Orgs*. Choose based on context and revisit as the company grows.
+The hybrid model is close to what Peter Merholz and Kristin Skinner call the centralized partnership in *Org Design for Design Orgs*. Choose based on context and revisit as the company grows.
 
 ## 3. Hiring
 

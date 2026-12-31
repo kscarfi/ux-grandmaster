@@ -30,6 +30,8 @@ An "assumption" decision must have a --revisit condition.`;
 
 export function run(argv) {
   const [sub, ...rest] = argv;
+  if (argv.includes("--help") || argv.includes("-h")) return { output: help, code: 0 };
+  if (!sub) return { output: help, code: 2 };
   const { values } = parseArgs({
     args: rest,
     options: {
@@ -42,10 +44,8 @@ export function run(argv) {
       confidence: { type: "string", default: "medium" },
       revisit: { type: "string" },
       file: { type: "string", default: DEFAULT_FILE },
-      help: { type: "boolean", short: "h", default: false },
     },
   });
-  if (values.help || !sub) return { output: help, code: sub ? 0 : 2 };
 
   if (sub === "list") {
     if (!existsSync(values.file)) return { output: `No decision log at ${values.file}.`, code: 1 };
@@ -76,7 +76,8 @@ export function run(argv) {
     );
   }
   const existing = readFileSync(values.file, "utf8");
-  const next = (existing.match(/^## D(\d+)/gm) ?? []).length + 1;
+  // One more than the highest number, so a removed entry never frees a number that is still in use.
+  const next = Math.max(0, ...[...existing.matchAll(/^## D(\d+)/gm)].map((m) => Number(m[1]))) + 1;
   const id = `D${String(next).padStart(3, "0")}`;
   const date = new Date().toISOString().slice(0, 10);
   const entry = [

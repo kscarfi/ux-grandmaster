@@ -1,0 +1,15 @@
+/* The account menu opens when something in it has the focus. */
+.account-menu .items { opacity: 0; }
+.account-menu:focus-within .items { opacity: 1; transform: none; }
+
+.profile-form input { border: 1px solid #777; }
+.profile-form input:focus { outline: none; }
+
+.search-bar { border: 1px solid #777; }
+.search-bar:focus-within { box-shadow: 0 0 0 2px #1a56db; }
+.search-bar .query { border: 0; outline: none; }
+
+.tabs { outline: none; }
+.tabs:focus-within .tab.active { outline: 2px solid #1a56db; }
+
+.pay-button { outline: none; }

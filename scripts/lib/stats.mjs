@@ -94,7 +94,117 @@ export function twoProportionTest(x1, n1, x2, n2) {
   const se = Math.sqrt(pPool * (1 - pPool) * (1 / n1 + 1 / n2));
   if (se === 0) return { z: 0, p: 1 };
   const z = (x2 / n2 - x1 / n1) / se;
-  return { z, p: 2 * (1 - normalCdf(Math.abs(z))) };
+  return { z, p: twoSidedP(z) };
+}
+
+/** Taken from the tail itself: 1 minus the CDF would round a very small p-value to 0. */
+function twoSidedP(z) {
+  return erfc(Math.abs(z) / Math.SQRT2);
+}
+
+/**
+ * The control rate that fits both arms best when the variant rate is exactly `delta`
+ * higher (restricted maximum likelihood). The likelihood has one peak, so the point
+ * where its slope changes sign is found by bisection.
+ */
+function restrictedRate(x1, n1, x2, n2, delta) {
+  let lo = Math.max(0, -delta);
+  let hi = Math.min(1, 1 - delta);
+  for (let i = 0; i < 60; i++) {
+    const p = (lo + hi) / 2;
+    const q = p + delta;
+    const slope = x1 / p - (n1 - x1) / (1 - p) + x2 / q - (n2 - x2) / (1 - q);
+    if (slope > 0) lo = p;
+    else hi = p;
+  }
+  return (lo + hi) / 2;
+}
+
+/** The z statistic for "the variant rate is exactly delta higher". At delta 0 it is the pooled z-test. */
+function scoreZ(x1, n1, x2, n2, delta) {
+  if (delta === 0) return twoProportionTest(x1, n1, x2, n2).z;
+  const p = restrictedRate(x1, n1, x2, n2, delta);
+  const q = p + delta;
+  return (x2 / n2 - x1 / n1 - delta) / Math.sqrt(Math.max(0, (p * (1 - p)) / n1 + (q * (1 - q)) / n2));
+}
+
+/**
+ * Score interval for a difference of two proportions, p2 - p1: every difference that
+ * the z-test does not reject (Mee 1984; the interval of Miettinen and Nurminen 1985
+ * without the n/(n-1) factor). The pooled z-test is this test at a difference of 0,
+ * so the interval excludes 0 exactly when that test is significant.
+ */
+export function scoreInterval(x1, n1, x2, n2, confidence = 0.95) {
+  const limit = criticalZ(confidence);
+  const observed = x2 / n2 - x1 / n1;
+  const rejected = (delta) => Math.abs(scoreZ(x1, n1, x2, n2, delta)) > limit;
+  const bound = (outer) => {
+    if (observed === outer) return outer;
+    let inside = observed;
+    let outside = outer;
+    // Look at 0 first, so that the bound and the test agree on it to the last digit.
+    if (observed * outer < 0) {
+      if (rejected(0)) outside = 0;
+      else inside = 0;
+    }
+    for (let i = 0; i < 60; i++) {
+      const mid = (inside + outside) / 2;
+      if (rejected(mid)) outside = mid;
+      else inside = mid;
+    }
+    return inside;
+  };
+  return { low: bound(-1), high: bound(1) };
+}
+
+function criticalZ(confidence) {
+  return normalQuantile(1 - (1 - confidence) / 2);
+}
+
+/**
+ * Fisher's exact test, two-sided: the chance of a table that is no more likely than the
+ * observed one, given the row and column totals (Fisher 1935). Same rule as fisher.test in R.
+ */
+export function fisherExact(x1, n1, x2, n2) {
+  const total = x1 + x2;
+  // The chance of a + 1 conversions in arm 1, as a multiple of the chance of a.
+  const step = (a) => ((total - a) * (n1 - a)) / ((a + 1) * (n2 - total + a + 1));
+  const tolerance = 1 + 1e-7;
+  let all = 1; // everything is relative to the observed table
+  let asRare = 1;
+  const add = (weight) => {
+    all += weight;
+    if (weight <= tolerance) asRare += weight;
+  };
+  for (let a = x1, w = 1; a < Math.min(n1, total); a++) add((w *= step(a)));
+  for (let a = x1, w = 1; a > Math.max(0, total - n2); a--) add((w /= step(a - 1)));
+  return Math.min(1, asRare / all);
+}
+
+/** Below this expected count the normal approximation is poor (the usual rule, see Cochran 1954). */
+export const MIN_EXPECTED_COUNT = 5;
+
+/**
+ * Compare two arms with one method for the verdict and the interval. The verdict comes
+ * from the pooled z-test, or from Fisher's exact test when an expected count is small;
+ * the interval is only an approximation then.
+ */
+export function compareProportions(x1, n1, x2, n2, confidence = 0.95) {
+  const pooled = (x1 + x2) / (n1 + n2);
+  const minExpected = Math.min(n1, n2) * Math.min(pooled, 1 - pooled);
+  const small = minExpected < MIN_EXPECTED_COUNT;
+  const { z, p: zTestP } = twoProportionTest(x1, n1, x2, n2);
+  const p = small ? fisherExact(x1, n1, x2, n2) : zTestP;
+  return {
+    method: small ? "fisher-exact" : "z-test",
+    z,
+    p,
+    zTestP,
+    minExpected,
+    // 1 - 0.95 is a little more than 0.05 in floating point, and an exact p can be 0.05.
+    significant: small ? p * (1 + 1e-9) < 1 - confidence : Math.abs(z) > criticalZ(confidence),
+    interval: scoreInterval(x1, n1, x2, n2, confidence),
+  };
 }
 
 /**
@@ -102,7 +212,7 @@ export function twoProportionTest(x1, n1, x2, n2) {
  * (a chi-square with one degree of freedom is the square of a standard normal).
  */
 export function chiSquareP1(stat) {
-  return 2 * (1 - normalCdf(Math.sqrt(stat)));
+  return twoSidedP(Math.sqrt(stat));
 }
 
 /**
@@ -124,18 +234,26 @@ export function sampleRatioMismatch(n1, n2, expectedShare1 = 0.5) {
 }
 
 /**
- * Users needed per arm to detect a change from baseline rate p1 to p2 with a
+ * Users needed in each arm to detect a change from baseline rate p1 to p2 with a
  * two-sided test (standard two-proportion formula, e.g. Fleiss, Levin and Paik,
- * "Statistical Methods for Rates and Proportions", 2003).
+ * "Statistical Methods for Rates and Proportions", 2003, with their extension to
+ * unequal samples). `share` is the control arm's share of all users.
  */
-export function sampleSizePerArm(p1, p2, { alpha = 0.05, power = 0.8 } = {}) {
+export function sampleSizes(p1, p2, { share = 0.5, alpha = 0.05, power = 0.8 } = {}) {
   if (p1 === p2) throw new Error("The baseline and target rates must differ.");
   const za = normalQuantile(1 - alpha / 2);
   const zb = normalQuantile(power);
-  const pBar = (p1 + p2) / 2;
-  const n =
-    (za * Math.sqrt(2 * pBar * (1 - pBar)) + zb * Math.sqrt(p1 * (1 - p1) + p2 * (1 - p2))) ** 2 / (p2 - p1) ** 2;
-  return Math.ceil(n);
+  const ratio = (1 - share) / share;
+  const pBar = (p1 + ratio * p2) / (1 + ratio);
+  const control =
+    (za * Math.sqrt((1 + ratio) * pBar * (1 - pBar)) + zb * Math.sqrt(ratio * p1 * (1 - p1) + p2 * (1 - p2))) ** 2 /
+    (ratio * (p2 - p1) ** 2);
+  return { control: Math.ceil(control), variant: Math.ceil(control * ratio) };
+}
+
+/** Users needed per arm for a 50/50 split. */
+export function sampleSizePerArm(p1, p2, options = {}) {
+  return sampleSizes(p1, p2, { ...options, share: 0.5 }).control;
 }
 
 export function pct(x, digits = 1) {

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Builds directory submission archives that follow each directory's rules.
+// Builds directory submission archives that follow each directory's rules. Prints the
+// commit it was built from and writes it next to the output, in dist/<name>.build.json.
 //
 //   node scripts/build-submission.mjs openai
 //     Skills-only archive for the OpenAI plugin portal (platform.openai.com/plugins).
@@ -7,13 +8,17 @@
 //     .claude-plugin/plugin.json with a description and skills/<name>/SKILL.md at the root;
 //     no lifecycle hooks; no userConfig; Claude-specific wording made provider-neutral;
 //     commands and agents converted or left out.
+//   node scripts/build-submission.mjs claude-directory
+//     Text-only folder for the Claude directory; see buildClaudeDirectory below.
 
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+// Comments that build-platforms.mjs uses to copy a block. No agent needs to read them.
+const SHARED_MARKER = /<!-- \/?shared:[\w-]+ -->\n/g;
 const target = process.argv[2];
 if (target === "claude-directory") {
   await buildClaudeDirectory();
@@ -28,11 +33,12 @@ const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
 const out = join(ROOT, "dist");
 const stage = join(out, "ux-grandmaster");
 rmSync(stage, { recursive: true, force: true });
+forgetStamp(`ux-grandmaster-${pkg.version}-openai`);
 mkdirSync(join(stage, ".claude-plugin"), { recursive: true });
 
 // Manifest without hooks, userConfig or Claude-only fields.
 const manifest = JSON.parse(readFileSync(join(ROOT, ".claude-plugin", "plugin.json"), "utf8"));
-for (const k of ["hooks", "userConfig", "network"]) delete manifest[k];
+for (const k of ["agents", "hooks", "userConfig", "network"]) delete manifest[k];
 writeFileSync(join(stage, ".claude-plugin", "plugin.json"), JSON.stringify(manifest, null, 2) + "\n");
 
 // Skills, with the Claude-only path variable replaced by the neutral relative path.
@@ -45,28 +51,34 @@ for (const name of readdirSync(join(ROOT, "skills"))) {
   cpSync(src, dst, { recursive: true });
   const file = join(dst, "SKILL.md");
   let text = readFileSync(file, "utf8").replace(NOTE_CLAUDE, NOTE_NEUTRAL);
-  text = text.replace(/In Claude Code the path is `\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/uxg\.mjs`\. /g, "");
+  text = text.replace(/In Claude Code the path is `\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/uxg\.mjs`\. /g, "").replace(SHARED_MARKER, "");
   writeFileSync(file, text);
 }
 
-// The helper scripts the skills run (no tests, no build tools), and public files.
+// The helper the skills run, with every folder it reads (no tests, no build tools), and public files.
 cpSync(join(ROOT, "scripts", "uxg.mjs"), join(stage, "scripts", "uxg.mjs"));
-cpSync(join(ROOT, "scripts", "lib"), join(stage, "scripts", "lib"), { recursive: true });
-cpSync(join(ROOT, "scripts", "commands"), join(stage, "scripts", "commands"), { recursive: true });
+for (const d of readdirSync(join(ROOT, "scripts"), { withFileTypes: true })) {
+  if (d.isDirectory() && d.name !== "test") cpSync(join(ROOT, "scripts", d.name), join(stage, "scripts", d.name), { recursive: true });
+}
+rmSync(join(stage, "scripts", "lib", "eval-gate.mjs"), { force: true });
 for (const f of ["README.md", "LICENSE", "assets/icon.png"]) cpSync(join(ROOT, f), join(stage, f), { recursive: true });
 // Root Agent Plugins manifest with extensions.com.openai.interface: the portal reads the listing from it.
-cpSync(join(ROOT, "plugin.json"), join(stage, "plugin.json"));
+// The portal takes no hooks, so the pointer to them goes too.
+const portable = JSON.parse(readFileSync(join(ROOT, "plugin.json"), "utf8"));
+delete portable.extensions["com.openai"].hooks;
+writeFileSync(join(stage, "plugin.json"), JSON.stringify(portable, null, 2) + "\n");
 
 // The Claude Code platform note is not useful in other agents.
 rmSync(join(stage, "skills", "using-ux-grandmaster", "references", "claude-code.md"), { force: true });
 
 // Fail if anything Claude-only is left.
-const leftovers = spawnSync("grep", ["-rlE", "CLAUDE_PLUGIN_ROOT|user_config\\.", join(stage, "skills")], { encoding: "utf8" }).stdout.trim();
-if (leftovers) {
-  console.error(`Claude-only references remain in:\n${leftovers}`);
+const leftovers = listFiles(join(stage, "skills")).filter((f) => /CLAUDE_PLUGIN_ROOT|user_config\./.test(readFileSync(f, "utf8")));
+if (leftovers.length) {
+  console.error(`Claude-only references remain in:\n${leftovers.join("\n")}`);
   process.exit(1);
 }
 
+stamp(`ux-grandmaster-${pkg.version}-openai`, pkg.version);
 const zip = join(out, `ux-grandmaster-${pkg.version}-openai.zip`);
 rmSync(zip, { force: true });
 const r = spawnSync("zip", ["-qr", zip, "ux-grandmaster"], { cwd: out });
@@ -87,6 +99,7 @@ console.log(existsSync(zip) ? "Upload it at https://platform.openai.com/plugins 
 async function buildClaudeDirectory() {
   const stage = join(ROOT, "dist", "claude-directory");
   rmSync(stage, { recursive: true, force: true });
+  forgetStamp("claude-directory");
   mkdirSync(join(stage, ".claude-plugin"), { recursive: true });
   mkdirSync(join(stage, "assets"), { recursive: true });
 
@@ -96,13 +109,14 @@ async function buildClaudeDirectory() {
     author: m.author, homepage: m.homepage, repository: m.repository, license: m.license, keywords: m.keywords,
     icon: m.icon, documentationUrl: m.documentationUrl, supportUrl: m.supportUrl, privacyPolicyUrl: m.privacyPolicyUrl, termsOfServiceUrl: m.termsOfServiceUrl,
   };
-  // Short commands are Markdown, which a text-only edition may hold, but the
-  // directory refuses any file in .claude-plugin/ other than the manifest
-  // ("move other files out of .claude-plugin", portal, 2026-12-07). So they go
-  // in the default commands/ folder, which Claude Code scans without a manifest
-  // key. (The full edition keeps them in .claude-plugin/commands/ because its
-  // commands/ folder holds the Gemini TOML files.)
-  cpSync(join(ROOT, ".claude-plugin", "commands"), join(stage, "commands"), { recursive: true });
+  // Short commands are Markdown, which a text-only edition may hold. Only the .md
+  // files: the TOML ones next to them are for Gemini CLI. Nothing but the manifest
+  // may sit in .claude-plugin/ ("move other files out of .claude-plugin", portal,
+  // 2026-12-07).
+  mkdirSync(join(stage, "commands"), { recursive: true });
+  for (const f of readdirSync(join(ROOT, "commands")).filter((f) => f.endsWith(".md"))) {
+    cpSync(join(ROOT, "commands", f), join(stage, "commands", f));
+  }
   writeFileSync(join(stage, ".claude-plugin", "plugin.json"), JSON.stringify(manifest, null, 2) + "\n");
 
   const EDITION_NOTE =
@@ -110,10 +124,24 @@ async function buildClaudeDirectory() {
   const RUN_NOTE = /> \*\*Running `uxg`:\*\*[^\n]*/g;
 
   cpSync(join(ROOT, "skills"), join(stage, "skills"), { recursive: true });
-  cpSync(join(ROOT, "agents"), join(stage, "agents"), { recursive: true });
+  // The Claude Code copies of the agents, in the default folder.
+  cpSync(join(ROOT, "agents", "claude"), join(stage, "agents"), { recursive: true });
+  for (const f of readdirSync(join(stage, "agents"))) {
+    const file = join(stage, "agents", f);
+    writeFileSync(
+      file,
+      readFileSync(file, "utf8")
+        .replace(RUN_NOTE, EDITION_NOTE)
+        .replace(/and the uxg command/g, "and the design system, if any")
+        .replace(/<!-- checklist:(?:start|end)[^\n]*-->\n\n?/g, "")
+        .replace(/`\$\{CLAUDE_PLUGIN_ROOT\}\/skills\/([^/`]+)\/references\/([^/`]+)\.md`/g, (m, skill, ref) => `the ${ref} file of the \`${skill}\` skill`),
+    );
+  }
   for (const name of readdirSync(join(stage, "skills"))) {
     const file = join(stage, "skills", name, "SKILL.md");
-    let t = readFileSync(file, "utf8").replace(RUN_NOTE, EDITION_NOTE);
+    let t = readFileSync(file, "utf8").replace(RUN_NOTE, EDITION_NOTE).replace(/^compatibility: [^\n]*uxg[^\n]*\n/m, "");
+    // No script, so nothing to hand to a reviewer.
+    t = t.replace(/^- \*\*The full `uxg` command,\*\*[^\n]*\n/m, "").replace(/,?(?: and| plus)? the full `uxg` command(?: with its real path filled in \([^)]*\))?/g, "").replace(/ Subagents do not see this skill: when you start one that measures[^\n]*/g, "");
     if (name === "using-ux-grandmaster") {
       t = t.replace(/Find it once per session:[^\n]*\n/, EDITION_NOTE + "\n");
       t = t.replace(/UX Grandmaster ships one command-line helper, `uxg`[^\n]*\n/, "The full edition of UX Grandmaster ships a command-line helper, `uxg`. This edition does not. The table says what each command measures, so you can do the same with the tools you have.\n");
@@ -128,6 +156,8 @@ async function buildClaudeDirectory() {
       t = t.replace(/2\. \*\*Figma REST API\*\*[\s\S]*?(?=3\. \*\*Neither:\*\*)/, "");
       t = t.replace("3. **Neither:**", "2. **No Figma server:**");
     }
+    // The skill about changing UX Grandmaster is not in this edition.
+    t = t.replace(/ UX Grandmaster itself is one such layer; extend it with `writing-grandmaster-skills`\./, "");
     t = t.replace(/`uxg setup`[^.]*\./g, "a browser tool.");
     writeFileSync(file, t);
   }
@@ -163,6 +193,30 @@ async function buildClaudeDirectory() {
     process.exit(1);
   }
   console.log(`Wrote ${stage}`);
+  stamp("claude-directory", m.version);
+}
+
+function stampFile(name) {
+  return join(ROOT, "dist", `${name}.build.json`);
+}
+
+// A build that is refused leaves its text for a look. The stamp of an older build next to
+// it would vouch for that text.
+function forgetStamp(name) {
+  rmSync(stampFile(name), { force: true });
+}
+
+// What a build was made from. Next to the output, not in it: the portal takes only the
+// files it knows, and an upload should not change because of a date.
+function stamp(name, version) {
+  const git = (...args) => spawnSync("git", args, { cwd: ROOT, encoding: "utf8" });
+  // run-evals.mjs builds in a copy without a repository and passes the commit.
+  const head = process.env.UXG_BUILD_COMMIT ? null : git("rev-parse", "HEAD");
+  const commit = process.env.UXG_BUILD_COMMIT || (head.status === 0 ? head.stdout.trim() : null);
+  const sources = ["skills", "agents", "commands", "assets", "scripts", ".claude-plugin", "plugin.json", "LICENSE", "README.md"];
+  const dirty = head?.status === 0 ? git("status", "--porcelain", "--", ...sources).stdout.trim() !== "" : null;
+  writeFileSync(stampFile(name), JSON.stringify({ name, version, commit, dirty, builtAt: new Date().toISOString() }, null, 2) + "\n");
+  console.log(`Built from ${commit ? `commit ${commit.slice(0, 7)}` : "an unknown commit"}${dirty ? " with uncommitted changes: do not submit this build" : ""}, version ${version}.`);
 }
 
 // ---------------------------------------------------------------------------
@@ -248,6 +302,9 @@ function flagWords() {
   "--json": "JSON output",
   "--pairs": "pair lists",
   "--backdrop": "the backdrop color",
+  "--backdrop <token>": "a background token",
+  "--date-format": "the date format",
+  "--split <control share>": "the control group's share",
   "--relative": "relative",
   "--evidence-type assumption": "assumptions",
   "--revisit": "revisit",
@@ -256,6 +313,10 @@ function flagWords() {
 
 function plainPhrases() {
   return [
+  [SHARED_MARKER, ""],
+  [/Add each one to the decision log with `uxg decision add --evidence-type assumption[^`]*`\./, "Add each one to the decision log as an assumption, with what would change it."],
+  // The step before this one took the uxg command out of the list.
+  ["pass the screenshots, the list of flows (not your conclusions)", "pass the screenshots and the list of flows (not your conclusions)"],
   // Frontmatter link: the manifest's homepage field carries it.
   [/\n {2}project: https?:\/\/\S+/g, ""],
   // following-platform-guidelines
@@ -270,7 +331,6 @@ function plainPhrases() {
   ["web.dev Learn Accessibility", "Learn Accessibility, Google's web course"],
   ["GOV.UK Design System", "UK government Design System"],
   ["GOV.UK", "UK government guidance"],
-  ["A figma.com link", "A Figma link"],
   // Sentences whose command would read badly as a plain phrase.
   ["Run `uxg scan <folder>` (add `--json` to process the results). It:", "Scan the code (a short script, a search, or by reading it). Look for what a scanner would:"],
   ["- detects the platforms", "- the platforms"],
@@ -286,10 +346,28 @@ function plainPhrases() {
   [/Check the sample ratio first\. `uxg ab-test [^`]*` stops on a mismatch\./, "Check the sample ratio first, and stop on a mismatch."],
   ["open it with `uxg screenshot` to check it renders", "take screenshots of it to check it renders"],
   [/(?:with|using) `uxg decision(?: add)?(?: [^`]*)?`/g, "in the decision log"],
-  ["shares a figma.com link", "shares a Figma link"],
+  [/\bfigma\.com link/g, "Figma link"],
   [" or, when no server is connected, the Figma REST API -", " -"],
   ["- `llms.txt` pointing to the above.", "- An index file for agents that points to the above."],
   [" (github.com/kscarfi/leeward-design-system)", ", on the author's GitHub,"],
+  // Sentences about what a script prints or covers. This edition has no scripts.
+  [/Check `list-without-empty-state` with care: the scan cannot see [^\n]*/, "A list without an empty state is a problem only when the list can be empty."],
+  [/When the output says "Partial scan" or "No source files found", say so[^\n]*/, "If you could read only a part of the code, say so. Never report such a review as a clean result."],
+  [" (`uxg scan --rules` lists them)", ""],
+  [/Check every theme\. One run does that for a CSS file with several themes\. [^|\n]*? \|/, "Check every theme and name it. |"],
+  [/: one run covers every theme of a CSS file\. A JSON file counts as one theme, so check the generated CSS or run once for each theme\./, "."],
+  [/Answer these four questions with the command, not with a script of your own\.[^\n]*/, "When the question names a step, give the rates and intervals by segment for that step."],
+  [" (`uxg funnel` notes them)", ""],
+  [/For a test that was planned with an uneven split, add [^.\n]*\. /, ""],
+  [" For a test planned with an uneven split, pass the same `--split` here too.", ""],
+  ["If a file has dates such as 05/01/2026, ask which part is the day and pass `--date-format`. Do not report a cohort cell marked \"so far\" as a retention rate.", "If a file has dates such as 05/01/2026, first ask whether the day or the month comes first. Do not report a period that is not over yet as a retention rate."],
+  ["; `uxg scan` high, medium and low keep their names", ""],
+  ["If a tool cannot run, or `uxg contrast` lists pairs it could not measure, mark those checks", "If a check cannot run, or you could not measure a pair, mark those checks"],
+  ["If the result has a note about a redirect or an error page, it is not about the page you were asked to audit: say so.", "If the page redirected or showed an error page, you did not see the page you were asked to audit: say so."],
+  ["When it lists pairs it could not measure or declarations it could not read, report those as not tested.", "Report pairs you could not measure as not tested."],
+  ["through the Figma MCP server or REST API.", "through the Figma MCP server."],
+  ["on the colors from the variables or the inventory", "on the colors from the variables or the fills"],
+  ["raw colors and one-off sizes from the inventory", "raw colors and one-off sizes in the file"],
   // Words the check reads as install steps, files or package managers.
   ["Install the system first.", "Load the system first."],
   ["the design system installed", "the design system loaded"],
@@ -325,11 +403,14 @@ function plainPhrases() {
 function plainForDirectory(text) {
   let t = text;
   for (const [from, to] of plainPhrases()) t = t.replace(from, to);
-  t = t.replace(/`(--[a-z-]+(?: [a-z0-9]+)?)`/g, (m, flag) => flagWords()[flag] ?? m);
+  // An option without plain words stays as it is, and directoryTextFindings() refuses it.
+  t = t.replace(/`(--[^`]+)`/g, (m, flag) => flagWords()[flag] ?? m);
   t = t.replace(/`(uxg(?: [^`]*)?)`/g, (m, cmd, at, all) => {
     const words = plainUxg(cmd);
     const before = all.slice(all.lastIndexOf("\n", at - 1) + 1, at);
-    return /^\s*(?:[-*]|\d+\.)\s+(?:\[[ x]\]\s+)?$|\|\s*$/.test(before) ? words[0].toUpperCase() + words.slice(1) : words;
+    // The start of a line, a list item, a table cell or a sentence.
+    const starts = /^\s*(?:(?:[-*]|\d+\.)\s+(?:\[[ x]\]\s+)?)?$|\|\s*$|[.!?][*"')]*\s+$/.test(before) && !/\b(?:e\.g|i\.e|vs)\.\s+$/.test(before);
+    return starts ? words[0].toUpperCase() + words.slice(1) : words;
   });
   // Tables whose last column is a web address become lists of page names.
   t = t.replace(/^\| (Platform|Topic|Framework) \| Page \|\n\|---\|---\|\n((?:\|[^\n]*\| https?:\/\/[^\n]*\|\n)+)/gm, (m, head, rows) =>
@@ -341,6 +422,7 @@ function plainForDirectory(text) {
 
 function directoryRefuses() {
   return [
+  ["build marker", /<!--/],
   ["web address", /https?:\/\/|\bwww\./i],
   ["bare domain", /\b[a-z0-9-]+\.(?:com|org|net|io|dev|app|design|gov|uk)\b|\b[A-Z][A-Z0-9_-]+\.(?:md|txt)\b/],
   ["names the README or a link field", /\b(?:readme|urls?|homepage|changelog)\b/i],
@@ -351,6 +433,7 @@ function directoryRefuses() {
   ["variable", /\$[A-Za-z_{]/],
   ["settings, credentials, hook or agent file", /settings\.json|settings\.local|\.mcp\.json|\.env\b|CLAUDE\.md|AGENTS\.md|GEMINI\.md|llms\.txt|package\.json|SessionStart|\bhooks?\b/i],
   ["command-line option", /(?:^|[\s`(])--[a-z]/m],
+  ["output of a script it does not have", /list-without-empty-state|\bpartial scan\b|\bone run\b|"so far"|\bthe inventory\b|\bthe result has a note\b|\blists pairs\b|keep their names/i],
   ["character code", /&#\d+;|&[a-z]+;/],
   ["link with a space in the target", /\]\([^)]*\s[^)]*\)/],
   ];
@@ -358,8 +441,16 @@ function directoryRefuses() {
 
 export function directoryTextFindings(stage) {
   const found = [];
+  // A cut that is too greedy once removed "to the design-critic subagent" with the text around it.
+  for (const skill of readdirSync(join(stage, "skills"))) {
+    const source = readFileSync(join(ROOT, "skills", skill, "SKILL.md"), "utf8");
+    const built = readFileSync(join(stage, "skills", skill, "SKILL.md"), "utf8");
+    for (const agent of ["design-critic", "accessibility-auditor", "research-scout", "usability-walker"]) {
+      if (source.includes(agent) && !built.includes(agent)) found.push(`  skills/${skill}/SKILL.md: no longer names the ${agent} subagent`);
+    }
+  }
   for (const file of listFiles(stage)) {
-    const rel = file.slice(stage.length + 1);
+    const rel = relative(stage, file).replaceAll("\\", "/");
     if (!/\.(md|txt|json|ya?ml)$/.test(rel) || rel === "LICENSE") continue;
     const text = readFileSync(file, "utf8");
     for (const [what, re] of directoryRefuses()) {
@@ -369,6 +460,14 @@ export function directoryTextFindings(stage) {
       if (what === "names the README or a link field" && rel === ".claude-plugin/plugin.json") continue;
       const m = re.exec(text);
       if (m) found.push(`  ${rel}: ${what} ("${text.slice(Math.max(0, m.index - 30), m.index + 40).replace(/\n/g, " ")}")`);
+    }
+    if (rel.endsWith(".md")) {
+      // Text cut for this edition must not leave a skill or agent that is not in it, or a broken sentence.
+      for (const [, name] of text.matchAll(/`(?:ux-grandmaster:)?([a-z]+ing-[a-z-]+)`/g)) {
+        if (!existsSync(join(stage, "skills", name))) found.push(`  ${rel}: names a skill this edition does not ship ("${name}")`);
+      }
+      const broken = /,,| ,|\b(?:a|the) full an? /i.exec(text);
+      if (broken) found.push(`  ${rel}: a sentence was cut ("${text.slice(Math.max(0, broken.index - 30), broken.index + 40).replace(/\n/g, " ")}")`);
     }
   }
   return found;

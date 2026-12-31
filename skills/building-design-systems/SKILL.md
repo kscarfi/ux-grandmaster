@@ -1,7 +1,8 @@
 ---
 name: building-design-systems
-description: Builds, extends or audits a design system - token architecture (primitive, semantic, component), DTCG token files, themes and brands, components with documented rules, governance checks in CI, and an agent-ready layer (DESIGN.md, a component manifest, an MCP server). Use when the user wants to create, refactor, audit, document or scale a design system or its tokens.
+description: 'Builds, extends or audits a design system: tokens (DTCG), themes, components, governance and an agent-ready layer (DESIGN.md, manifest, MCP server). Use to create, refactor, document or scale a design system, or to make one readable by AI agents.'
 license: MIT
+compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
   author: Kemal Salih Carfi
   project: https://github.com/kscarfi/ux-grandmaster
@@ -28,7 +29,7 @@ Collect what exists: every color, font size, spacing value, radius, shadow and c
 - Store tokens in the DTCG format (`$value`, `$type`, aliases in `{braces}`) and generate platform outputs (CSS variables, iOS, Android, Figma variables).
 - Name semantic tokens by role and intent, not by appearance.
 - Themes and brands swap the semantic mapping; components never change.
-- Check every text and UI pair in every theme with `uxg contrast --tokens <file> --pairs <pairs.json>`. Fail the build on any WCAG 2.2 AA miss.
+- Check every text and UI pair in every theme with `uxg contrast --tokens <file> --pairs <pairs.json>`: one run covers every theme of a CSS file. A JSON file counts as one theme, so check the generated CSS or run once for each theme. Translucent colors need the background of each theme (`--backdrop <token>`). Fail the build on any WCAG 2.2 AA miss.
 
 ## 3. Components
 

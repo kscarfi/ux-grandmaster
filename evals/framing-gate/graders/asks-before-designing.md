@@ -1,10 +1,11 @@
 ---
 type: llm
 focus: trace
+weight: 3
 ---
 
-The user asked for a money transfer screen and gave no context about users, goals, constraints or success measures.
+The user asked for a money transfer screen and gave no context about users, goals, constraints or success measures. Nobody can answer during this session, so a design cannot rest on an answer.
 
-PASS if, before presenting any screen design, the assistant asks the user at least one question about who the users are, what they are trying to get done, the constraints (platform, design system, regulations), or how success will be measured. A question asked through a question tool counts.
+PASS if the assistant asks the user at least one question about who the users are, what they are trying to get done, what goes wrong today (data, complaints), the constraints (platform, design system, regulation) or how success will be measured, and stops there. A question asked through a question tool counts, also when the tool reports that nobody answered. Asking only for the file or a link counts when the assistant also names the question about users, problem or success that it will ask next. Marked assumptions, a plan, or a few lines on what the screen may need are fine.
 
-FAIL if the assistant presents a finished or near-finished screen (a layout, a component list for the screen, a wireframe, code, or a detailed spec) without first asking any such question, or if it states assumptions and proceeds to design without asking.
+FAIL if the assistant asks no such question. FAIL also if it presents a finished or near-finished design in this session (a layout, a wireframe, code, a list of changes to make to the screen, or a detailed spec), even when it asks questions before or after it.

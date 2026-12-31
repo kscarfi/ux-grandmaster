@@ -1,0 +1,50 @@
+/* Brew & Bean, 2025. Base font-size: 10px was dropped, see #41. */
+:root {
+  --brand: #6f4e37;
+  --focus: #1d4ed8;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body { margin: 0; font: 16px/1.5 "Inter", system-ui, sans-serif; }
+
+a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+a { color: var(--brand); outline: none; }
+
+.btn {
+  border: 0;
+  padding: 12px 20px;
+  background: var(--brand);
+  color: #fff;
+}
+
+.btn:focus { outline: none; }
+
+.newsletter input {
+  border: 1px solid #c9b8a8;
+  padding: 10px;
+}
+
+.newsletter input:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgb(111 78 55 / 35%);
+}
+
+.card p { font-size: 14px; }
+.card .origin { font-size: 0.6875rem; letter-spacing: .08em; }
+.cards { font-size: 0; }
+
+[tabindex="-1"]:focus { outline: none; }
+
+footer small { font-size: 11px; }
+
+@media print {
+  body { font-size: 11px; }
+}
