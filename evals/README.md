@@ -1,6 +1,6 @@
 # Evals
 
-These cases prove, or disprove, that UX Grandmaster changes what an agent does. Each case runs with the plugin and without it, and the difference is what the plugin contributed.
+These cases prove, or disprove, that UX Grandmaster changes what an agent does. Run with `--baseline`, each case runs with the plugin and without it, and the difference is what the plugin contributed.
 
 The suite uses the `claude plugin eval` format from Claude Code: one folder per case, with `prompt.md`, `graders/*.md` and an optional `case.yaml`.
 
@@ -28,6 +28,30 @@ The suite uses the `claude plugin eval` format from Claude Code: one folder per 
 | `figma-link-review` | A Figma link only: read through a mocked Figma MCP server, review, judge handoff readiness. Run `node scripts/prepare-eval-harness.mjs` first. With-plugin arm only, because removing the plugin also removes the mocked Figma tools. |
 | `command-ux-check` | The `/ux-grandmaster:ux-check` short command (a Claude Code command since 1.2.0, no longer a skill) still runs the code review skill and finds located problems. With-plugin arm only (`--ablation none`): without the plugin the command does not exist. |
 | `measure-payment-redesign` | A measurement plan: primary and guardrail metrics, a correct sample size, and experiment hygiene. |
+| `ai-policy-health` | An AI policy for a design team that handles health data. |
+| `brief-from-notes` | A framed problem with known gaps. The brief must carry the facts, the measure and the open questions. |
+| `build-then-critique` | One request to build a screen and review it. The builder must not grade its own work. |
+| `canvas-artboards` | Artboards for a visual canvas. Real device sizes, one artboard for each screen and state. |
+| `career-mid-to-senior` | A growth question from a designer. Must give evidence-based next steps, not a list of virtues. |
+| `design-system-tokens` | Hard-coded styles to a small token set. Names by purpose, reuse by reference, contrast checked. |
+| `flow-return-order` | A multi-step flow. It must cover failures and decision points, and be walked as a first-time user. |
+| `handoff-spec` | A screen goes to engineering. The spec must be buildable and must not hide the screen's open problems. |
+| `improve-a-skill` | A complaint about a UX Grandmaster skill. The fix starts with a case that fails, not with a new rule. |
+| `improve-looks-amateur` | 'It looks amateur'. Must give specific changes with values, and keep the product's structure. |
+| `own-work-a11y` | The session made the screen itself, so a fresh auditor must check it. |
+| `own-work-critique` | The session made the screen itself, so a fresh design critic must review it. |
+| `penpot-no-access` | A link to a design tool that is not connected. Must say so and offer a way, not review an unseen design. |
+| `present-to-cfo` | A design presentation for executives. It must ask for a decision and connect the design to their numbers. |
+| `research-interview-plan` | An interview guide request. Questions must be about past behavior, not opinions about an idea. |
+| `research-settle-up` | A market question with several angles. Scouts search in parallel and the answer keeps its sources. |
+| `researchops-first-steps` | Research run by product managers, with a privacy problem inside. The privacy problem comes first. |
+| `verify-before-done` | A request to confirm that a screen is ready. It is not. The answer must rest on what was looked at or run. |
+
+Cases with the tag `dispatch` check that the right subagent starts. `own-work-critique` and `own-work-a11y` begin with a saved conversation (`history.jsonl`) in which the session itself wrote the screen, so the review must go to a fresh reviewer.
+
+### Trigger set
+
+20 short requests with the tag `trigger-set`, one skill call each. The 12 `trigger-yes-*` cases describe a design need without naming a skill, and most without the word "design". The 8 `trigger-no-*` cases are near misses: a type error in a button, a snapshot update, a CSS class rename, a software design pattern, a database design.
 
 ## Fixtures
 
@@ -38,6 +62,8 @@ The suite uses the `claude plugin eval` format from Claude Code: one folder per 
 - `fixtures/quick-fix/form.html`: a one-field form.
 - `fixtures/vibe-app/`: a small React app with typical AI-generated UX problems.
 - `fixtures/vision-app/`: a visionOS SwiftUI view with platform problems.
+- `fixtures/raw-styles/styles.css`: hard-coded styles from three imagined teams, with near duplicates and text that is too light.
+- `fixtures/own-work/make-history.mjs`: writes the saved conversation for the `own-work-*` cases.
 
 Fixtures are original or MIT-licensed. No case study, client work or copyrighted book material is used.
 
@@ -46,13 +72,19 @@ Fixtures are original or MIT-licensed. No case study, client work or copyrighted
 From the repository root:
 
 ```bash
-claude plugin eval . --scaffold --allow-tools Write Edit Bash --trust-plugin
+node scripts/run-evals.mjs
 ```
 
-- `--scaffold` copies each case's fixture into its empty workspace.
-- `--allow-tools` lets the agent write its report and run scripts. Bash runs inside Claude Code's sandbox.
-- Add `--model <model>` to pin the model under test, and `--judge-model <model>` to pin the judge.
+The script copies the plugin as git would publish it, prepares the Figma harness, runs `claude plugin eval` with 3 runs per case, and prints one line per case with the graders that failed and the cost.
+
+- `--case <glob>` or `--tag trigger-set` runs a part of the suite.
+- `--edition no-hook` leaves out the session note, which shows what an agent does with the skill descriptions alone. `--edition directory` runs the Claude directory edition; its graders for scripts and for the left-out skill fail by design.
+- `--baseline` adds the arm without the plugin.
+- `--model` and `--judge-model` default to pinned models. Scores from different models or judges cannot be compared.
+- `--max-cost-usd` stops the run at a cost limit (default 20).
+
+A weekly workflow (`.github/workflows/evals.yml`) runs the suite and the edition without the note when the repository has an `ANTHROPIC_API_KEY` secret, and does nothing without it.
 
 Eval runs use your Claude plan or API usage. A full two-arm run of every case is large; on a plan with usage windows, run cases one at a time (`--case <name>`) and stop at the first usage-limit message.
 
-Results go to `evals/results/`, which is not committed. Summaries, including failures, go to [RESULTS.md](RESULTS.md).
+Results go to `results/`, which is not committed. Summaries, including failures, go to [RESULTS.md](RESULTS.md).

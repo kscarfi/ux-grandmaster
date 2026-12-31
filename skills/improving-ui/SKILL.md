@@ -24,13 +24,14 @@ Check for a design system or tokens (`designing-with-design-systems`). Improveme
 
 Each pass fixes a class of problems. Do them in this order, because later passes depend on earlier ones.
 
-1. **Hierarchy.** One primary action per view. Make the most important content stronger and everything else quieter: weight and color before size. Secondary text in a softer color that still passes contrast. (Refactoring UI, Wathan and Schoger; Practical UI, Dannaway.)
+1. **Hierarchy.** One primary action per view: only one control has the strongest style, and a second control for the same action goes quiet or goes away. Make the most important content stronger and everything else quieter: weight and color before size. Secondary text in a softer color that still passes contrast. (Refactoring UI, Wathan and Schoger; Practical UI, Dannaway.)
 2. **Spacing.** Pick a scale (for example multiples of 4 or 8) and use only its values. More space between groups than inside them, so grouping is visible without borders. Give content room to breathe.
 3. **Typography.** One or two typefaces, a small type scale, two or three weights. Body text at the browser or platform default size or larger (16px in browsers; 17 pt on iOS, HIG Accessibility), line length about 45 to 75 characters (Bringhurst, *The Elements of Typographic Style*), comfortable line height. Left-align body text.
-4. **Color.** A neutral base, one brand or accent color for actions, and semantic colors only for status (success, warning, error). Never color alone for meaning. Check every pair with `uxg contrast`.
+4. **Color.** A neutral base, one brand or accent color for actions, and semantic colors only for status (success, warning, error). Never color alone for meaning. Check every pair with `uxg contrast` (borders, icons and focus rings with `--kind ui`).
 5. **Alignment and consistency.** Align to a grid or to shared edges. Same component, same look, everywhere: buttons, inputs, cards, radii, shadows.
 6. **Details.** Fewer borders (use spacing or background instead), consistent icon style and size, real images with consistent treatment, focus and hover states that are visible.
-7. **States.** Empty, loading and error states designed with the same care (`designing-all-states`).
+7. **Forms.** Every field has a visible label next to it. A placeholder disappears when people type, and an `aria-label` does not help people who look at the screen. Adding a label changes how the form looks, not what it does.
+8. **States.** Empty, loading and error states designed with the same care (`designing-all-states`).
 
 Avoid the patterns in [taste.md](references/taste.md).
 
@@ -41,6 +42,7 @@ On iOS, Android, visionOS and other platforms, polish within the platform's conv
 ## 4. Deliver
 
 - List the changes grouped by pass, each with the reason in one line.
+- If the user asked not to change what the screen does, still fix labels, hierarchy and contrast; leave wording, steps and fields alone and list what you would change there.
 - Apply them as small, reviewable edits, through tokens where possible.
 - Re-render and show before and after screenshots at the same widths.
 - Run `uxg contrast` on changed colors and `uxg axe` on the page.

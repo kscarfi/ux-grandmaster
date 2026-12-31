@@ -11,6 +11,13 @@ metadata:
 
 Screens are the last step. First decide what happens, in what order, and where things live.
 
+**Order of work, for every flow with more than two steps:**
+
+1. Write the flow (sections 1 to 3).
+2. Start the `usability-walker` subagent on it (section 4). You made the flow, so you cannot see where it is unclear.
+3. Correct the flow and add the list of places where people may get stuck.
+4. Only then show it or call it done.
+
 ## 1. Task flow
 
 For each main task in the brief:
@@ -50,8 +57,8 @@ Choose and justify: tab bar, side navigation, hub and spoke, or a single linear 
 
 ## 4. Walk it
 
-Before showing the flow as final, start the `usability-walker` subagent with the main task as a user goal, the user profile and the flow. It walks each step as a first-time user and returns where they are likely to get stuck. Fix what it finds, or list it as a risk to test. No subagents? Walk it yourself with the same four questions at every step: will the user try to do the right thing, notice the control, connect it with their goal, and see progress afterwards? (Cognitive walkthrough: Wharton, Rieman, Lewis and Polson, 1994.) Label the result as a prediction, not user evidence.
+This step is part of the work, not an extra. When the flow is written down, start the `usability-walker` subagent (the name may carry the plugin's name as a prefix) with the main task as a user goal, the user profile and the flow. It walks each step as a first-time user and returns where they are likely to get stuck. Fix what it finds, or list it as a risk to test. No subagents? Walk it yourself with the same four questions at every step: will the user try to do the right thing, notice the control, connect it with their goal, and see progress afterwards? (Cognitive walkthrough: Wharton, Rieman, Lewis and Polson, 1994.) Label the result as a prediction, not user evidence.
 
 ## 5. Gate
 
-The user agrees on the flow before screens are designed. Then use `diverging-concepts` or go straight to the design skills, designing one screen per step and every state from `designing-all-states`.
+The flow has a short list of where a first-time user may get stuck, taken from the walk in step 4. No list means the walk did not happen: go back and do it. Then the user agrees on the flow before screens are designed. Then use `diverging-concepts` or go straight to the design skills, designing one screen per step and every state from `designing-all-states`.

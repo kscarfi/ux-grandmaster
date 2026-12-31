@@ -16,7 +16,9 @@ A designer cannot see their own blind spots. The critique comes from fresh eyes,
 
 ## 0. Decide who reviews
 
-- **You designed or changed this design in this conversation:** you cannot review it, however good your checklist is. Gather the material (step 1) and hand it to a fresh reviewer (step 2).
+Do this before you write a word of the review. Look back in the conversation: did you make or change this design, even in an earlier turn?
+
+- **Yes, you designed or changed it in this conversation:** you cannot review it, however good your checklist is. Gather the material (step 1) and hand it to a fresh reviewer (step 2).
 - **Someone else made it and you have not worked on it:** you are the fresh eyes. Review it yourself: step 1 for the material, then [references/checklist.md](references/checklist.md) section by section, then the report in step 3. For several screens at once, you can give each one to its own reviewer.
 - **You are the reviewer someone started for this task:** review it yourself. Never start another reviewer.
 

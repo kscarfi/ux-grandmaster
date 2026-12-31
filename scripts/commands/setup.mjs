@@ -26,7 +26,14 @@ export function run(argv) {
   if (values.check) return { output: status.join("\n"), code: status.some((s) => s.endsWith("missing")) ? 1 : 0 };
 
   const dir = runtimeDir();
-  mkdirSync(dir, { recursive: true });
+  try {
+    mkdirSync(dir, { recursive: true });
+  } catch (err) {
+    return {
+      output: `Cannot write to ${dir} (${err.code}). Set UX_GRANDMASTER_HOME to a folder you can write to and run uxg setup again. Until then, say that the page was not rendered and list the browser checks as not tested.`,
+      code: 2,
+    };
+  }
   const pkg = join(dir, "package.json");
   if (!existsSync(pkg)) {
     writeFileSync(pkg, JSON.stringify({ name: "ux-grandmaster-runtime", private: true, type: "module" }, null, 2));

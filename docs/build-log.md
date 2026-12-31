@@ -2,6 +2,27 @@
 
 A public record of how UX Grandmaster is built: the decisions, and every mistake the AI builder made with how it was caught. Newest entries at the top.
 
+## 2026-12-31
+
+### Decisions
+
+- **Check what arrives, not what was sent (1.3.0).** Whether a platform shows a skill, a rule or a hook to its model was read in the requests its CLI sends, with a small local server in place of the model. That showed four gaps the documentation had not: no note in Copilot CLI and Codex, seven skills without a description in Copilot CLI, and a Qwen Code that loads skills only.
+- **The hook prints a file.** A script needs Node.js, and a machine without it got an error and no note.
+- **Development tools live in `dev/`.** Claude Code installs what a root lockfile names.
+- **Reviewers get a `tools` list per platform.** The portable files in `agents/` keep only a name and a description, because Gemini CLI refuses files with other keys.
+- **The note also runs on resume.** A case with a saved conversation showed that a resumed session had no note and reviewed its own work.
+
+### AI mistakes and how they were caught
+
+| # | Mistake | How it was caught | Fix |
+|---|---|---|---|
+| 8, again | The 2026-11-19 fix gave the script's path to every skill, but not to the subagents, which do not see the skill that starts them. | Outside review of 1.2.0. | Agents carry the path note, skills pass the full command, and `check-skills` checks both. |
+| 15 | Put the development tools in the root `package.json` with a lockfile. Every Claude Code install downloaded them: 522 MB for a 2.4 MB plugin. | Measuring a clean install. | Moved to `dev/`; `check:install` fails above 10 MB. |
+| 16 | Wrote "did it run the script" graders that expected `uxg.mjs contrast` with nothing in between. Agents quote the path, so runs that did measure were scored as if they had not. | Reading the traces of failed runs. | The three graders accept any path and quoting. Earlier scores in `RESULTS.md` stay as recorded; they are too low where this grader failed. |
+| 17 | While preparing 1.3.0, concluded from such a score that 1.2.0 never measured contrast. | Reading the trace before writing it down. | Not published. A failed grader is checked in the trace first. |
+| 18 | Explained the missing descriptions in Codex with a size limit, by analogy with Copilot. The cause is a Codex default that hides plugin skill descriptions. | Trying a plugin with two short skills: still no descriptions. | Documented the real cause. |
+| 19 | Documented that Qwen Code gets the commands and the context file, without looking at a session. | Reading its loader and a session. | README and `platforms.md` say skills only. |
+
 ## 2026-12-07
 
 ### Decisions

@@ -5,4 +5,4 @@
 - **Subagents:** if this Codex version cannot start subagents, run critiques and audits with the fresh-eyes fallback in `critiquing-designs`, and say so in the report.
 - **Questions:** ask one framing question at a time in plain text and wait for the answer.
 - **Short commands:** not available as slash commands. Ask in words: "critique this", "run an accessibility audit".
-- **Session start:** a hook adds a short note about UX Grandmaster. Codex asks the user to trust it once (`/hooks`); until then, the user can name the skill in the request.
+- **Session start:** a hook adds a short note about UX Grandmaster. Codex asks the user to trust it once, when it starts ("Hooks need review"; later in `/hooks`). Until then, the user can name this skill in the request.

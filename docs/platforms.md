@@ -12,57 +12,73 @@ Status values:
 
 | File | Read by | Notes |
 |---|---|---|
-| `plugin.json` (root) | Agent Plugins clients: Codex, Cursor, GitHub Copilot, VS Code, Kiro | [Agent Plugins](https://agent-plugins.org) 1.0.0 (see the install findings below for why not 1.1.0). Closed manifest: `$schema`, `name`, `version`, `description`, `author`, `homepage`, `repository`, `license`, `keywords`, `extensions`. No component paths. |
+| `plugin.json` (root) | Agent Plugins clients: Codex, Qwen Code, GitHub Copilot, VS Code, Kiro | [Agent Plugins](https://agent-plugins.org) 1.0.0 (see the install findings below for why not 1.1.0). Closed manifest: `$schema`, `name`, `version`, `description`, `author`, `homepage`, `repository`, `license`, `keywords`, `extensions`. No component paths. |
 | `skills/<name>/SKILL.md` | Every platform | Must follow the [Agent Skills specification](https://agentskills.io/specification). |
-| `agents/<name>.md` | Claude Code, Cursor, Antigravity, Gemini CLI (preview) | Source of truth for subagents. Copied to other names where a platform needs them. |
-| `.claude-plugin/` (manifest, marketplace, hooks) | Claude Code; also read by Copilot (legacy), Factory Droid and Codex as a fallback marketplace | Claude Code reads this manifest before the root one. |
-| `.claude-plugin/commands/*.md` | Claude Code | Short commands, named in the Claude manifest's `commands` field so Claude Code does not scan the TOML files in `commands/`. User-only (`disable-model-invocation: true`). The Claude directory edition puts them in `commands/` instead, because the directory accepts nothing in `.claude-plugin/` but the manifest. |
-| `commands/*.toml` | Gemini CLI, Qwen Code | The same short commands in TOML. Generated with the Markdown ones from one list in `scripts/build-platforms.mjs`. |
+| `agents/<name>.md` | Gemini CLI (preview), Antigravity, Grok Build | Source of truth for subagents. Only `name` and `description` in the frontmatter, because Gemini CLI refuses files with keys it does not know. |
+| `agents/claude/<name>.md` | Claude Code | Generated. Adds the `tools` list and the real path of the scripts. Named one by one in the Claude manifest. |
+| `com.github.copilot/` (`agents/`, `rules/`, `commands/`) | GitHub Copilot CLI | Generated. Agents with a `tools` list, the always-on session note, and the short commands. |
+| `.claude-plugin/` (manifest, marketplace) | Claude Code; also read by Copilot (legacy), Factory Droid and Codex as a fallback marketplace | Claude Code reads this manifest before the root one. |
+| `commands/*.md` | Claude Code, Grok Build | Short commands. User-only in Claude Code (`disable-model-invocation: true`). |
+| `commands/*.toml` | Gemini CLI | The same short commands in TOML. Gemini CLI reads only `.toml` here and Claude Code only `.md`, so both can share the folder. Generated from one list in `scripts/build-platforms.mjs`. |
+| `hooks/*.json` | Claude Code, Codex | Generated. See the next section. |
+| `dev/` | Contributors | Development tools with their own lockfile. Claude Code runs `npm ci` for a lockfile in the plugin's root, development packages included; that made 1.2.0 take 522 MB on disk. |
 | `assets/icon.png` | Agent Plugins clients and the Claude plugin directory | Square PNG. Agent Plugins recommends 512 px; the Claude directory accepts 512 to 2048 px. |
 
 ## Hooks: why there is no root `hooks.json`
 
 Platforms disagree on hook files with the same name:
 
-| File | Claude Code | Cursor | Codex | Antigravity | Agent Plugins core |
+| File | Claude Code | Grok Build (formerly Cursor) | Codex | Antigravity | Agent Plugins core |
 |---|---|---|---|---|---|
 | `hooks.json` (root) | not read | not read | not read | its own format (named groups) | portable format (`$schema`, `command`, `args`) |
 | `hooks/hooks.json` | read by default | Cursor format, `sessionStart` | read by default | not read | not read |
 
-One file cannot satisfy all of them. So the only hook, the session-start bootstrap, runs only in Claude Code, and other platforms get the same text another way:
+One file cannot satisfy all of them, so there is no file with a default name. The session note is written once, in `scripts/build-platforms.mjs`, and each platform gets it in its own way:
 
-- **Claude Code:** `.claude-plugin/hooks.json`, named in the Claude manifest. There is deliberately no `hooks/hooks.json`.
-- **Cursor and Antigravity:** no hook. `rules/AGENTS.md` is always on and carries the same bootstrap text.
-- **Gemini CLI and Qwen Code:** no hook. The context file named in `gemini-extension.json` carries the bootstrap text.
-- **Codex, GitHub Copilot and everyone else:** no hook. The `using-ux-grandmaster` skill's description makes it load at the start of design work. (Codex runs plugin hooks only for manually installed, trusted plugins, and plugins with hooks are not eligible for its public directory.)
+| Platform | How the note arrives | Needs the user |
+|---|---|---|
+| Claude Code | `hooks/claude-hooks.json`, named in the Claude manifest. It prints `hooks/claude-note.json`, on start, resume, clear and compact. A second command adds the design library folder, when the user chose one. | No |
+| Codex | `hooks/codex-hooks.json`, named in the root manifest under `extensions["com.openai"].hooks`. It prints `hooks/codex-note.json`. | Trust the hook once |
+| GitHub Copilot CLI | `com.github.copilot/rules/ux-grandmaster.mdc`, always on | No |
+| Grok Build (formerly Cursor), Antigravity | `rules/AGENTS.md`, always on | No |
+| Gemini CLI | `GEMINI.md`, the context file named in `gemini-extension.json` | No |
+| Qwen Code, OpenCode, Factory Droid, VS Code, Kiro and others | Nothing. The README has a paragraph for the project's `AGENTS.md`. | Add the paragraph |
+
+The hooks print a file with `cat` instead of running a script, so the note also arrives on machines without Node.js.
 
 ## Platforms
 
-Install tests ran on 2026-11-20 on macOS, each CLI in an empty home folder, installing from a local clone of this repository. Skill counts below are from 1.0.0 (31 skills); 1.1.0 has 40; 1.2.0 has 34 skills plus 6 short commands, which are platform commands instead of skills. Rechecked on 2026-11-22 from GitHub: Claude Code 1.0.0 install, and GitHub Copilot CLI 1.1.0 install with 40 skills and no warnings. On 2026-12-07, 1.1.1 passed the awesome-copilot intake (manifest, vally lint, Copilot CLI install) and was approved. 1.2.0 passed vally lint 0.20.0 (the version the awesome-copilot intake pins) and `claude plugin validate --strict` on the full plugin and the directory edition, and `npm run check:install` installed it in GitHub Copilot CLI 1.0.121 (34 skills, no warnings) and loaded it in Claude Code 2.1.328 (34 skills, 6 commands, 4 agents, 1 hook).
+Install tests ran on 2026-12-31 on Linux with 1.3.0, each CLI in an empty home folder, installing from a clean clone of this repository (`npm run check:install`, plus the session checks below). For Claude Code, Copilot CLI, Codex and Gemini CLI, "note arrives" means that the text was read in the request the CLI sent to the model: a small local server stood in for the model and saved the requests. Earlier rounds: 2026-11-20 (1.0.0, macOS), 2026-11-22, 2026-12-07 (1.2.0).
 
-| Platform | How it loads UX Grandmaster | Install command | Install test (2026-11-20) |
+| Platform | How it loads UX Grandmaster | Install command | Install test |
 |---|---|---|---|
-| Claude Code 2.1.328 | `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, hooks in `.claude-plugin/hooks.json` | `/plugin marketplace add kscarfi/ux-grandmaster`, then `/plugin install ux-grandmaster@ux-grandmaster` | Pass: `claude plugin validate` passes; 31 skills, 4 agents, session hook; evals run against it. |
-| Codex CLI 0.170.0 | Root `plugin.json` (Agent Plugins 1.0.0); marketplace in `.agents/plugins/marketplace.json` | `codex plugin marketplace add kscarfi/ux-grandmaster`, then `codex plugin add ux-grandmaster@ux-grandmaster` | Pass: installed, 31 skills, `scripts/uxg.mjs` runs from the installed copy. |
-| GitHub Copilot CLI 1.0.114 | Root `plugin.json` (Agent Plugins 1.0.0); agents in `com.github.copilot/agents/`; marketplace in `.github/plugin/marketplace.json` | `copilot plugin marketplace add kscarfi/ux-grandmaster`, then `copilot plugin install ux-grandmaster@ux-grandmaster` | Pass: 31 skills, no warnings. Agents not checked (needs a signed-in session). |
-| Gemini CLI 0.70.0 | `gemini-extension.json`, `GEMINI.md`, `commands/*.toml` (short commands) | `gemini extensions install https://github.com/kscarfi/ux-grandmaster` | Pass: `gemini extensions validate` passes; 31 skills and the context file load. |
-| Qwen Code 0.28.0 | Reads the Gemini extension | `qwen extensions install https://github.com/kscarfi/ux-grandmaster` | Pass: 31 skills. |
-| Antigravity CLI | `.antigravity-plugin/plugin.json`, `agents/`, `rules/AGENTS.md` | `agy plugin install https://github.com/kscarfi/ux-grandmaster` | Pass: 31 skills, 4 agents, 1 always-on rule; short commands converted to skills. `--strict` lists three expected warnings: `GEMINI.md`, `commands/` and the root `plugin.json` are for other platforms. |
-| Factory Droid | `.factory-plugin/plugin.json`; marketplace from `.claude-plugin/marketplace.json` | `droid plugin marketplace add https://github.com/kscarfi/ux-grandmaster`, then `droid plugin install ux-grandmaster@ux-grandmaster` | Pass: installed and enabled, 31 skills in the plugin cache. |
-| OpenCode 1.19.6 | Skills folder added in `opencode.json` | Clone the repository, then add its `skills` folder to `"skills"` in `opencode.json` | Pass: `opencode debug skill` lists all 31 skills. |
-| Cursor | `.cursor-plugin/plugin.json` (skills, agents, always-on rule); `.cursor-plugin/marketplace.json` | Cursor plugin marketplace | Not tested: the Cursor CLI needs a signed-in account to add a marketplace. Format verified against the docs. |
+| Claude Code 2.1.358 | `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `agents/claude/`, `commands/*.md`, `hooks/claude-hooks.json` | `/plugin marketplace add kscarfi/ux-grandmaster`, then `/plugin install ux-grandmaster@ux-grandmaster` | Pass: 34 skills, 6 commands, 4 agents, 1 hook, 1.1 MB on disk; `claude plugin validate --strict` passes; note arrives with and without Node.js; evals run against it. |
+| Codex CLI 0.180.0 | Root `plugin.json` (Agent Plugins 1.0.0); marketplace in `.agents/plugins/marketplace.json`; `hooks/codex-hooks.json` | `codex plugin marketplace add kscarfi/ux-grandmaster`, then `codex plugin add ux-grandmaster@ux-grandmaster` | Pass: 34 skills; note arrives after the hook is trusted, and does not before. |
+| GitHub Copilot CLI 1.0.129 | Root `plugin.json` (Agent Plugins 1.0.0); `com.github.copilot/`; marketplace in `.github/plugin/marketplace.json` | `copilot plugin marketplace add kscarfi/ux-grandmaster`, then `copilot plugin install ux-grandmaster@ux-grandmaster` | Pass: 34 skills, all with their descriptions; note arrives; the critic runs without the edit and task tools; commands work in interactive mode, not with `-p`. |
+| Gemini CLI 0.74.1 | `gemini-extension.json`, `GEMINI.md`, `commands/*.toml`, `agents/*.md` | `gemini extensions install https://github.com/kscarfi/ux-grandmaster` | Pass: 34 skills, 4 agents, note arrives. |
+| Qwen Code 0.35.1 | `skills/` only | `qwen extensions install https://github.com/kscarfi/ux-grandmaster:ux-grandmaster` | Pass: 34 skills. No commands, agents or context file: see the findings. |
+| OpenCode 1.19.6 | Skills folder added in `opencode.json` | Clone the repository, then add its `skills` folder to `"skills"` in `opencode.json` | Pass: `opencode debug skill` lists all 34 skills. No note, commands or agents: a skills folder carries only skills. |
+| Antigravity CLI | `.antigravity-plugin/plugin.json`, `agents/`, `rules/AGENTS.md` | `agy plugin install https://github.com/kscarfi/ux-grandmaster` | Last tested with 1.0.0 (2026-11-20): 31 skills, 4 agents, 1 always-on rule; short commands converted to skills. `--strict` listed three expected warnings: `GEMINI.md`, `commands/` and the root `plugin.json` are for other platforms. Not retested with 1.3.0. |
+| Factory Droid | `.factory-plugin/plugin.json`; marketplace from `.claude-plugin/marketplace.json` | `droid plugin marketplace add https://github.com/kscarfi/ux-grandmaster`, then `droid plugin install ux-grandmaster@ux-grandmaster` | Last tested with 1.0.0 (2026-11-20): installed and enabled, 31 skills in the plugin cache. Not retested with 1.3.0. |
+| Grok Build (formerly Cursor) | `.cursor-plugin/plugin.json` (skills, agents, commands, always-on rule, named file by file); `.cursor-plugin/marketplace.json` | Plugin marketplace | Not tested: adding a marketplace needs a signed-in account. Format checked against the published plugin schema on 2026-12-31. |
 | VS Code agent plugins, Kiro | Root `plugin.json` (Agent Plugins 1.0.0) | Per client | Not tested. |
 | Kimi Code, Devin CLI, Pi, Hermes Agent, Grok Build CLI | Agent Skills from `skills/` | Per client | Not tested. Any client that reads Agent Skills can load the `skills/` folder. |
 
 Findings from the install tests:
 
-- Codex CLI 0.170 rejects Agent Plugins 1.1.0 manifests ("missing or invalid plugin.json") and accepts 1.0.0. The root manifest targets 1.0.0, which has no `displayName`; Copilot also warned about `displayName`.
-- Gemini CLI, Cursor and Codex read `hooks/hooks.json` by default. Claude Code's hook therefore lives in `.claude-plugin/hooks.json`, named in the Claude manifest, so other agents never run a Claude-only command.
+- **Long skill lists get cut.** Copilot CLI 1.0.129 stops adding descriptions after about 15,000 characters. With 1.2.0, the last seven skills in the list, the router among them, had a name and no description. The descriptions are now short enough for all 34 (`check-skills` keeps them so).
+- **Codex shows skill names only.** Codex CLI 0.180 lists plugin skills by name and path, without descriptions, unless `omit_skill_descriptions` is off. The session note is what tells it when to use them.
+- Codex CLI 0.180 still rejects Agent Plugins 1.1.0 manifests ("missing or invalid plugin.json") and accepts 1.0.0. The root manifest targets 1.0.0, which has no `displayName`; Copilot also warned about `displayName`. The marketplace file's `policy` and `category` fields are optional in Codex.
+- **Qwen Code loads only the skills** of a plugin whose root `plugin.json` is an Agent Plugins manifest. It finds the root file before `gemini-extension.json` and then ignores commands, agents and the context file. This was also true for 1.2.0, which said otherwise. Its hooks need Agent Plugins 1.1.0, which Codex refuses.
+- **Gemini CLI `settings` are not used.** A setting declared in `gemini-extension.json` (for example the library folder) does not reach the shell tool in 0.74, so `uxg` would never see it. Use `UX_GRANDMASTER_LIBRARY` or `uxg library index --dir` instead.
+- **Agent files:** Gemini CLI refuses an agent file with an unknown key or with `tools` as text. Copilot CLI and Gemini CLI do not fill in `${CLAUDE_PLUGIN_ROOT}` inside agent files, so the skill that starts an agent passes the full command. In Claude Code, `tools` takes exact names or a whole MCP server; patterns such as `mcp__figma__get_*` match nothing.
+- Gemini CLI, Grok Build and Codex read `hooks/hooks.json` by default. That file does not exist here, so no agent runs a hook made for another one.
 - Copilot CLI marks direct installs from a path or repository as deprecated; install through the marketplace.
 
 Notes from the docs:
 
-- Codex runs plugin hooks only for plugins installed manually in the desktop app, after the user trusts them; plugins with hooks are not eligible for its public directory.
+- Plugins with hooks are not eligible for the public Codex directory, so `build-submission.mjs openai` leaves the hook out of that archive.
+- Cursor became Grok Build at the end of 2026 ([The New Stack](https://thenewstack.io/spacex-cursor-grok-build/)). The `.cursor-plugin/` format stayed.
 - Gemini CLI was replaced by Antigravity CLI for unpaid and Google One users on 2026-06-18; Gemini CLI extensions still exist for other users.
 - Antigravity ignores `mcp.json` and `.mcp.json`; it reads `mcp_config.json`.
 
@@ -78,7 +94,7 @@ The Claude directory (claude.ai/directory/manage) accepts only text plugins from
 
 Each of these cost a review round once. Check them before every submission.
 
-- **Run `npm run check` and `npm run check:install` on the commit you submit.** `check` includes the awesome-copilot vally lint (after `npm install`) and `claude plugin validate --strict` on the full plugin and on the directory edition.
+- **Run `npm run check` and `npm run check:install` on the commit you submit.** `check` includes the awesome-copilot vally lint (after `npm run setup:dev`) and `claude plugin validate --strict` on the full plugin and on the directory edition.
 - **Every skill stands alone.** No link may leave the skill's folder; copy a shared reference into the skill's `references/`. `check-skills` enforces this and keeps the copies identical.
 - **No pointer skills.** A skill that only sends the agent to another skill is noise in the skill list; make it a platform command. `check-skills` fails a skill with under 8 lines of method.
 - **awesome-copilot issue form:** open it from the "External plugin submission" form, never with a plain issue (the intake only runs on the form's hidden marker). Leave "Plugin path" empty for a plugin at the repository root: `/` fails with "Plugin path escapes repository directory". Give the release tag as `refs/tags/vX.Y.Z` and the full 40-character SHA of that tag's commit (`git rev-parse vX.Y.Z^{commit}`).

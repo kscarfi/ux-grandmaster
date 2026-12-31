@@ -4,7 +4,40 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-31
+
 ### Fixed
+
+- **`uxg contrast` could report success without measuring anything.** Color formats it did not know (`oklch()`, `lab()`, `color()` and others) were skipped, and the command printed "Checked 0 pair(s)" with exit code 0. It now reads every CSS Color 4 format and exits with 2 when a pair was not measured.
+- **`uxg funnel` ignored order.** People who did a later step before an earlier one were counted. Steps now have to happen in order.
+- **`uxg decision add` could give a number twice** after a decision was deleted. It continues from the highest number.
+- `uxg axe` refuses a theme it does not know instead of testing the wrong one, and `uxg scan --fail-on` ends with an error code for CI.
+- **Install size in Claude Code: 522 MB to 1.1 MB.** Claude Code installs the packages of a lockfile in the plugin's root, development ones too. They moved to `dev/`.
+- **The session note did not arrive without Node.js.** The hook prints a file now. It also runs when a session is resumed, and tells the agent which design library folder the user chose; that setting had no effect before.
+- **GitHub Copilot CLI** never got the session note, and showed the last seven skills, the router among them, without a description. An always-on rule carries the note, and all descriptions are short enough to fit.
+- **Codex** shows skill names only, so nothing told it when to use them. A session hook carries the note (Codex asks once whether to trust it).
+- Reviewers could be told to start another reviewer, and did not know where the `uxg` script was. The skills now decide in one place who reviews, and pass the full command.
+- Three eval graders looked for the script in a form the agents rarely use, and reported "did not run" for runs that did.
+- Documentation said that Qwen Code loads the short commands and the context file. It loads the skills only.
+
+### Added
+
+- Agents for Claude Code and GitHub Copilot CLI have a `tools` list: read, search, look and measure, but not edit files or start agents.
+- Short commands for GitHub Copilot CLI and Grok Build (formerly Cursor).
+- `uxg contrast` takes several pairs in one command, and hex colors without `#`.
+- `improving-ui`: a pass for forms (visible labels). `mapping-flows-and-ia`: a walk by the `usability-walker`. `researching-users-and-markets`: one scout per angle, and an answer to the decision behind the question.
+- Evals: a case for every skill, cases in which the session reviews its own work, 20 short trigger requests, and `scripts/run-evals.mjs` with pinned models, a cost limit, a run without the session note and a run of the directory edition. A weekly workflow runs them when the repository has an API key.
+- `check-skills` checks path notes, `compatibility`, commands and options that do not exist, agent tools, description length, and dates that are more than 90 days old. CI installs the development tools, so no check is skipped there.
+- `npm run check:install` covers Codex and Qwen Code, the installed size, and the session hook.
+- README: how the note reaches each platform, and a paragraph for the platforms that get none.
+
+### Changed
+
+- Skill descriptions are about half as long (15,237 to 8,044 characters for all 34, names included) and start with what the skill does.
+- Claude Code commands moved from `.claude-plugin/commands/` to `commands/`, its hook to `hooks/`.
+- One text for the session note on all platforms, generated from `scripts/build-platforms.mjs`.
+
+### Fixed in the Claude directory edition
 
 - The Claude directory edition puts the short commands in `commands/` instead of `.claude-plugin/commands/`. The directory refused 1.2.0 because it accepts no file in `.claude-plugin/` but the manifest from organizations that are not Verified. `check-platforms` now checks the directory's file rules (location, type, nothing extra in `.claude-plugin/`), which `claude plugin validate --profile directory` does not.
 - The Claude directory edition is plain text throughout. The directory's automatic policy check refused 1.2.0 for commands and web addresses in skill and agent text. The build now describes each `uxg` command as the measurement it makes, names sources instead of linking them, drops the README install line, command-line options, `$ARGUMENTS` (Claude Code appends the arguments without it) and file names such as `AGENTS.md` and `DESIGN.md` (the check reads `.md` after a name as a web address), and the words README and URL (when other text names the README or a link field, the check stops exempting the addresses there), and leaves out `writing-grandmaster-skills`, which runs the eval suite this edition does not ship. The build fails if any such text remains.

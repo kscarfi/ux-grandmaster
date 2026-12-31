@@ -10,7 +10,7 @@ Many designers keep a folder of books, papers and notes they trust. UX Grandmast
 
 ## Set it up
 
-**Claude Code:** when you install the plugin, it asks for "Your design library". Pick the folder, or leave it empty.
+**Claude Code:** when you install the plugin, it asks for "Your design library". Pick the folder, or leave it empty. At the start of each session the agent is told which folder you chose, and it builds the index the first time it needs it.
 
 **Any agent:** set an environment variable, or index the folder once:
 

@@ -21,7 +21,7 @@ Write the research question and what decision it informs: "How do neobanks let p
 ## 2. Desk and web research
 
 1. **Plan angles.** Three to five different angles, for example: official product docs and help centers, app store pages and release notes, regulator and standards documents, independent research and articles, user discussions (forums, reviews).
-2. **Search in parallel.** If subagents are available, give each angle to a `research-scout` subagent. Otherwise run the searches one angle at a time.
+2. **Search in parallel.** Start one `research-scout` subagent for each angle, all in one message (the name may carry the plugin's name as a prefix). Give each its angle, the question, the decision and the full `uxg` command. Your part is to compare what they bring back, not to repeat their searches. No subagents? Run the searches one angle at a time.
 3. **Open and read.** Do not cite a search snippet. Open the page and read the relevant part.
 4. **Prefer primary sources:** the product itself, its official docs, the original study or dataset. A blog post about a study is secondary.
 5. **Triangulate key claims.** A claim the design depends on needs at least two independent sources, one of them primary.
@@ -48,8 +48,10 @@ You can draft guides and analyze transcripts. You cannot interview people. Never
 | Finding | Evidence | Sources | Confidence |
 |---|---|---|---|
 
+- **Sources** holds a link for every claim about a product, a user or a market. A page you could not open is not a source: mark the claim "unverified, page not opened".
 - **Confidence:** high (several independent primary sources agree), medium (one primary or several secondary), low (single secondary source, or inference).
 - Separate what sources say from what you infer. Mark inference.
+- Answer the decision from step 1: two to four concrete implications or options for the user's own product, each tied to a finding. A description of other products is not an answer.
 - End with open questions and what research would answer them.
 
 Then use `synthesizing-research` to turn findings into insights.

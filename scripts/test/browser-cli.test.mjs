@@ -54,3 +54,11 @@ test("screenshot writes one PNG per width", browser, () => {
   assert.deepEqual(shots.map((s) => s.width), [360, 1280]);
   for (const s of shots) assert.equal(readFileSync(s.file).subarray(1, 4).toString(), "PNG");
 });
+
+test("setup says what to do when its folder cannot be written", () => {
+  const file = join(mkdtempSync(join(tmpdir(), "uxg-home-")), "a-file");
+  writeFileSync(file, "");
+  const r = spawnSync(process.execPath, [CLI, "setup"], { encoding: "utf8", env: { ...process.env, UX_GRANDMASTER_HOME: join(file, "home") } });
+  assert.equal(r.status, 2);
+  assert.match(r.stdout + r.stderr, /UX_GRANDMASTER_HOME/);
+});

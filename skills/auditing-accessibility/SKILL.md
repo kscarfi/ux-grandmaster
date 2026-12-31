@@ -16,11 +16,15 @@ WCAG 2.2 AA is the floor, not the goal. Every pass and fail in the audit is back
 
 ## 1. Decide who audits
 
-- **You designed or built this in this conversation:** start the `accessibility-auditor` subagent. Give it the files or URL, the brief (who uses it, on which devices), the design system tokens if any, the full `uxg` command with its real path filled in (a subagent does not see this skill), and this task: "Audit against WCAG 2.2 AA. Return pass, fail or not tested per criterion, with evidence." The agent's name may carry the plugin's name as a prefix (`ux-grandmaster:accessibility-auditor`).
+Do this before you read the file or measure anything. Look back in the conversation: did you write or change this page, even in an earlier turn?
+
+- **Yes, you designed or built it in this conversation:** do not audit it yourself. Start the `accessibility-auditor` subagent. Give it the files or URL, the brief (who uses it, on which devices), the design system tokens if any, the full `uxg` command with its real path filled in (a subagent does not see this skill), and this task: "Audit against WCAG 2.2 AA. Return pass, fail or not tested per criterion, with evidence." The agent's name may carry the plugin's name as a prefix (`ux-grandmaster:accessibility-auditor`).
 - **Someone else made it and you have not worked on it:** audit it yourself with the steps below.
 - **You are the auditor someone started for this task:** audit it yourself. Never start another auditor.
 
 **You made it and this platform has no subagents?** Run the steps below yourself, and say at the top of the report that the designer audited their own work.
+
+An audit reports. Do not change the page during it; offer the fixes afterwards.
 
 ## 2. Measure
 

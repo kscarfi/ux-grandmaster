@@ -6,7 +6,7 @@ import { evaluatePair, formatRatio } from "../lib/color.mjs";
 import { loadTokens, matchTokens } from "../lib/tokens.mjs";
 
 export const help = `Usage:
-  uxg contrast <foreground> <background> [options]
+  uxg contrast <foreground> <background> [<foreground> <background> ...] [options]
   uxg contrast --tokens <file> --fg <glob> --bg <glob> [options]
   uxg contrast --pairs <pairs.json> [--tokens <file>] [options]
 
@@ -33,13 +33,16 @@ Options:
   --json                   Print JSON instead of a table.
 
 Colors can be hex, CSS names, rgb(), hsl(), hwb(), lab(), lch(), oklab(), oklch()
-or color(). A color outside sRGB is clipped to sRGB first, and the output says so.
+or color(). On the command line, hex also works without the #, which some shells
+read as a comment. A color outside sRGB is clipped to sRGB first, and the output says so.
 
 Exit codes: 0 every pair was measured and passes AA, 1 at least one fails,
 2 usage or input error, or at least one pair could not be measured.
 
 Examples:
   uxg contrast "#6b7280" "#ffffff"
+  uxg contrast 6b7280 ffffff 9aa0a6 ffffff
+  uxg contrast "#8b93a0" "#ffffff" --kind ui
   uxg contrast --tokens tokens.css --fg "lw-text-*" --bg "lw-fill-surface-*"`;
 
 export function run(argv) {
@@ -129,10 +132,14 @@ export function run(argv) {
       }
     }
   } else {
-    if (positionals.length !== 2) {
-      throw new UsageError("Give two colors, or use --tokens with --fg and --bg.");
+    // One argument may hold a whole pair: "#6b7280 #ffffff".
+    const colors = positionals
+      .flatMap((p) => p.match(/[a-z]+\([^)]*\)|\S+/gi) ?? [])
+      .map((c) => (/^([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(c) ? `#${c}` : c));
+    if (!colors.length || colors.length % 2) {
+      throw new UsageError("Give two colors for each pair, foreground first, or use --tokens with --fg and --bg.");
     }
-    results.push(evaluatePair(positionals[0], positionals[1], opts));
+    for (let i = 0; i < colors.length; i += 2) results.push(evaluatePair(colors[i], colors[i + 1], opts));
   }
 
   // Never report success for pairs nobody measured.

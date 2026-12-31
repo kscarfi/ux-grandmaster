@@ -102,3 +102,18 @@ test("colors outside sRGB are clipped, and the output says so", () => {
   assert.equal(r.status, 0);
   assert.match(r.stdout, /clipped to sRGB/);
 });
+
+test("several pairs in one command, with or without the # sign", () => {
+  const r = run("6b7280", "ffffff", "#9aa0a6", "#fff", "rgb(0 0 0)", "white", "--json");
+  const d = JSON.parse(r.stdout);
+  assert.equal(d.checked, 3);
+  assert.equal(d.failures, 1);
+  assert.equal(r.status, 1);
+});
+
+test("a quoted pair counts as two colors, and an odd color is an error", () => {
+  assert.equal(JSON.parse(run("#6b7280 #ffffff", "--json").stdout).checked, 1);
+  const r = run("#6b7280", "#ffffff", "#000000");
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /two colors for each pair/);
+});

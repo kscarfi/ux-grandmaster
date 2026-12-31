@@ -65,10 +65,10 @@ copilot plugin install ux-grandmaster@ux-grandmaster
 gemini extensions install https://github.com/kscarfi/ux-grandmaster
 ```
 
-**Qwen Code**
+**Qwen Code** (skills only: Qwen Code 0.35 does not load the short commands, agents or context file of a plugin with an Agent Plugins manifest)
 
 ```bash
-qwen extensions install https://github.com/kscarfi/ux-grandmaster
+qwen extensions install https://github.com/kscarfi/ux-grandmaster:ux-grandmaster
 ```
 
 **Antigravity**
@@ -93,7 +93,26 @@ droid plugin install ux-grandmaster@ux-grandmaster
 { "skills": ["/path/to/ux-grandmaster/skills"] }
 ```
 
-**Cursor, VS Code agent plugins, Kiro and other Agent Skills clients:** the repository ships a Cursor manifest and an [Agent Plugins](https://agent-plugins.org) manifest; installs on these were not tested yet. Any agent that reads Agent Skills can load the `skills/` folder.
+**Grok Build (formerly Cursor), VS Code agent plugins, Kiro and other Agent Skills clients:** the repository ships a Cursor-format manifest, which Grok Build reads, and an [Agent Plugins](https://agent-plugins.org) manifest; installs on these were not tested yet. Any agent that reads Agent Skills can load the `skills/` folder.
+
+### Make it start every time
+
+UX Grandmaster works best when the agent knows about it from the first message. Most platforms get a short note at the start of every session:
+
+| Platform | How the note arrives | What you do |
+|---|---|---|
+| Claude Code | Session hook | Nothing |
+| GitHub Copilot CLI | Always-on rule | Nothing |
+| Gemini CLI | Context file (`GEMINI.md`) | Nothing |
+| Grok Build (formerly Cursor), Antigravity | Always-on rule (`rules/AGENTS.md`) | Nothing |
+| Codex CLI | Session hook | Codex asks once whether you trust the hook. Choose to trust it, or review it first with `/hooks` |
+| OpenCode, Qwen Code, Factory Droid, VS Code, Kiro and others | No note | Add the paragraph below to your project's `AGENTS.md` |
+
+```markdown
+When a request involves designing, building, reviewing or researching anything a user sees,
+load the using-ux-grandmaster skill first, before writing any design, code or review.
+Work that changes nothing a user sees (backend, types, tests, renames) does not use it.
+```
 
 The helper scripts need [Node.js](https://nodejs.org) 20 or later. Rendering and axe checks also need a one-time `node scripts/uxg.mjs setup`, which installs Playwright and axe-core into `~/.ux-grandmaster/runtime`.
 
@@ -138,9 +157,9 @@ A one-line copy fix skips all of it. "Redesign our onboarding" starts at framing
 | Leadership and growth | `leading-design-teams`, `growing-design-careers` |
 | Design systems and meta | `building-design-systems`, `writing-grandmaster-skills` |
 
-**Short commands:** `brief`, `research`, `critique`, `a11y`, `handoff` and `ux-check` start the matching skill. In Claude Code type `/ux-grandmaster:<name>`; in Gemini CLI and Qwen Code, `/<name>`. Other agents have no plugin commands: ask in words, and UX Grandmaster picks the skill.
+**Short commands:** `brief`, `research`, `critique`, `a11y`, `handoff` and `ux-check` start the matching skill. In Claude Code and in GitHub Copilot CLI's interactive mode, type `/ux-grandmaster:<name>`; in Gemini CLI, `/<name>`. Grok Build (formerly Cursor) finds them in `commands/`. On other agents ask in words, and UX Grandmaster picks the skill.
 
-**Subagents for fresh eyes:** `design-critic`, `accessibility-auditor`, `research-scout`, `usability-walker`. A design is never graded by the agent that made it. On agents without subagents, the skills say so in the report and use a fresh-eyes checklist.
+**Subagents for fresh eyes:** `design-critic`, `accessibility-auditor`, `research-scout`, `usability-walker`. A design is never graded by the agent that made it. They can read, search, look and measure, but not edit your files. On agents without subagents, the skills say so in the report and use a fresh-eyes checklist.
 
 ## Principles
 
@@ -187,7 +206,7 @@ Point UX Grandmaster at a folder of design books and papers you own, and it cite
 
 ## Evals
 
-The suite in [evals/](evals/) runs each case with and without UX Grandmaster using `claude plugin eval`, on Claude Opus 5.5 and Claude Haiku 5.5. Fixtures are original or MIT-licensed. Every run is recorded in [evals/RESULTS.md](evals/RESULTS.md) as it came out, including failures and mistakes in our own graders.
+The suite in [evals/](evals/) runs with `claude plugin eval` and covers every skill, the four subagents, and 20 short requests that should or should not start UX Grandmaster. `node scripts/run-evals.mjs` runs it on a clean copy, with pinned models and a cost limit. Fixtures are original or MIT-licensed. Every run is recorded in [evals/RESULTS.md](evals/RESULTS.md) as it came out, including failures and mistakes in our own graders.
 
 ## Contributing
 
