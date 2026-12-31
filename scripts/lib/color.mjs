@@ -109,6 +109,18 @@ export function parseColor(input) {
   return { ...xyzToSrgb(xyz), a };
 }
 
+/**
+ * The channels of an HSL color, as shadcn/ui and similar setups store them in a token
+ * ("222.2 84% 4.9%"), as an hsl() color. Null for anything else: three bare numbers can
+ * be RGB, OKLCH or HSL, so they are not read as a color.
+ */
+export function hslChannels(text) {
+  const m = /^(\d+(?:\.\d+)?)(\s+|\s*,\s*)(\d+(?:\.\d+)?)%(\s+|\s*,\s*)(\d+(?:\.\d+)?)%$/.exec(text.trim());
+  if (!m || m[2].includes(",") !== m[4].includes(",")) return null;
+  const [h, s, l] = [m[1], m[3], m[5]].map(Number);
+  return h <= 360 && s <= 100 && l <= 100 ? `hsl(${h} ${s}% ${l}%)` : null;
+}
+
 // ---------------------------------------------------------------------------
 // Color space conversion
 // Source: CSS Color Module Level 4, "Sample code for color conversions"

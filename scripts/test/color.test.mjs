@@ -9,6 +9,7 @@ import {
   formatRatio,
   isLargeText,
   composite,
+  hslChannels,
   NAMED,
 } from "../lib/color.mjs";
 
@@ -172,4 +173,13 @@ test("large text rule follows WCAG sizes", () => {
   assert.equal(isLargeText(18.66, 700), true);
   assert.equal(isLargeText(18.66, 400), false);
   assert.equal(isLargeText(16, 700), false);
+});
+
+test("HSL channels need three parts, with percent signs on the last two", () => {
+  assert.equal(hslChannels("222.2 84% 4.9%"), "hsl(222.2 84% 4.9%)");
+  assert.equal(hslChannels(" 0  0%\t100% "), "hsl(0 0% 100%)");
+  assert.equal(hslChannels("222, 47%, 11%"), "hsl(222 47% 11%)");
+  for (const text of ["255 255 255", "0 0 100%", "0 0% 100", "0% 0% 100%", "0 0% 100% / 0.5", "0 0% 100% 1", "0, 0% 100%", "361 0% 0%", "0 0% 101%", "-5 0% 0%", "0 0%", "red", ""]) {
+    assert.equal(hslChannels(text), null, text);
+  }
 });

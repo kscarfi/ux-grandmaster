@@ -22,36 +22,53 @@ export function token(env = process.env) {
   return t;
 }
 
+/** Node ids in URLs use "-" (1-2); the API uses ":" (1:2). */
+export const nodeId = (id) => id.replace(/-/g, ":");
+
 /**
- * Parse a Figma URL or a bare file key. Node ids in URLs use "-" (1-2);
- * the API uses ":" (1:2).
+ * Parse a Figma URL or a bare file key. A branch is a file of its own: in
+ * /design/<main key>/branch/<branch key>/<name> the branch key is the one to read.
  */
 export function parseFigmaUrl(input) {
-  const m = String(input).match(/figma\.com\/(?:file|design|proto|board|slides|make)\/([A-Za-z0-9]+)/);
-  const key = m ? m[1] : /^[A-Za-z0-9]{10,}$/.test(input) ? input : null;
-  if (!key) {
+  // Chats and Markdown put links in angle brackets.
+  const text = String(input).trim().replace(/^<(.*)>$/, "$1");
+  if (/^[A-Za-z0-9]{10,}$/.test(text)) return { key: text, node: null };
+  const address = /^https?:\/\//i.test(text) ? text : `https://${text}`;
+  const url = URL.canParse(address) ? new URL(address) : null;
+  const figma = /(^|\.)figma\.com$/.test(url?.hostname ?? "");
+  // The older embed code carries the link to the file as a parameter.
+  const embedded = figma && url.pathname === "/embed" && url.searchParams.get("url");
+  if (embedded) {
+    const file = parseFigmaUrl(embedded);
+    // An unencoded link ends at its first "&", so its node-id can be a parameter of the embed address.
+    const outer = url.searchParams.get("node-id");
+    return { key: file.key, node: file.node ?? (outer ? nodeId(outer) : null) };
+  }
+  const m =
+    figma &&
+    url.pathname.match(/^\/(?:file|design|proto|board|slides|make)\/([A-Za-z0-9]+)(?:\/branch\/([A-Za-z0-9]+))?(?:\/|$)/);
+  if (!m) {
     const e = new Error(`Not a Figma file URL or key: ${input}`);
     e.name = "UsageError";
     throw e;
   }
-  let node = null;
-  try {
-    const u = new URL(input);
-    const n = u.searchParams.get("node-id");
-    if (n) node = n.replace(/-/g, ":");
-  } catch {
-    // bare key
-  }
-  return { key, node };
+  const node = url.searchParams.get("node-id");
+  return { key: m[2] ?? m[1], node: node ? nodeId(node) : null };
 }
 
 export async function api(path, { fetchImpl = fetch, env = process.env } = {}) {
   const res = await fetchImpl(`${API}${path}`, { headers: { "X-Figma-Token": token(env) } });
+  if (!res.ok) await dropBody(res);
   if (res.status === 403) throw new Error("Figma refused the request (403). Check the token's scopes and that you can open the file.");
   if (res.status === 404) throw new Error("Figma file or node not found (404). Check the URL.");
   if (res.status === 429) throw new Error("Figma rate limit reached (429). Wait and try again.");
   if (!res.ok) throw new Error(`Figma API error ${res.status}.`);
   return res.json();
+}
+
+/** A body nobody reads keeps the process alive until the server ends it. */
+export async function dropBody(res) {
+  await res.body?.cancel();
 }
 
 /** Walk a node tree depth-first. */

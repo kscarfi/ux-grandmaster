@@ -1,0 +1,29 @@
+<form [formGroup]="form" (ngSubmit)="pay()">
+  <h2 class="title">Payment</h2>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Name on card</mat-label>
+    <input matInput formControlName="holder" placeholder="A. Yilmaz" autocomplete="cc-name" />
+  </mat-form-field>
+
+  <input class="number" formControlName="number" placeholder="Card number" inputmode="numeric" />
+
+  <div class="row">
+    <label [attr.for]="cvcId">Security code</label>
+    <input [id]="cvcId" formControlName="cvc" placeholder="123" />
+  </div>
+
+  <img src="assets/visa.svg" alt="Visa" *ngIf="brand === 'visa'" />
+  <img [src]="'assets/' + brand + '.svg'" *ngIf="brand && brand !== 'visa'" />
+
+  <p class="error" *ngIf="error">{{ error.message }}</p>
+
+  <a (click)="showCoupon = true" class="coupon">I have a coupon</a>
+  <a href="javascript:void(0)" (click)="openHelp()">Help</a>
+
+  <div tabindex="2" class="terms">You agree to the <a routerLink="/terms">terms</a>.</div>
+
+  <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || paying">
+    Pay {{ total | currency }}
+  </button>
+</form>

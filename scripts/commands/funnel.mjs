@@ -1,11 +1,14 @@
 // uxg funnel: step-by-step conversion from an event CSV, with segments.
 
 import { parseArgs } from "node:util";
-import { readCsv } from "../lib/csv.mjs";
+import { dateReader, readCsv } from "../lib/csv.mjs";
 import { pct, wilsonInterval } from "../lib/stats.mjs";
 
 /** Segments with fewer users than this at a step are flagged as too small to read. */
 export const MIN_SEGMENT_USERS = 30;
+
+/** Event names listed when a step does not exist. */
+const MAX_EVENT_NAMES = 20;
 
 export const help = `Usage:
   uxg funnel <events.csv> --steps <step1,step2,...> [options]
@@ -15,6 +18,9 @@ every earlier step. With --time, each step must also happen at or after the
 step before it. A user who does a later step first and then completes the
 steps in order still counts.
 
+Every step must be an event name in the file. A step that never occurs is an
+error, because a misspelled name looks like a 100% drop.
+
 Options:
   --user <column>      User id column. Default: user_id.
   --event <column>     Event name column. Default: event.
@@ -22,9 +28,23 @@ Options:
   --segment <column>   Break the funnel down by this column (device, country, ...).
   --focus <step>       Step to show segment intervals for. Default: the step
                        with the lowest step conversion.
+  --allow-empty <step> Accept that this step has no events yet. Repeatable. The steps
+                       after it are shown as "not reached".
+  --date-format <order>
+                       dmy or mdy, for --time values such as 05/01/2026.
+  --delimiter <char>   comma, semicolon, tab or another character. Default: found
+                       from the header line.
   --json               Print JSON.
 
+Times can be ISO 8601 (2026-01-31T10:00:00Z), epoch seconds or epoch milliseconds.
+A time without a zone is read as UTC. A numeric date that does not start with the
+year needs --date-format. 2026013110 and 202601311030 are read as a date with its hour
+and minute, not as epoch time. Spaces around values are ignored.
+
 Segments with fewer than ${MIN_SEGMENT_USERS} users entering a step are flagged.
+
+Exit codes: 0 done, 1 no user reached the first step, 2 usage or input error, or a
+step that never occurs in the file.
 
 Example:
   uxg funnel events.csv --steps view_product,add_to_cart,checkout,paid --segment device`;
@@ -40,6 +60,9 @@ export function run(argv) {
       time: { type: "string" },
       segment: { type: "string" },
       focus: { type: "string" },
+      "allow-empty": { type: "string", multiple: true, default: [] },
+      "date-format": { type: "string" },
+      delimiter: { type: "string" },
       json: { type: "boolean", default: false },
       help: { type: "boolean", short: "h", default: false },
     },
@@ -50,33 +73,46 @@ export function run(argv) {
   const steps = values.steps.split(",").map((s) => s.trim()).filter(Boolean);
   if (steps.length < 2) throw usage("A funnel needs at least two steps.");
 
+  const allowEmpty = values["allow-empty"].map((name) => name.trim());
+  const notSteps = allowEmpty.filter((name) => !steps.includes(name));
+  if (notSteps.length) throw usage(`--allow-empty must name a step from --steps. Got "${notSteps[0]}".`);
+
+  const readTime = dateReader(values["date-format"]);
   const required = [values.user, values.event, values.time, values.segment].filter(Boolean);
-  const rows = readCsv(positionals[0], required);
+  const rows = readCsv(positionals[0], required, { delimiter: values.delimiter });
 
   // Collect, per user, the times of each step and their segment.
   const users = new Map();
+  const eventCounts = new Map();
   const segmentConflicts = new Set();
+  let withoutUser = 0;
   for (const [i, r] of rows.entries()) {
-    const id = r[values.user];
-    if (!id) continue;
+    const step = r[values.event].trim();
+    eventCounts.set(step, (eventCounts.get(step) ?? 0) + 1);
+    const id = r[values.user].trim();
+    if (!id) {
+      withoutUser++;
+      continue;
+    }
+    const segment = values.segment ? r[values.segment].trim() : null;
     let u = users.get(id);
     if (!u) {
-      u = { times: new Map(), segment: values.segment ? r[values.segment] : null };
+      u = { times: new Map(), segment };
       users.set(id, u);
-    } else if (values.segment && u.segment !== r[values.segment]) {
+    } else if (u.segment !== segment) {
       segmentConflicts.add(id);
     }
-    const step = r[values.event];
     if (!steps.includes(step)) continue;
-    let t = 0;
-    if (values.time) {
-      t = Date.parse(r[values.time]);
-      if (Number.isNaN(t)) throw new Error(`Row ${i + 2}: cannot read time "${r[values.time]}".`);
-    }
+    const t = values.time ? readTime(r[values.time], i, values.time) : 0;
     if (!u.times.has(step)) u.times.set(step, []);
     u.times.get(step).push(t);
   }
   for (const u of users.values()) for (const list of u.times.values()) list.sort((a, b) => a - b);
+
+  const empty = [...new Set(steps)].filter((s) => !eventCounts.has(s));
+  const firstEmpty = steps.findIndex((s) => empty.includes(s));
+  const unknown = empty.filter((s) => !allowEmpty.includes(s));
+  if (unknown.length) throw usage(unknownSteps(unknown, eventCounts));
 
   const reached = (u) => {
     let k = 0;
@@ -111,6 +147,7 @@ export function run(argv) {
         interval: ci,
         dropOff: i === 0 ? 0 : entered - counts[i],
         entered,
+        ...(empty.includes(s) ? { noEvents: true } : firstEmpty !== -1 && i > firstEmpty ? { notReached: true } : {}),
         small: i > 0 && entered < MIN_SEGMENT_USERS,
       };
     });
@@ -120,10 +157,12 @@ export function run(argv) {
   if (all[0].users === 0) {
     return { output: `No user reached the first step "${steps[0]}". Check --steps and --event.`, code: 1 };
   }
-  // The step with the biggest absolute loss, and the one with the lowest rate.
-  const worst = all.slice(1).reduce((a, b) => (b.dropOff > a.dropOff ? b : a));
-  const lowest = all.slice(1).reduce((a, b) => (b.stepConversion < a.stepConversion ? b : a));
-  let focus = lowest;
+  // The step with the biggest absolute loss, and the one with the lowest rate. A step
+  // without events, and the steps after it, say nothing about users.
+  const readable = all.slice(1).filter((s) => !unreadable(s) && s.entered > 0);
+  const worst = readable.length ? readable.reduce((a, b) => (b.dropOff > a.dropOff ? b : a)) : null;
+  const lowest = readable.length ? readable.reduce((a, b) => (b.stepConversion < a.stepConversion ? b : a)) : null;
+  let focus = lowest ?? all[1];
   if (values.focus) {
     if (!steps.slice(1).includes(values.focus)) throw usage(`--focus must be one of: ${steps.slice(1).join(", ")}.`);
     focus = all[steps.indexOf(values.focus, 1)];
@@ -145,13 +184,24 @@ export function run(argv) {
   const result = {
     users: users.size,
     steps: all,
-    biggestDrop: { step: worst.step, lost: worst.dropOff, conversion: worst.stepConversion },
-    lowestConversion: { step: lowest.step, conversion: lowest.stepConversion },
+    biggestDrop: worst && { step: worst.step, lost: worst.dropOff, conversion: worst.stepConversion },
+    lowestConversion: lowest && { step: lowest.step, conversion: lowest.stepConversion },
     focus: focus.step,
     segments,
     warnings: [
       ...(segmentConflicts.size
         ? [`${segmentConflicts.size} user(s) appear in more than one ${values.segment}; their first value was used.`]
+        : []),
+      ...(withoutUser ? [`${withoutUser} row(s) without a ${values.user} were left out.`] : []),
+      ...empty.map(
+        (s) =>
+          `"${s}" has no events in this file (--allow-empty). ` +
+          (steps.slice(steps.indexOf(s) + 1).some((later) => !empty.includes(later))
+            ? `Its numbers, and those of the steps after it, say nothing about users. Leave it out of --steps to read the later steps.`
+            : `Its numbers say nothing about users.`),
+      ),
+      ...(segments?.length > 1 && segments.length * (steps.length - 1) > 2
+        ? [`${segments.length} segments are compared (multiple comparisons), so one can stand out by chance. Confirm it on other data.`]
         : []),
       ...(values.time ? [] : ["No --time column: step order inside a user's history was not checked."]),
     ],
@@ -161,14 +211,21 @@ export function run(argv) {
   const lines = [
     `| Step | Users | Of start | Step conversion | 95% interval | Lost |`,
     `|---|---|---|---|---|---|`,
-    ...all.map(
-      (s) =>
+    ...all.map((s) => {
+      if (s.noEvents) return `| ${s.step} | 0 | ${pct(0)} | no events |  |  |`;
+      if (s.notReached) return `| ${s.step} |  |  | not reached |  |  |`;
+      return (
         `| ${s.step} | ${s.users} | ${pct(s.ofStart)} | ${s.stepConversion === null ? "" : pct(s.stepConversion)} | ` +
-        `${s.interval ? `${pct(s.interval.low)} to ${pct(s.interval.high)}` : ""} | ${s.dropOff || ""} |`,
-    ),
-    ``,
-    `Most users lost: into "${worst.step}", ${worst.dropOff} users (${pct(worst.stepConversion)} step conversion).`,
-    `Lowest step conversion: into "${lowest.step}" (${pct(lowest.stepConversion)}).`,
+        `${s.interval ? `${pct(s.interval.low)} to ${pct(s.interval.high)}` : ""} | ${s.dropOff || ""} |`
+      );
+    }),
+    ...(worst
+      ? [
+          ``,
+          `Most users lost: into "${worst.step}", ${worst.dropOff} users (${pct(worst.stepConversion)} step conversion).`,
+          `Lowest step conversion: into "${lowest.step}" (${pct(lowest.stepConversion)}).`,
+        ]
+      : []),
   ];
   if (segments) {
     lines.push(
@@ -182,17 +239,17 @@ export function run(argv) {
           `| ${seg.name} | ${seg.steps[0].users} | ` +
           seg.steps
             .slice(1)
-            .map((s) => `${pct(s.stepConversion)}${s.small ? "*" : ""}`)
+            .map((s) => (unreadable(s) ? (s.noEvents ? "no events" : "not reached") : `${pct(s.stepConversion)}${s.small ? "*" : ""}`))
             .join(" | ") +
           " |",
       ),
     );
-    if (segments.some((seg) => seg.steps.some((s) => s.small))) {
+    if (segments.some((seg) => seg.steps.some((s) => s.small && !unreadable(s)))) {
       lines.push(`* fewer than ${MIN_SEGMENT_USERS} users entered this step: too small to read.`);
     }
     const idx = all.indexOf(focus);
-    lines.push(``, `Into "${focus.step}" by ${values.segment}, with 95% intervals:`, ``, `| ${values.segment} | Entered | Converted | Rate | 95% interval |`, `|---|---|---|---|---|`);
-    for (const seg of segments) {
+    if (!unreadable(focus)) lines.push(``, `Into "${focus.step}" by ${values.segment}, with 95% intervals:`, ``, `| ${values.segment} | Entered | Converted | Rate | 95% interval |`, `|---|---|---|---|---|`);
+    for (const seg of unreadable(focus) ? [] : segments) {
       const s = seg.steps[idx];
       lines.push(
         `| ${seg.name} | ${s.entered} | ${s.users} | ${pct(s.stepConversion)} | ` +
@@ -206,6 +263,27 @@ export function run(argv) {
       `A gap that disappears when you split by another column (Simpson's paradox) is not a real gap.`,
   );
   return { output: lines.join("\n"), code: 0 };
+}
+
+/** Whether the numbers of a step come from a step without events, not from users. */
+const unreadable = (step) => step.noEvents || step.notReached;
+
+/** The error for steps that never occur: what the file has, and names that differ only in case or spaces. */
+function unknownSteps(unknown, eventCounts) {
+  const names = [...eventCounts].filter(([name]) => name).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+  const fold = (name) => name.toLowerCase().replace(/[\s_-]+/g, "");
+  const listed = names.slice(0, MAX_EVENT_NAMES).map(([name, count]) => `${name} (${count})`);
+  const more = names.length - listed.length;
+  return [
+    ...unknown.map((step) => {
+      const near = names.filter(([name]) => fold(name) === fold(step)).map(([name]) => `"${name}"`);
+      return `No event is named "${step}".` + (near.length ? ` Did you mean ${near.join(" or ")}?` : "");
+    }),
+    names.length
+      ? `Event names in the file: ${listed.join(", ")}${more > 0 ? `, and ${more} more` : ""}.`
+      : `The event column has no names in it. Check --event.`,
+    `If a step really has no events yet, add --allow-empty "${unknown[0]}".`,
+  ].join("\n");
 }
 
 function usage(msg) {

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+  <title>Contact</title>
+  <style>
+    * { box-sizing: border-box; }
+    a:focus, button:focus { outline: none; }
+    button:focus-visible { outline: 3px solid #0b57d0; }
+    .legal { font: 11px/1.4 Arial, sans-serif; }
+    @media print { body { font-size: 9pt; } }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/"><img src="logo.svg" alt="Fietsenmaker Jansen"></a>
+    <a href="#" class="menu" onclick="toggleMenu(); return false"><i class="fa fa-bars"></i></a>
+    <a href="#openingstijden">Openingstijden</a>
+  </nav>
+  <h1>Contact</h1>
+  <form action="/contact" method="post">
+    <p><label for="naam">Naam</label><br><input id="naam" name="naam" placeholder="Anna de Vries"></p>
+    <p><input name="email" type="email" placeholder="E-mail" required></p>
+    <p><textarea name="bericht" placeholder="Uw bericht" aria-label="Uw bericht"></textarea></p>
+    <input type="submit" value="Submit">
+  </form>
+  <h2 id="openingstijden">Openingstijden</h2>
+  <!-- <h5>Feestdagen</h5> <input placeholder="Datum"> -->
+  <h4>Zomer</h4>
+  <video src="winkel.mp4" autoplay muted loop playsinline></video>
+  <audio src="bel.mp3" autoplay></audio>
+  <div tabindex="0" role="button" onclick="bel()" onkeydown="if (event.key === 'Enter') bel()">Bel ons</div>
+  <span onclick="bel()">020 123 4567</span>
+  <p class="legal">KvK 12345678</p>
+  <script>
+    function bel() { location.href = 'tel:+31201234567'; }
+    function toggleMenu() { document.querySelector('nav').classList.toggle('open'); }
+    // alert('test');
+    if (location.search.includes('error')) alert('Er ging iets mis: ' + location.search);
+  </script>
+</body>
+</html>

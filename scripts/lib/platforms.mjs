@@ -1,8 +1,11 @@
 // Detect which platforms and UI frameworks a project targets, and point to the
 // official design guidelines for each. URLs checked on 2026-11-20.
 
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { join } from "node:path";
+import * as nodePath from "node:path";
+
+const { basename, dirname, join } = nodePath;
 
 export const GUIDELINES = {
   web: {
@@ -97,37 +100,104 @@ export const GUIDELINES = {
   },
 };
 
-const SKIP_DIRS = new Set([
-  "node_modules", ".git", "dist", "build", "out", ".next", ".nuxt", ".svelte-kit", ".output", "coverage",
-  "vendor", "Pods", ".gradle", ".idea", ".vscode", "DerivedData", "Library", "Temp", "obj", "bin", ".dart_tool",
-  ".expo", "target", ".turbo", ".cache", "storybook-static", ".ux-grandmaster",
-]);
+// Never part of a project's own source.
+const ALWAYS_SKIP = new Set(["node_modules", "bower_components", "Pods", "Carthage", "DerivedData", "storybook-static", "__pycache__"]);
+// Build output or packages, but also good names for a feature. Skipped next to a project file or when git ignores them.
+const BUILD_OUTPUT = new Set(["dist", "build", "out", "coverage", "vendor", "obj", "bin", "target"]);
+// Written by the Unity editor.
+const UNITY_OUTPUT = new Set(["Library", "Temp", "Obj", "Logs"]);
+const PROJECT_FILE = /^(?:package\.json|deno\.jsonc?|bower\.json|composer\.json|pubspec\.yaml|build\.gradle(?:\.kts)?|settings\.gradle(?:\.kts)?|pom\.xml|Package\.swift|Podfile|Cargo\.toml|go\.mod|Gemfile|pyproject\.toml|angular\.json|.+\.(?:csproj|vcxproj|sln|xcodeproj|xcworkspace))$/;
 
-/** Walk a project, yielding file paths, skipping build output and dependencies. */
-export function* walk(root, { maxFiles = 20000 } = {}) {
-  let count = 0;
-  const stack = [root];
-  while (stack.length) {
-    const dir = stack.pop();
+/** A path as it is printed: with forward slashes on every system. */
+export const shownPath = (p, path = nodePath) => p.split(path.sep).join("/");
+
+/** Paths relative to the root, as they are printed. */
+export function projectNames(root, files, path = nodePath) {
+  const folder = root.endsWith(path.sep) ? root : root + path.sep;
+  return files.map((f) => shownPath(f.startsWith(folder) ? f.slice(folder.length) : path.relative(root, f), path));
+}
+
+/**
+ * All files of a project except dependencies and build output:
+ * { files, sources, capped, unreadable }. `sources` are the files for which isSource is
+ * true. Only these count against maxSources; when there are more, `capped` is true and
+ * the walk ends. `unreadable` lists folders that could not be opened.
+ */
+export function listFiles(root, { isSource = () => false, maxSources = Infinity } = {}) {
+  const out = { files: [], sources: [], capped: false, unreadable: [] };
+  let folders = [{ path: root, top: true }];
+  const doubtful = []; // named like build output, but not next to a project file
+  while (folders.length) {
+    const { path, top } = folders.pop();
     let entries;
     try {
-      entries = readdirSync(dir, { withFileTypes: true });
+      entries = readdirSync(path, { withFileTypes: true });
     } catch {
-      continue;
+      out.unreadable.push(path);
+      entries = [];
     }
+    const isProject = entries.some((e) => PROJECT_FILE.test(e.name)) || (top && !isInsideProject(path));
+    const isUnity = entries.some((e) => e.name === "ProjectSettings");
     for (const e of entries) {
-      if (e.name.startsWith(".") && e.name !== ".github") {
-        if (e.isDirectory()) continue;
-      }
-      const p = join(dir, e.name);
+      const p = join(path, e.name);
       if (e.isDirectory()) {
-        if (!SKIP_DIRS.has(e.name)) stack.push(p);
+        if ((e.name.startsWith(".") && e.name !== ".github") || ALWAYS_SKIP.has(e.name) || (isUnity && UNITY_OUTPUT.has(e.name))) continue;
+        if (!BUILD_OUTPUT.has(e.name)) folders.push({ path: p });
+        else if (!isProject) doubtful.push(p);
       } else if (e.isFile()) {
-        if (++count > maxFiles) return;
-        yield p;
+        if (isSource(e.name)) {
+          if (out.sources.length >= maxSources) {
+            out.capped = true;
+            return out;
+          }
+          out.sources.push(p);
+        }
+        out.files.push(p);
       }
+    }
+    if (!folders.length && doubtful.length) {
+      const ignored = ignoredByGit(root, doubtful);
+      folders = doubtful.filter((p) => !ignored.has(p)).map((p) => ({ path: p }));
+      doubtful.length = 0;
     }
   }
+  return out;
+}
+
+/** Does a folder above this one hold a project file? Then this folder is a part of it. */
+function isInsideProject(folder) {
+  for (let dir = dirname(folder), last = folder; dir !== last; last = dir, dir = dirname(dir)) {
+    try {
+      if (readdirSync(dir).some((name) => name === ".git" || PROJECT_FILE.test(name))) return true;
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
+/** Which of these folders does git ignore? None when git is missing or the project does not use it. */
+function ignoredByGit(root, folders) {
+  const names = projectNames(root, folders);
+  const ignored = askGit(root, [".", ...names]);
+  // An outer repository can ignore the whole project, for example in a folder for work
+  // copies. Its answers say nothing about the project then.
+  if (ignored) return new Set(ignored.has(".") ? [] : folders.filter((_, i) => ignored.has(names[i])));
+  if (!askGit(root, ["."])) return new Set(); // no git, or no repository
+  // git gives up at a folder in a submodule: find it, and ask the repository that it belongs to.
+  if (folders.length === 1) return new Set(askGit(dirname(folders[0]), [basename(folders[0])])?.size ? folders : []);
+  const half = folders.length >> 1;
+  return new Set([...ignoredByGit(root, folders.slice(0, half)), ...ignoredByGit(root, folders.slice(half))]);
+}
+
+/** The folders that git ignores, of the ones given as names relative to `cwd`; null when git has no answer. */
+function askGit(cwd, names) {
+  // fsmonitor and hooks could run commands from the configuration of the project that is scanned.
+  const options = ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null"];
+  const input = names.map((name) => `${name}/\0`).join("");
+  const r = spawnSync("git", [...options, "check-ignore", "-z", "--stdin"], { cwd, input, encoding: "utf8", timeout: 10_000, maxBuffer: 1e8 });
+  if (r.status !== 0 && r.status !== 1) return null;
+  return new Set(r.stdout.split("\0").filter(Boolean).map((name) => name.replace(/\/$/, "")));
 }
 
 function readSafe(path, max = 2_000_000) {
@@ -143,13 +213,14 @@ function readSafe(path, max = 2_000_000) {
  * Detect target platforms from project files. Returns a sorted list of keys of
  * GUIDELINES with the evidence that triggered each.
  */
-export function detectPlatforms(root, files = [...walk(root)]) {
+export function detectPlatforms(root, files = listFiles(root).files) {
   const found = new Map();
   const add = (key, why) => {
     if (!found.has(key)) found.set(key, new Set());
     found.get(key).add(why);
   };
-  const names = files.map((f) => f.slice(root.length + 1));
+  const names = projectNames(root, files);
+  const filesNamed = (test) => files.filter((_, i) => test.test(names[i]));
 
   const pkgPath = join(root, "package.json");
   if (existsSync(pkgPath)) {
@@ -172,16 +243,16 @@ export function detectPlatforms(root, files = [...walk(root)]) {
   }
   if (names.some((n) => /\.(html|jsx|tsx|vue|svelte|astro)$/.test(n))) add("web", "web UI files");
 
-  if (names.some((n) => n.endsWith("pubspec.yaml"))) {
+  if (names.some((n) => /(?:^|\/)pubspec\.yaml$/.test(n))) {
     add("flutter", "pubspec.yaml");
     add("ios", "Flutter targets iOS");
     add("android", "Flutter targets Android");
   }
 
   // Apple platforms
-  const swiftFiles = files.filter((f) => f.endsWith(".swift"));
-  const pbx = files.filter((f) => f.endsWith("project.pbxproj"));
-  const appleText = [...pbx, ...files.filter((f) => f.endsWith("Package.swift"))].map((f) => readSafe(f)).join("\n");
+  const swiftFiles = filesNamed(/\.swift$/);
+  const pbx = filesNamed(/(?:^|\/)project\.pbxproj$/);
+  const appleText = [...pbx, ...filesNamed(/(?:^|\/)Package\.swift$/)].map((f) => readSafe(f)).join("\n");
   const swiftSample = swiftFiles.slice(0, 400).map((f) => readSafe(f, 400_000)).join("\n");
   if (swiftFiles.length || pbx.length) {
     if (/xros|visionOS|XROS_DEPLOYMENT_TARGET/.test(appleText) || /ImmersiveSpace|RealityView|\.windowStyle\(\.volumetric\)/.test(swiftSample)) {
@@ -198,8 +269,8 @@ export function detectPlatforms(root, files = [...walk(root)]) {
   }
 
   // Android
-  const gradle = files.filter((f) => /build\.gradle(\.kts)?$|libs\.versions\.toml$/.test(f)).map((f) => readSafe(f)).join("\n");
-  const manifest = files.filter((f) => f.endsWith("AndroidManifest.xml")).map((f) => readSafe(f)).join("\n");
+  const gradle = filesNamed(/(?:^|\/)(?:build\.gradle(?:\.kts)?|libs\.versions\.toml)$/).map((f) => readSafe(f)).join("\n");
+  const manifest = filesNamed(/(?:^|\/)AndroidManifest\.xml$/).map((f) => readSafe(f)).join("\n");
   if (gradle || manifest) {
     if (/androidx\.xr|android\.software\.xr|com\.android\.extensions\.xr/.test(gradle + manifest)) add("androidxr", "androidx.xr dependency or XR feature");
     if (/androidx\.wear|android\.hardware\.type\.watch/.test(gradle + manifest)) add("wearos", "Wear OS dependency or watch feature");
@@ -209,12 +280,13 @@ export function detectPlatforms(root, files = [...walk(root)]) {
   }
 
   // Meta Quest / Unity / Windows
-  if (names.some((n) => /ProjectSettings\/ProjectVersion\.txt$/.test(n))) {
+  if (names.some((n) => /(?:^|\/)ProjectSettings\/ProjectVersion\.txt$/.test(n))) {
     const unityManifest = readSafe(join(root, "Packages", "manifest.json"));
     if (/com\.meta\.xr|com\.oculus/.test(unityManifest)) add("metahorizon", "Meta XR SDK in Unity packages");
   }
   if (/com\.meta\.spatial|horizonos|com\.oculus/.test(gradle + manifest)) add("metahorizon", "Meta spatial SDK or Horizon OS feature");
-  if (files.some((f) => /\.(csproj|vcxproj)$/.test(f)) && /WindowsAppSDK|Microsoft\.UI\.Xaml|UseWinUI|UseWPF/.test(files.filter((f) => /\.(csproj|vcxproj)$/.test(f)).map((f) => readSafe(f)).join("\n"))) {
+  const windows = filesNamed(/\.(?:csproj|vcxproj)$/).map((f) => readSafe(f)).join("\n");
+  if (/WindowsAppSDK|Microsoft\.UI\.Xaml|UseWinUI|UseWPF/.test(windows)) {
     add("windows", "WinUI or WPF project");
   }
 

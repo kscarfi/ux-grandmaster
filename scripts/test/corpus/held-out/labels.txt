@@ -1,0 +1,162 @@
+# Labels for the files in this folder; main/labels.txt describes the format. The files were
+# written and labelled after the rules worked on main/. The first run on them, before any
+# fix, gave 54 found, 1 wrong and 4 missed: precision 0.98, recall 0.93. The rules were
+# fixed with these files in view after that, so the set is not held out any more. What a
+# run gives now is a regression test, not an estimate for other code.
+
+angular/orders.component.ts
+  - 15 list-without-empty-state | @for (order of orders(); track order.id) {
+  + 16 clickable-non-button | <tr (click)="open(order)" [class.late]="order.late">
+  - 18 img-missing-alt | <td><img [src]="order.customer.photo" [attr.alt]="order.customer.name"
+  + 20 icon-button-no-name | <button mat-icon-button (click)="cancel(order); $event.stopPropagation
+  - 21 icon-button-no-name | <button mat-icon-button aria-label="Print" (click)="print(order)"><mat
+  ? 28 placeholder-as-label | <input type="search" placeholder="Search orders" (input)="query.set($a
+  + 29 vague-button-label | <button mat-button type="submit" [disabled]="!canSubmit()">OK</button>
+  ? 29 disabled-submit | <button mat-button type="submit" [disabled]="!canSubmit()">OK</button>
+  + 33 tiny-text | .hint { font-size: 9px; }
+  + 48 raw-error-shown | if (yes) this.service.cancel(order.id).subscribe({ error: (e) => this.
+
+compose/CartScreen.kt
+  + 22 compose-icon-no-description | IconButton(onClick = onBack) {
+  - 27 compose-icon-no-description | IconButton(onClick = { onEvent(CartEvent.Share) }) {
+  - 43 compose-icon-no-description | Icon(Icons.Default.Add, contentDescription = null)
+  + 57 compose-clickable-no-role | .clickable { onOpen() }
+  - 60 compose-icon-no-description | AsyncImage(model = line.photo, contentDescription = null, modifier = M
+  + 69 compose-small-target | .size(20.dp)
+  - 70 compose-clickable-no-role | .clickable(role = Role.Button, onClick = onRemove),
+  - 72 compose-icon-no-description | Icon(Icons.Default.Star, contentDescription = null, modifier = Modifie
+  - 72 compose-small-target | Icon(Icons.Default.Star, contentDescription = null, modifier = Modifie
+
+flutter/profile_page.dart
+  + 22 flutter-iconbutton-no-tooltip | leading: IconButton(
+  - 27 flutter-iconbutton-no-tooltip | IconButton(
+  + 37 flutter-gesture-no-semantics | GestureDetector(
+  + 45 flutter-gesture-no-semantics | InkWell(
+  - 56 flutter-gesture-no-semantics | child: InkWell(onTap: () {}, child: const Icon(Icons.mail_outline)),
+  - 60 flutter-iconbutton-no-tooltip | child: IconButton(icon: const Icon(Icons.call), onPressed: () {}),
+  - 64 flutter-gesture-no-semantics | GestureDetector(
+
+html/contact.html
+  - 2 html-missing-lang | <html lang="nl">
+  - 5 zoom-disabled | <meta name="viewport" content="width=device-width, initial-scale=1, ma
+  + 9 focus-outline-removed | a:focus, button:focus { outline: none; }
+  + 11 tiny-text | .legal { font: 11px/1.4 Arial, sans-serif; }
+  - 12 tiny-text | @media print { body { font-size: 9pt; } }
+  - 17 img-missing-alt | <a href="/"><img src="logo.svg" alt="Fietsenmaker Jansen"></a>
+  + 18 link-without-href | <a href="#" class="menu" onclick="toggleMenu(); return false"><i class
+  ? 18 icon-button-no-name | <a href="#" class="menu" onclick="toggleMenu(); return false"><i class
+  - 19 link-without-href | <a href="#openingstijden">Openingstijden</a>
+  - 23 placeholder-as-label | <p><label for="naam">Naam</label><br><input id="naam" name="naam" plac
+  + 24 placeholder-as-label | <p><input name="email" type="email" placeholder="E-mail" required></p>
+  - 25 placeholder-as-label | <p><textarea name="bericht" placeholder="Uw bericht" aria-label="Uw be
+  + 26 vague-button-label | <input type="submit" value="Submit">
+  - 29 heading-level-skip | <!-- <h5>Feestdagen</h5> <input placeholder="Datum"> -->
+  - 29 placeholder-as-label | <!-- <h5>Feestdagen</h5> <input placeholder="Datum"> -->
+  + 30 heading-level-skip | <h4>Zomer</h4>
+  - 31 autoplay-media | <video src="winkel.mp4" autoplay muted loop playsinline></video>
+  + 32 autoplay-media | <audio src="bel.mp3" autoplay></audio>
+  - 33 clickable-non-button | <div tabindex="0" role="button" onclick="bel()" onkeydown="if (event.k
+  - 33 positive-tabindex | <div tabindex="0" role="button" onclick="bel()" onkeydown="if (event.k
+  + 34 clickable-non-button | <span onclick="bel()">020 123 4567</span>
+  + 40 native-blocking-dialog | if (location.search.includes('error')) alert('Er ging iets mis: ' + lo
+
+next/dashboard-page.tsx
+  - 17 list-without-empty-state | {orders.map((order) => (
+  - 36 img-missing-alt | <Image src={session?.user.image ?? "/avatar.png"} alt="" width={40} he
+  + 38 link-without-href | <Link href="#" className="ml-auto text-sm">What&apos;s new</Link>
+  - 41 list-without-empty-state | {stats.map((stat) => (
+  - 43 tiny-text | <dt className="text-xs text-gray-500">{stat.label}</dt>
+  + 48 heading-level-skip | <h3 className="mt-10 text-lg font-medium">Revenue</h3>
+  - 52 heading-level-skip | <h3 className="mt-10 text-lg font-medium">Recent orders</h3>
+  + 56 vague-button-label | <Link href="/orders" className="mt-4 inline-block text-sm underline">C
+
+react-native/FeedScreen.tsx
+  - 12 rn-pressable-no-label | <Pressable style={styles.card} onPress={() => navigation.navigate("Pos
+  + 18 rn-pressable-no-label | <TouchableOpacity onPress={() => onLike(post.id)} hitSlop={12}>
+  - 21 rn-pressable-no-label | <TouchableOpacity accessibilityRole="button" accessibilityLabel="More
+  - 30 data-without-loading-state | const { data, isLoading, isError, fetchNextPage, refetch } = useInfini
+  - 30 data-without-error-state | const { data, isLoading, isError, fetchNextPage, refetch } = useInfini
+  - 43 rn-pressable-no-label | <Pressable onPress={() => refetch()}><Text>Try again</Text></Pressable
+  + 56 rn-pressable-no-label | <Pressable style={styles.fab} onPress={() => setSelected("new")}>
+  + 70 tiny-text | version: { fontSize: 10, textAlign: "center" },
+
+react/BillingSettings.tsx
+  - 30 data-without-loading-state | const { data: invoices = [], isPending, isError } = useQuery<Invoice[]
+  - 30 data-without-error-state | const { data: invoices = [], isPending, isError } = useQuery<Invoice[]
+  + 40 raw-error-shown | onError: (error: Error) => toast.error("Could not remove the card", {
+  + 48 icon-button-no-name | <Button size="icon" variant="ghost" onClick={() => removeCard.mutate(w
+  + 48 destructive-without-confirm | <Button size="icon" variant="ghost" onClick={() => removeCard.mutate(w
+  + 55 tiny-text | <span className="ml-auto text-[11px] uppercase text-muted-foreground">
+  - 68 placeholder-as-label | <Input placeholder="Acme Inc." {...field} />
+  - 74 disabled-submit | <Button type="submit" disabled={form.formState.isSubmitting}>Save chan
+  - 74 vague-button-label | <Button type="submit" disabled={form.formState.isSubmitting}>Save chan
+  + 79 placeholder-as-label | <Input value={coupon} onChange={(e) => setCoupon(e.target.value)} plac
+  - 80 disabled-submit | <Button variant="secondary" disabled={!coupon}>Apply</Button>
+  + 88 list-without-empty-state | {invoices.map((invoice) => (
+  - 91 icon-button-no-name | <a href={invoice.pdfUrl} download aria-label={`Download invoice ${invo
+  - 91 link-without-href | <a href={invoice.pdfUrl} download aria-label={`Download invoice ${invo
+  - 94 icon-button-no-name | <Button variant="ghost" size="icon">
+  + 101 focus-outline-removed | <button type="button" className="mt-3 inline-flex items-center gap-1 t
+
+react/KanbanBoard.jsx
+  + 27 data-without-error-state | fetch(`/api/boards/${boardId}/cards`)
+  - 27 data-without-loading-state | fetch(`/api/boards/${boardId}/cards`)
+  + 39 native-blocking-dialog | if (window.confirm('Delete all finished cards?')) {
+  - 49 list-without-empty-state | {COLUMNS.map(column => (
+  + 52 list-without-empty-state | {state.cards.filter(c => c.column === column).map(card => (
+  + 53 clickable-non-button | <div key={card.id} className={clsx('card', { urgent: card.due < Date.n
+  + 54 img-missing-alt | <img src={card.assignee.avatar} className="avatar" />
+  + 56 icon-button-no-name | <button className="icon" onClick={(e) => { e.stopPropagation(); onCard
+  - 57 icon-button-no-name | <button className="icon" title="Delete card" onClick={(e) => { e.stopP
+  + 57 destructive-without-confirm | <button className="icon" title="Delete card" onClick={(e) => { e.stopP
+  - 65 placeholder-as-label | <input id="new-card" ref={inputRef} value={draft} onChange={e => setDr
+  - 66 icon-button-no-name | <button type="submit" aria-label="Add card"><FiPlus /></button>
+  - 67 destructive-without-confirm | <button type="button" onClick={clearDone}>Clear done</button>
+
+svelte/Checkout.svelte
+  - 22 data-without-loading-state | const res = await fetch('/api/checkout', { method: 'POST', body: JSON.
+  - 22 data-without-error-state | const res = await fetch('/api/checkout', { method: 'POST', body: JSON.
+  - 26 raw-error-shown | error = 'We could not take the payment. Your card was not charged.';
+  - 38 list-without-empty-state | {#each cart as item (item.id)}
+  + 41 img-missing-alt | <img src={item.brandLogo} width="24" height="24" />
+  + 43 icon-button-no-name | <button onclick={() => item.qty--} disabled={item.qty === 1}><Minus si
+  - 43 disabled-submit | <button onclick={() => item.qty--} disabled={item.qty === 1}><Minus si
+  - 45 icon-button-no-name | <button onclick={() => item.qty++} aria-label="One more {item.name}"><
+  - 46 icon-button-no-name | <button class="remove" onclick={() => removeFromCart(item.id)}><X size
+  - 46 destructive-without-confirm | <button class="remove" onclick={() => removeFromCart(item.id)}><X size
+  - 49 vague-button-label | <p>Your cart is empty. <a href="/shop">Go to the shop</a></p>
+  - 55 placeholder-as-label | <input type="email" bind:value={email} placeholder="you@example.com" r
+  + 57 placeholder-as-label | <input type="text" name="company" placeholder="Company (optional)" />
+  - 59 disabled-submit | <button type="submit" disabled={paying}>{paying ? 'Paying…' : `Pay ${t
+  - 59 vague-button-label | <button type="submit" disabled={paying}>{paying ? 'Paying…' : `Pay ${t
+  + 61 native-blocking-dialog | <button type="button" onclick={() => alert('Our support is open from 9
+  + 64 tiny-text | .remove { background: none; font-size: 0.7rem; }
+  + 66 focus-outline-removed | input:focus { outline: 0; }
+
+swiftui/SettingsView.swift
+  - 16 swiftui-small-target | .frame(width: 48, height: 48)
+  - 21 swiftui-icon-button-no-label | Button {
+  + 38 swiftui-fixed-font-size | .font(.system(size: 11))
+  + 44 swiftui-tap-gesture-on-view | .onTapGesture {
+  - 49 swiftui-icon-button-no-label | Button("Sign out", role: .destructive) { AuthStore.shared.signOut() }
+  + 53 swiftui-icon-button-no-label | Button(action: dismiss.callAsFunction) {
+  - 55 swiftui-fixed-font-size | .font(.system(.body, weight: .semibold))
+  + 56 swiftui-small-target | .frame(width: 30, height: 30)
+  - 61 swiftui-icon-button-no-label | Menu {
+
+vue/SupportChat.vue
+  + 19 data-without-loading-state | const { data } = await useFetch(`/api/tickets/${props.ticketId}`).json
+  ? 19 data-without-error-state | const { data } = await useFetch(`/api/tickets/${props.ticketId}`).json
+  + 30 raw-error-shown | failed.value = String(err)
+  + 41 icon-button-no-name | <button type="button" class="chat__close" @click="emit('close')">
+  - 48 list-without-empty-state | <li v-for="message in messages" :key="message.id" :class="['bubble', m
+  + 50 img-missing-alt | <img v-if="message.image" :src="message.image" class="bubble__image" @
+  + 50 clickable-non-button | <img v-if="message.image" :src="message.image" class="bubble__image" @
+  - 51 icon-button-no-name | <button v-if="message.from === 'me'" :aria-label="`Delete message ${me
+  - 51 destructive-without-confirm | <button v-if="message.from === 'me'" :aria-label="`Delete message ${me
+  + 58 placeholder-as-label | <textarea v-model="text" rows="2" placeholder="Type your message" @key
+  - 59 icon-button-no-name | <button type="submit" :disabled="!canSend" title="Send message"><Paper
+  - 59 disabled-submit | <button type="submit" :disabled="!canSend" title="Send message"><Paper
+  + 73 focus-outline-removed | outline: none;
+  - 78 focus-outline-removed | outline: none;
+  + 86 tiny-text | font-size: 11px;

@@ -1,7 +1,7 @@
 // uxg cohort: retention table from an activity CSV.
 
 import { parseArgs } from "node:util";
-import { readCsv } from "../lib/csv.mjs";
+import { dateReader, readCsv } from "../lib/csv.mjs";
 import { pct } from "../lib/stats.mjs";
 
 export const help = `Usage:
@@ -16,10 +16,22 @@ Options:
   --activity <column>   Activity date column. Default: activity_date.
   --period <week|month> Default: week. Weeks start on Monday, in UTC.
   --periods <n>         Number of periods to show. Default: 8.
+  --date-format <order> dmy or mdy, for dates such as 05/01/2026.
+  --delimiter <char>    comma, semicolon, tab or another character. Default: found
+                        from the header line.
   --json                Print JSON.
 
+Dates can be ISO 8601 (2026-01-31, 2026-01-31T10:00:00Z), epoch seconds or epoch
+milliseconds. A time without a zone is read as UTC. A numeric date that does not
+start with the year needs --date-format. 2026013110 and 202601311030 are read as a date
+with its hour and minute, not as epoch time.
+
 Recent cohorts have not had time to reach later periods. Those cells are left
-empty, not shown as 0%.
+empty, not shown as 0%. The last period is over when the newest date in the file
+is on its last day. Until then its rates are marked "so far": they can still rise.
+In JSON such a cell has unfinished: true, rate: null and rateSoFar.
+
+Exit codes: 0 done, 2 usage or input error.
 
 Example:
   uxg cohort activity.csv --period month --periods 6`;
@@ -34,6 +46,8 @@ export function run(argv) {
       activity: { type: "string", default: "activity_date" },
       period: { type: "string", default: "week" },
       periods: { type: "string", default: "8" },
+      "date-format": { type: "string" },
+      delimiter: { type: "string" },
       json: { type: "boolean", default: false },
       help: { type: "boolean", short: "h", default: false },
     },
@@ -44,17 +58,18 @@ export function run(argv) {
   const periods = Number.parseInt(values.periods, 10);
   if (!Number.isInteger(periods) || periods < 1) throw usage("--periods must be a positive whole number.");
 
-  const rows = readCsv(positionals[0], [values.user, values.start, values.activity]);
+  const readDate = dateReader(values["date-format"]);
+  const rows = readCsv(positionals[0], [values.user, values.start, values.activity], { delimiter: values.delimiter });
   const bucket = values.period === "week" ? weekIndex : monthIndex;
   const label = values.period === "week" ? weekLabel : monthLabel;
 
   const users = new Map();
-  let latest = -Infinity;
+  let newest = -Infinity;
   for (const [i, r] of rows.entries()) {
-    const id = r[values.user];
+    const id = r[values.user].trim();
     if (!id) continue;
-    const start = parseDate(r[values.start], i, values.start);
-    const act = r[values.activity] ? parseDate(r[values.activity], i, values.activity) : null;
+    const start = readDate(r[values.start], i, values.start);
+    const act = r[values.activity].trim() ? readDate(r[values.activity], i, values.activity) : null;
     let u = users.get(id);
     if (!u) {
       u = { start: bucket(start), active: new Set() };
@@ -62,13 +77,11 @@ export function run(argv) {
     } else {
       u.start = Math.min(u.start, bucket(start));
     }
-    if (act !== null) {
-      const b = bucket(act);
-      u.active.add(b);
-      latest = Math.max(latest, b);
-    }
-    latest = Math.max(latest, bucket(start));
+    if (act !== null) u.active.add(bucket(act));
+    newest = Math.max(newest, start, act ?? -Infinity);
   }
+  const latest = bucket(newest);
+  const unfinished = bucket(newest + DAY) === latest;
 
   const cohorts = new Map();
   for (const u of users.values()) {
@@ -86,29 +99,33 @@ export function run(argv) {
           continue;
         }
         const active = k === 0 ? list.length : list.filter((u) => u.active.has(start + k)).length;
-        cells.push({ active, rate: active / list.length });
+        const rate = active / list.length;
+        cells.push(k > 0 && unfinished && start + k === latest ? { active, rate: null, rateSoFar: rate, unfinished } : { active, rate });
       }
-      return { cohort: label(start), size: list.length, cells };
+      return { cohort: label(start), size: list.length, ...(unfinished && start === latest ? { sizeSoFar: true } : {}), cells };
     });
 
-  if (values.json) return { output: JSON.stringify({ period: values.period, cohorts: table }, null, 2), code: 0 };
+  const newestDate = users.size ? new Date(newest).toISOString().slice(0, 10) : null;
+  if (values.json) return { output: JSON.stringify({ period: values.period, newestDate, cohorts: table }, null, 2), code: 0 };
 
   const head = Array.from({ length: periods }, (_, k) => `${values.period === "week" ? "W" : "M"}${k}`);
+  const cell = (x) => (!x ? "" : x.unfinished ? `${pct(x.rateSoFar, 0)} so far` : pct(x.rate, 0));
+  const marked = table.some((c) => c.sizeSoFar || c.cells.some((x) => x?.unfinished));
   const lines = [
     `| Cohort | Users | ${head.join(" | ")} |`,
     `|---|---|${head.map(() => "---").join("|")}|`,
-    ...table.map((c) => `| ${c.cohort} | ${c.size} | ${c.cells.map((x) => (x ? pct(x.rate, 0) : "")).join(" | ")} |`),
+    ...table.map((c) => `| ${c.cohort} | ${c.size}${c.sizeSoFar ? " so far" : ""} | ${c.cells.map(cell).join(" | ")} |`),
     ``,
     `Period 0 counts every user in the cohort. Later periods count users with any activity in that ${values.period}.`,
     `Empty cells: the period has not happened yet for that cohort. Small cohorts swing a lot, read them with care.`,
+    ...(marked
+      ? [
+          `"So far": the ${values.period} of ${label(latest)} is not over: the newest date in the file is ${newestDate}. ` +
+            `Do not compare these numbers with finished ${values.period}s, they can still rise.`,
+        ]
+      : []),
   ];
   return { output: lines.join("\n"), code: 0 };
-}
-
-function parseDate(v, i, col) {
-  const t = Date.parse(v);
-  if (Number.isNaN(t)) throw new Error(`Row ${i + 2}: cannot read date "${v}" in column "${col}".`);
-  return t;
 }
 
 const DAY = 86400000;

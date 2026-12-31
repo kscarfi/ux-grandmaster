@@ -1,0 +1,308 @@
+# Labels for the files in this folder. Written before the rules were run on them.
+#
+# A line is: sign, line number, rule id, the start of that source line.
+#   +  the rule must report this line
+#   -  the rule must not report this line
+#   ?  two careful reviewers could disagree; not counted
+# A finding on a line without a label counts as wrong, so the + labels must be complete.
+# The line is the one on which the tag, call or declaration starts.
+#
+# html/account.css, react/FilesTable.tsx and react-native/PhotoScreen.tsx came later, with code
+# that the review of 1.3.1 found missing here.
+
+angular/checkout.component.html
+  - 6 placeholder-as-label | <input matInput formControlName="holder" placeholder="A. Yilmaz" autoc
+  + 9 placeholder-as-label | <input class="number" formControlName="number" placeholder="Card numbe
+  - 13 placeholder-as-label | <input [id]="cvcId" formControlName="cvc" placeholder="123" />
+  - 16 img-missing-alt | <img src="assets/visa.svg" alt="Visa" *ngIf="brand === 'visa'" />
+  + 17 img-missing-alt | <img [src]="'assets/' + brand + '.svg'" *ngIf="brand && brand !== 'vis
+  ? 19 raw-error-shown | <p class="error" *ngIf="error">{{ error.message }}</p>
+  + 21 link-without-href | <a (click)="showCoupon = true" class="coupon">I have a coupon</a>
+  + 22 link-without-href | <a href="javascript:void(0)" (click)="openHelp()">Help</a>
+  + 24 positive-tabindex | <div tabindex="2" class="terms">You agree to the <a routerLink="/terms
+  - 24 link-without-href | <div tabindex="2" class="terms">You agree to the <a routerLink="/terms
+  + 26 disabled-submit | <button mat-flat-button color="primary" type="submit" [disabled]="form
+
+angular/users.component.ts
+  + 14 placeholder-as-label | <input type="text" [formControl]="search" placeholder="Filter users">
+  - 18 list-without-empty-state | @for (user of filtered(); track user.id) {
+  - 20 img-missing-alt | <img [src]="user.photo" [alt]="user.name">
+  + 21 img-missing-alt | <img [src]="user.flag">
+  - 22 link-without-href | <a [routerLink]="['/users', user.id]">{{ user.name }}</a>
+  + 23 clickable-non-button | <span class="badge" (click)="toggleAdmin(user)">{{ user.admin ? 'Admin
+  - 24 icon-button-no-name | <button type="button" [attr.aria-label]="'Email ' + user.name" (click)
+  + 27 icon-button-no-name | <button type="button" (click)="deleteUser(user.id)">
+  + 27 destructive-without-confirm | <button type="button" (click)="deleteUser(user.id)">
+  + 38 tiny-text | .badge { font-size: 10px; padding: 2px 6px; }
+  + 39 focus-outline-removed | button:focus { outline: none; }
+
+compose/MailScreen.kt
+  - 34 compose-icon-no-description | IconButton(onClick = onBack) {
+  + 39 compose-icon-no-description | IconButton(onClick = { viewModel.search() }) {
+  - 45 compose-icon-no-description | IconButton(
+  - 55 compose-icon-no-description | ExtendedFloatingActionButton(
+  + 75 compose-clickable-no-role | .clickable(onClick = onOpen)
+  - 79 compose-small-target | Icon(Icons.Default.AccountCircle, contentDescription = null, modifier
+  - 79 compose-icon-no-description | Icon(Icons.Default.AccountCircle, contentDescription = null, modifier
+  + 84 compose-icon-no-description | Box(
+  + 86 compose-small-target | .size(32.dp)
+  + 88 compose-clickable-no-role | .clickable { onStar() },
+  + 96 compose-icon-no-description | Icon(
+  - 101 compose-clickable-no-role | .clickable(role = Role.Button) { mail.showMenu() },
+  - 101 compose-small-target | .clickable(role = Role.Button) { mail.showMenu() },
+  - 104 compose-icon-no-description | Box(
+  - 108 compose-small-target | .size(24.dp),
+
+flutter/gallery_page.dart
+  - 16 flutter-gesture-no-semantics | return GestureDetector(
+  + 22 flutter-iconbutton-no-tooltip | IconButton(
+  - 26 flutter-iconbutton-no-tooltip | IconButton(
+  - 33 flutter-iconbutton-no-tooltip | child: IconButton(icon: const Icon(Icons.sort), onPressed: state.toggl
+  + 42 flutter-gesture-no-semantics | return InkWell(
+  + 53 flutter-gesture-no-semantics | GestureDetector(
+  - 66 flutter-gesture-no-semantics | child: InkWell(
+  - 74 flutter-gesture-no-semantics | GestureDetector(
+  + 78 flutter-iconbutton-no-tooltip | IconButton.filled(onPressed: state.add, icon: const Icon(Icons.add)),
+  - 79 flutter-iconbutton-no-tooltip | IconButton(
+
+html/account.css
+  - 3 focus-outline-removed | .account-menu:focus-within .items { opacity: 1; transform: none; }
+  + 6 focus-outline-removed | .profile-form input:focus { outline: none; }
+  - 10 focus-outline-removed | .search-bar .query { border: 0; outline: none; }
+  - 12 focus-outline-removed | .tabs { outline: none; }
+  + 15 focus-outline-removed | .pay-button { outline: none; }
+
+html/index.html
+  + 2 html-missing-lang | <html>
+  + 5 zoom-disabled | <meta name="viewport" content="width=device-width, initial-scale=1.0,
+  + 10 focus-outline-removed | .hero a.cta:focus { outline: none; }
+  - 16 img-missing-alt | <a href="/" class="logo"><img src="logo.svg" alt="Brew & Bean home"></
+  + 17 icon-button-no-name | <button class="menu-toggle" onclick="document.body.classList.toggle('m
+  - 21 link-without-href | <a href="#menu">Menu</a>
+  + 22 link-without-href | <a href="#">Our story</a>
+  - 28 autoplay-media | <video autoplay loop muted playsinline poster="hero.jpg">
+  + 39 img-missing-alt | <img src="ethiopia.jpg">
+  - 40 heading-level-skip | <h3>Ethiopia Guji</h3>
+  + 43 vague-button-label | <a href="/beans/guji">Click here</a>
+  + 45 clickable-non-button | <article class="card" onclick="location.href='/beans/huila'">
+  - 46 img-missing-alt | <img src="huila.jpg" alt="">
+  + 56 placeholder-as-label | <input type="text" name="first_name" placeholder="First name">
+  ? 57 placeholder-as-label | <input type="email" name="email" placeholder="Email address" title="Em
+  + 63 autoplay-media | <audio src="cafe-ambience.mp3" autoplay loop></audio>
+  + 66 heading-level-skip | <h5>Opening hours</h5>
+  - 72 clickable-non-button | const tpl = '<div onclick="openCart()">Cart</div>';
+  + 75 native-blocking-dialog | .then(() => alert('Added to cart'))
+  + 76 native-blocking-dialog | .catch((err) => alert('Error: ' + err.message));
+  + 76 raw-error-shown | .catch((err) => alert('Error: ' + err.message));
+
+html/styles.css
+  - 18 focus-outline-removed | a { color: var(--brand); outline: none; }
+  + 27 focus-outline-removed | .btn:focus { outline: none; }
+  - 35 focus-outline-removed | outline: none;
+  + 41 tiny-text | .card .origin { font-size: 0.6875rem; letter-spacing: .08em; }
+  - 42 tiny-text | .cards { font-size: 0; }
+  - 44 focus-outline-removed | [tabindex="-1"]:focus { outline: none; }
+  + 46 tiny-text | footer small { font-size: 11px; }
+  - 49 tiny-text | body { font-size: 11px; }
+
+next/error.tsx
+  - 8 raw-error-shown | reportError(error.message, { digest: error.digest });
+  - 16 destructive-without-confirm | <button onClick={() => reset()} className="mt-4 rounded-md border px-4
+
+next/layout.tsx
+  + 17 zoom-disabled | maximumScale: 1,
+  - 28 html-missing-lang | <html lang="en" suppressHydrationWarning>
+  - 30 link-without-href | <a href="#main" className="sr-only focus:not-sr-only">Skip to content<
+  - 33 img-missing-alt | <Image src="/logo.svg" width={96} height={24} alt="Harbor home" priori
+  - 36 list-without-empty-state | {links.map((link) => (
+  - 43 focus-outline-removed | <main id="main" tabIndex={-1} className="outline-none">
+  - 43 positive-tabindex | <main id="main" tabIndex={-1} className="outline-none">
+
+next/product-page.tsx
+  - 9 data-without-loading-state | const res = await fetch(`https://api.example.com/products/${slug}`, {
+  - 9 data-without-error-state | const res = await fetch(`https://api.example.com/products/${slug}`, {
+  + 22 img-missing-alt | <Image src={product.images[0].url} width={800} height={800} className=
+  - 25 img-missing-alt | <img key={image.url} src={image.url} alt={image.alt} className="rounde
+  + 34 heading-level-skip | <h4 className="mt-8 font-medium">Shipping</h4>
+  + 36 autoplay-media | <video src={product.videoUrl} autoPlay loop playsInline className="mt-
+
+react-native/AccountScreen.tsx
+  - 8 rn-pressable-no-label | <Pressable className="flex-row items-center justify-between py-4" {...
+  - 23 native-blocking-dialog | Alert.alert("Delete account", "This removes your data for good.", [
+  + 36 rn-pressable-no-label | <Pressable onPress={signOut}>
+  - 39 rn-pressable-no-label | <Pressable onPress={confirmDelete} className="py-4">
+  - 39 destructive-without-confirm | <Pressable onPress={confirmDelete} className="py-4">
+
+react-native/ChatScreen.tsx
+  + 34 rn-pressable-no-label | <TouchableOpacity onPress={() => deleteMessage(item.id)} hitSlop={8}>
+  + 34 destructive-without-confirm | <TouchableOpacity onPress={() => deleteMessage(item.id)} hitSlop={8}>
+  + 46 rn-pressable-no-label | <Pressable onPress={() => navigation.goBack()} style={({ pressed }) =>
+  - 50 rn-pressable-no-label | <Pressable
+  - 59 rn-pressable-no-label | <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+  - 67 rn-pressable-no-label | <TouchableOpacity
+  + 79 rn-pressable-no-label | <Pressable style={styles.photo} onPress={() => navigation.navigate("Ph
+  - 80 img-missing-alt | <Image source={{ uri: "https://cdn.example.com/last.jpg" }} style={sty
+  + 96 tiny-text | time: { fontSize: 10, opacity: 0.6 },
+
+react-native/PhotoScreen.tsx
+  - 15 raw-error-shown | Toast.show({ type: "success", text1: t("photo.saved") });
+  + 17 raw-error-shown | Toast.show({ type: "error", text1: t("photo.notSaved"), text2: e.messa
+  + 25 raw-error-shown | Toast.show({ type: "error", text1: t("photo.notShared", { reason: e.me
+  - 44 img-missing-alt | <Image source={{ uri: photo.uri }} accessibilityLabel={photo.descripti
+  - 45 rn-pressable-no-label | <Pressable onPress={save}><Text>{t("save")}</Text></Pressable>
+  - 47 destructive-without-confirm | <Pressable onPress={handleRemove}><Text>{t("remove")}</Text></Pressabl
+  + 48 destructive-without-confirm | <Pressable disabled={isDeleting} onPress={handleDeleteCopies}><Text>{t
+
+react/FilesTable.tsx
+  + 39 raw-error-shown | setState({ status: "failed", message: (e as Error).message });
+  + 54 destructive-without-confirm | <Button disabled={isDeleting} onClick={() => handleDelete(file)}>
+  ? 64 list-without-empty-state | {versions.map((version) => (
+  + 67 icon-button-no-name | <button
+  + 70 destructive-without-confirm | onClick={() => handleRemoveVersion(version)}
+  - 77 destructive-without-confirm | <Button onClick={removeOldFiles}>Clean up old files</Button>
+  + 81 icon-button-no-name | <Dialog.Close onClick={() => setPreviewOf(null)}>
+
+react/Notes.jsx
+  + 16 focus-outline-removed | outline: none;
+  - 22 focus-outline-removed | outline: none;
+  + 29 tiny-text | font-size: 10px;
+  + 44 native-blocking-dialog | alert('Please write something first!');
+  + 56 native-blocking-dialog | if (window.confirm('Delete all notes?')) {
+  + 65 placeholder-as-label | <NoteInput value={text} onChange={e => setText(e.target.value)} placeh
+  + 66 icon-button-no-name | <RoundButton onClick={addNote}><FaPlus /></RoundButton>
+  - 72 list-without-empty-state | {notes.map(note => (
+  + 76 icon-button-no-name | <button className="delete" onClick={() => deleteNote(note.id)}>
+  ? 76 destructive-without-confirm | <button className="delete" onClick={() => deleteNote(note.id)}>
+  - 83 destructive-without-confirm | {notes.length > 0 && <button onClick={clearAll}>Clear all notes</butto
+
+react/ProjectsTable.tsx
+  - 40 data-without-loading-state | const { data: projects = [], isLoading, isFetching, error, refetch } =
+  - 40 data-without-error-state | const { data: projects = [], isLoading, isFetching, error, refetch } =
+  + 48 raw-error-shown | onError: (err: Error) => toast.error(err.message),
+  + 61 raw-error-shown | return <p className="text-destructive">{(error as Error).message}</p>;
+  + 69 icon-button-no-name | <Button variant="outline" size="icon" onClick={() => refetch()} disabl
+  - 84 placeholder-as-label | <Input id="project-name" placeholder="Website redesign" value={name} o
+  - 105 list-without-empty-state | {projects.map((project) => (
+  - 114 icon-button-no-name | <Button variant="ghost" className="h-8 w-8 p-0">
+  + 123 destructive-without-confirm | <DropdownMenuItem className="text-destructive" onClick={() => deletePr
+
+react/SignupForm.tsx
+  - 27 data-without-error-state | const res = await fetch("/api/signup", {
+  - 27 data-without-loading-state | const res = await fetch("/api/signup", {
+  + 35 raw-error-shown | setServerError(e instanceof Error ? e.message : "Something went wrong"
+  + 43 placeholder-as-label | <input
+  - 46 focus-outline-removed | className="w-full rounded-md border border-zinc-300 px-3 py-2 outline-
+  - 48 raw-error-shown | {errors.fullName && <p className="text-sm text-red-600">{errors.fullNa
+  - 52 placeholder-as-label | <input {...register("email")} type="email" placeholder="name@example.c
+  - 54 raw-error-shown | {errors.email && <p className="text-sm text-red-600">{errors.email.mes
+  - 58 placeholder-as-label | <input
+  + 65 icon-button-no-name | <button type="button" onClick={() => setShow((s) => !s)} className="ab
+  + 72 disabled-submit | <button type="submit" disabled={!isValid || isSubmitting} className="w
+  + 72 vague-button-label | <button type="submit" disabled={!isValid || isSubmitting} className="w
+  + 76 link-without-href | By signing up you accept the <a href="#" className="underline">terms</
+
+react/TeamMembers.tsx
+  + 24 data-without-error-state | const res = await fetch(`/api/teams/${teamId}/members`);
+  - 24 data-without-loading-state | const res = await fetch(`/api/teams/${teamId}/members`);
+  - 64 placeholder-as-label | <input
+  + 74 list-without-empty-state | {visible.map((member) => (
+  + 76 img-missing-alt | <img src={member.avatarUrl ?? "/default-avatar.png"} className="h-10 w
+  + 79 tiny-text | <p className="text-[11px] text-gray-400">Joined {formatDate(member.joi
+  + 86 icon-button-no-name | <button onClick={() => window.open(`mailto:${member.email}`)} classNam
+  - 89 icon-button-no-name | <button
+  + 96 icon-button-no-name | <button
+  + 97 destructive-without-confirm | onClick={() => handleRemove(member.id)}
+  ? 107 clickable-non-button | <div className="fixed inset-0 bg-black/50" onClick={() => setInviteOpe
+  - 108 clickable-non-button | <div className="mx-auto mt-24 w-96 rounded-xl bg-white p-6" onClick={(
+  + 111 icon-button-no-name | <button onClick={() => setInviteOpen(false)}>
+  + 115 placeholder-as-label | <input
+  + 120 focus-outline-removed | className="mt-4 w-full rounded-lg border px-3 py-2 focus:outline-none"
+  ? 122 disabled-submit | <button className="mt-4 w-full rounded-lg bg-indigo-600 py-2 text-whit
+  + 122 vague-button-label | <button className="mt-4 w-full rounded-lg bg-indigo-600 py-2 text-whit
+
+react/ui.tsx
+  - 9 focus-outline-removed | "inline-flex items-center justify-center gap-2 rounded-md text-sm font
+  - 37 img-missing-alt | return <img className={cn("size-8 rounded-full object-cover", classNam
+  - 42 placeholder-as-label | <input
+  + 46 focus-outline-removed | "flex h-9 w-full rounded-md border bg-transparent px-3 py-1 text-sm ou
+  - 63 focus-outline-removed | className={cn("z-50 w-72 rounded-md border bg-popover p-4 shadow-md ou
+  + 72 clickable-non-button | <div className="rounded-xl border p-4" onClick={onSelect}>
+  - 80 icon-button-no-name | <button role="tab" aria-selected={active === value} tabIndex={active =
+  - 80 positive-tabindex | <button role="tab" aria-selected={active === value} tabIndex={active =
+
+svelte/Gallery.svelte
+  - 10 list-without-empty-state | {#each photos as photo, index}
+  - 12 img-missing-alt | <img src={photo.thumb} alt="{photo.title} by {photo.author}" loading="
+  ? 13 clickable-non-button | <figcaption onclick={() => onpick?.(photo)}>{photo.title}</figcaption>
+  + 14 clickable-non-button | <span class="like" onclick={() => (photo.liked = !photo.liked)}>{photo
+  - 15 icon-button-no-name | <button onclick={() => (selected = photo)}>View {photo.title}</button>
+  - 23 clickable-non-button | <div class="lightbox" role="dialog" aria-modal="true" onclick={() => (
+  - 24 img-missing-alt | <img {...selected.image} />
+  + 25 icon-button-no-name | <button class="close" onclick={() => (selected = null)}>
+  - 28 autoplay-media | <video src={selected.video} autoplay muted={volume === 0}></video>
+
+svelte/TodoList.svelte
+  + 18 data-without-loading-state | fetch("/api/todos")
+  - 18 data-without-error-state | fetch("/api/todos")
+  - 40 img-missing-alt | <img src={icon} {alt} width="32" />
+  + 43 img-missing-alt | <img src="/confetti.gif" class:hidden={done < 5} />
+  + 51 placeholder-as-label | <input bind:value={draft} placeholder="Add a task" />
+  - 52 icon-button-no-name | <button type="submit" aria-label="Add task"><Check size={16} /></butto
+  + 56 list-without-empty-state | {#each todos as todo (todo.id)}
+  + 62 icon-button-no-name | <button class="ghost" onclick={() => removeTodo(todo.id)}>
+  ? 62 destructive-without-confirm | <button class="ghost" onclick={() => removeTodo(todo.id)}>
+  - 77 focus-outline-removed | outline: none;
+  + 80 tiny-text | font-size: 11px;
+
+swiftui/InboxView.swift
+  + 14 swiftui-tap-gesture-on-view | .onTapGesture { model.open(message) }
+  + 34 swiftui-icon-button-no-label | Button { model.compose() } label: { Image(systemName: "square.and.penc
+  - 40 swiftui-tap-gesture-on-view | .onTapGesture { searchFocused = false }
+  - 51 swiftui-small-target | Circle().fill(message.isRead ? .clear : .blue).frame(width: 10, height
+  - 53 swiftui-fixed-font-size | Text(message.sender).font(.headline)
+  + 55 swiftui-fixed-font-size | .font(.custom("Avenir Next", fixedSize: 13))
+  - 63 swiftui-tap-gesture-on-view | .onTapGesture { message.toggleStar() }
+  - 70 swiftui-small-target | .frame(width: 20, height: 20)
+
+swiftui/PlayerView.swift
+  + 12 swiftui-icon-button-no-label | Button(action: { dismiss() }) {
+  - 20 swiftui-icon-button-no-label | Button(action: { showQueue.toggle() }) {
+  + 31 swiftui-tap-gesture-on-view | .onTapGesture { showQueue = true }
+  - 35 swiftui-fixed-font-size | .font(.system(size: titleSize, weight: .bold))
+  + 37 swiftui-fixed-font-size | .font(.system(size: 15))
+  - 42 swiftui-icon-button-no-label | Button {
+  + 48 swiftui-icon-button-no-label | Button {
+  - 57 swiftui-small-target | .frame(width: 64, height: 64)
+  - 59 swiftui-icon-button-no-label | Button("Next track", systemImage: "forward.fill") { player.next() }
+  + 64 swiftui-icon-button-no-label | Button {
+  + 68 swiftui-small-target | .frame(width: 24, height: 24)
+  - 72 swiftui-small-target | .frame(width: 8, height: 8)
+
+vue/InvoiceList.vue
+  + 20 data-without-loading-state | const res = await fetch(`/api/customers/${props.customerId}/invoices`)
+  + 20 data-without-error-state | const res = await fetch(`/api/customers/${props.customerId}/invoices`)
+  - 35 placeholder-as-label | <input v-model="filter" type="text" :placeholder="$t('invoices.search'
+  + 44 list-without-empty-state | <tr v-for="invoice in filtered" :key="invoice.id" @click="router.push(
+  + 44 clickable-non-button | <tr v-for="invoice in filtered" :key="invoice.id" @click="router.push(
+  - 47 img-missing-alt | <img :src="invoice.customer.logo" :alt="invoice.customer.name" width="
+  - 52 icon-button-no-name | <button class="icon" :title="$t('invoices.download')" @click.stop="emi
+  + 55 icon-button-no-name | <button v-if="canEdit" class="icon" @click.stop="deleteInvoice(invoice
+  + 55 destructive-without-confirm | <button v-if="canEdit" class="icon" @click.stop="deleteInvoice(invoice
+  + 74 focus-outline-removed | outline: 0;
+  - 78 focus-outline-removed | outline: none;
+  + 88 tiny-text | font-size: 0.65rem;
+
+vue/ProfileSettings.vue
+  + 5 clickable-non-button | <div class="avatar" @click="pickFile">
+  + 6 img-missing-alt | <img v-if="preview" :src="preview" />
+  - 12 placeholder-as-label | <input id="display-name" v-model="form.name" placeholder="Ada" />
+  + 14 placeholder-as-label | <input v-model="form.website" type="url" placeholder="https://" />
+  - 16 placeholder-as-label | <base-input v-model="form.city" label="City" placeholder="Rotterdam" /
+  - 18 placeholder-as-label | <textarea v-model="form.bio" v-bind="$attrs" placeholder="Tell people
+  + 20 raw-error-shown | <p v-if="error" class="error">{{ error.message }}</p>
+  - 23 list-without-empty-state | <li v-for="n in 3" :key="n" class="dot"></li>
+  ? 27 destructive-without-confirm | <button type="button" @click="reset">Discard changes</button>
+  + 28 disabled-submit | <button type="submit" :disabled="!isValid">Save</button>
+  - 29 destructive-without-confirm | <button type="button" class="danger" @click="removeAccount">Delete acc
+  - 32 clickable-non-button | <div class="overlay" v-show="saving" @click.self="saving = false">...<
+  - 86 focus-outline-removed | .profile input:focus { outline: none; border-color: #2563eb; box-shado
