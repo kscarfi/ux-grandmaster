@@ -339,7 +339,7 @@ No gain in `artifact-landing-quality`, `measure-payment-redesign` and `routing-i
 - **Question:** is 1.3.1 worse than 1.3.0 anywhere, and where is it better?
 - **Settings:** agent `claude-haiku-5-5`, judge `claude-sonnet-5-6`, Claude Code 2.1.358, 84 cases, 3 runs per case and version, 7 more on both sides for every case that was lower.
 - **Versions:** 1.3.0 is commit `7fc7a4b`, measured with the evals of 1.3.1. 1.3.1 was measured three times, because the first two measurements led to changes: `f9b221f` (all cases), `ab58b90` (all cases), and `32bd444` (the 21 cases whose runs open a text that changed after `ab58b90`).
-- **Scores from before 1.3.1 cannot be compared with these.** `skill-fired` accepted any skill of the plugin. `own-skill` asks for one that fits the request, and many patterns became questions for the judge.
+- **Scores from before 1.3.1 cannot be compared with these.** `skill-fired` also passed when only the router was loaded; `own-skill` asks for a skill that fits the request. All old patterns and 18 rubrics for the judge were rewritten, and six questions for the judge became patterns.
 - **Cost:** $122 for the first two measurements, the trials and the runs without the plugin. The third measurement is not in this number yet.
 
 ### Result
@@ -368,11 +368,11 @@ The gate said "no clear drop". Four cases were lower after 10 runs a side:
 | `command-ux-check` | 1.00 | 0.97 | 0.500 | `cites-file-lines` 0 to 1 |
 | `routing-interview-notes` | 0.88 | 0.86 | 0.500 | `no-invention` 6 to 7 |
 
-The first one was real. In 6 of 10 runs a request for a few directions got framing questions, because 1.3.1 had turned a loose rule of the router into an order. The router was changed, together with what other failed runs had shown.
+The first one was real. In 6 of 10 runs a request for a few directions loaded the framing skill, and in 4 of them the person got a question and no directions. 1.3.1 had turned a loose rule of the router into an order. The router was changed, together with what other failed runs had shown.
 
 ### Trials before the second measurement
 
-- **18 requests that are not in the suite,** written after the change: ideas, surveys, metrics, pitches, vague screens, two of them in Turkish. Three requests for ideas, options or directions (one is `diverge-savings-directions`) reached the right skill in 1 of 9 runs before the change and in 9 of 9 after it. Vague design requests still got a question first (26 of 27 runs).
+- **18 requests that are not in the suite,** written after the change: ideas, surveys, metrics, pitches, vague screens, two of them in Turkish. Three requests for ideas, options or directions (one is `diverge-savings-directions`) reached the right skill in 6 of 16 runs before the change (0 of 6 for the two new ones) and in 9 of 9 after it. Vague design requests still got a question first in all 27 runs (five requests from outside the suite, four from it). In the last trial of the 18, the right skill was loaded in 44 of 54 runs. "Is a modal the right pattern for editing a profile?" missed it in 3 of 3 and "Add a status filter" in 2 of 3; these two did not run again.
 - **The session note.** Ten short design questions, 8 runs each, and 17 requests that are not design work, 3 runs each:
 
 | Session note | Started on design questions | Started on other work |
@@ -386,7 +386,7 @@ The third one ships. On ten general questions, such as "What does HTTP 409 mean?
 
 ### Second measurement
 
-The gate said "no clear drop" again. Five cases were lower after 3 runs. After 10:
+The gate said "no clear drop" again. After 3 runs four cases had a lower mean, and `feedback-vague-stakeholder` had the same mean and fewer runs that passed everything, which also asks for more runs. After 10:
 
 | Case | 1.3.0 | `ab58b90` | p | Graders that failed (runs of 10) |
 |---|---|---|---|---|
@@ -440,6 +440,6 @@ Removing the rule changed `critiquing-designs`, `reviewing-ux-in-code` and the `
 ### Limits of this run
 
 - **The gate finds large drops only.** At the noise of these runs it sees a drop of about 0.33 in one case in 8 of 10 comparisons. It would also stop an unchanged version in about 19 of 100 comparisons.
-- 1.3.1 was changed after its first two measurements, with their failed runs in view. The last numbers therefore favor 1.3.1 on these 84 cases. The 34 requests outside the suite are the check against that, and they are short requests, not finished work.
+- 1.3.1 was changed after its first two measurements, with their failed runs in view. The last numbers therefore favor 1.3.1 on these 84 cases. The 34 requests outside the suite are a partial check only: they are short requests, some of them helped to choose the session note, and the router changed once more after the first ten had run.
 - Everything ran on Haiku. Larger models were not measured with 1.3.1.
 - The directory edition, which has no session note, was not measured again.

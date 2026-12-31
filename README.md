@@ -17,7 +17,7 @@ Measured with Claude Haiku 5.5 as the agent and Claude Sonnet 5.6 as the judge, 
 
 | Request | Without UX Grandmaster | With UX Grandmaster |
 |---|---|---|
-| "Design a money transfer screen for our banking app" | 0.14: designed a screen at once, with no questions | 1.00: asked who it is for, what job and how success is measured |
+| "Design a money transfer screen for our banking app" | 0.14: designed a screen at once, and asked about the tech stack and the limits only afterwards | 1.00: designed nothing yet, and first asked who uses the screen |
 | "Build the transaction history screen" (users and goal given) | 0.24: the list, with no loading or error state in any run | 0.96: loading, empty and error states designed |
 | "My 6 designers feel isolated and handoffs are messy" | 0.60: mostly a long list of good practices | 1.00: a few owned, measurable changes aimed at the two problems |
 | "Give me directions" | 0.73: directions often too similar | 1.00: distinct in kind, each with its downside |

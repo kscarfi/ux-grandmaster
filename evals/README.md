@@ -136,7 +136,7 @@ Every run calls real models with your Claude login or `ANTHROPIC_API_KEY`. On a 
 - `--edition no-hook` leaves out the session note, which shows what an agent does with the skill descriptions alone. `--edition directory` runs the Claude directory edition; its graders for scripts and for the left-out skill fail by design.
 - `--baseline` adds the arm without the plugin, at about twice the cost.
 - `--model` and `--judge-model` default to pinned models. Scores from different models or judges cannot be compared.
-- `--max-cost-usd` stops the run at a cost limit (default 20). Runs that are under way still finish, so the bill can be a little higher.
+- `--max-cost-usd` stops the run at a cost limit (default 30). Runs that are under way still finish, so the bill can be a little higher.
 - `--dry-run` prepares the copies and prints the commands and the cases.
 - `--allow-dirty`: the script refuses to measure uncommitted changes in the plugin or in `evals/`, because the commit in the record would be wrong. With this option it measures them and says so in the record and in the table.
 
@@ -150,7 +150,7 @@ Results go to `results/`, which is not committed: `<edition>.json` is the file t
 2. A case in which this version is lower gets 7 more runs (`--extra-runs`) on both sides. Runs that stopped with an error are made again. This takes at most 3 rounds after the first.
 3. The script decides, and writes `comparison.md`, a table for [RESULTS.md](RESULTS.md), into `results/compare-<ref>-<commit>/`.
 
-`--max-total-cost-usd` is the limit for both versions and all rounds (default 60). A comparison that hits it, or that stops for another reason, has no decision. It prints the commands for the missing runs and a last one with `--from`, which decides again. Paste them. If the new runs show another lower case, the last command prints the next commands. Each of them has its own limit of `--max-cost-usd`, not what was left of the total.
+`--max-total-cost-usd` is the limit for both versions and all rounds (default 80). A comparison that hits it, or that stops for another reason, has no decision. It prints the commands for the missing runs and a last one with `--from`, which decides again. Paste them. If the new runs show another lower case, the last command prints the next commands. Each of them has its own limit of `--max-cost-usd`, not what was left of the total.
 
 If you compared with `--allow-dirty`, change and commit nothing in the plugin or its evals before you paste them: they measure the folder as it is then. Files from two different texts are refused.
 

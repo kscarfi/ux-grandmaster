@@ -6,9 +6,9 @@
 //
 // Usage: node scripts/run-evals.mjs [--edition full|no-hook|directory] [--case <glob>|<name,name>] [--tag <tag>]
 //          [--model claude-haiku-5-5] [--judge-model claude-sonnet-5-6] [--runs 3] [-j 4]
-//          [--max-cost-usd 20] [--threshold 0.8] [--baseline] [--keep-temp] [--out <file.json>]
+//          [--max-cost-usd 30] [--threshold 0.8] [--baseline] [--keep-temp] [--out <file.json>]
 //          [--ref <git ref>] [--allow-dirty] [--dry-run]
-//        node scripts/run-evals.mjs --compare <git ref> [--extra-runs 7] [--max-total-cost-usd 60]
+//        node scripts/run-evals.mjs --compare <git ref> [--extra-runs 7] [--max-total-cost-usd 80]
 //          [the options above]
 //        node scripts/run-evals.mjs --from <folder> | --from <reference.json> <current.json>
 //
@@ -30,7 +30,7 @@
 //   --max-total-cost-usd  the limit for the whole comparison: both versions, all rounds.
 //              Checked before each call, and a call gets no more than what is left. Runs that
 //              are under way when a limit is hit still finish, so the bill can be a little higher.
-//              Without it, --max-cost-usd is the limit for the whole (default 60).
+//              Without it, --max-cost-usd is the limit for the whole (default 80).
 //   --from     decides again from saved files, without a model call. A side can be
 //              several files, separated by commas; a folder holds reference*.json and
 //              current*.json.
@@ -112,9 +112,9 @@ for (const [name, least] of [["runs", 1], ["extra-runs", 0]]) {
 }
 for (const name of ["max-cost-usd", "max-total-cost-usd"]) if (opt[name] !== undefined && !(Number(opt[name]) > 0)) fail(`--${name} must be a number above 0.`);
 if (opt["max-total-cost-usd"] && !opt.compare) fail("--max-total-cost-usd is the limit of a whole --compare. For one run, use --max-cost-usd.");
-// The 1.3.0 suite had 59 cases: 3 runs of each cost $10.6 on one side (2026-12-31). It has
-// 84 cases now, and what those cost is not measured yet. A comparison is two sides, plus extra runs.
-const maxCost = Number(opt["max-cost-usd"] ?? opt["max-total-cost-usd"] ?? (opt.compare ? 60 : 20));
+// The suite has 84 cases: 3 runs of each cost $19 to $22 on one side (2026-12-31).
+// A comparison is two sides, plus extra runs.
+const maxCost = Number(opt["max-cost-usd"] ?? opt["max-total-cost-usd"] ?? (opt.compare ? 80 : 30));
 const maxTotal = Number(opt["max-total-cost-usd"] ?? maxCost);
 
 if (opt.from) process.exit(decideFromFiles(positionals));

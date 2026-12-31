@@ -763,7 +763,7 @@ process.exit(partial ? 2 : 0);
     assert.equal(late.status, 2, late.out);
     assert.match(readFileSync(join(repo, late.folder, "comparison.md"), "utf8"), /alpha: lower after the first 3 runs, and the extra runs that decide are missing/);
     assert.match(late.out, /Missing: 7 runs of the reference version \(1 case\) and 7 runs of the current version \(1 case\)/);
-    assert.match(late.out, /Spent: \$0\.50 of \$60\.00/);
+    assert.match(late.out, /Spent: \$0\.50 of \$80\.00/);
     // For both, the printed commands complete it.
     const after = [paste(early.out), paste(late.out)];
     assert.deepEqual(made(), [[7, "reference", "alpha"], [7, "current", "alpha"]]);
