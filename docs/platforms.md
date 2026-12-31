@@ -45,6 +45,7 @@ One file cannot satisfy all of them, so there is no file with a default name. Th
 | Qwen Code, OpenCode, Factory Droid, VS Code, Kiro and others | Nothing. The README has a paragraph for the project's `AGENTS.md`. | Add the paragraph |
 
 The hooks print a file with `cat` instead of running a script, so the note also arrives on machines without Node.js.
+On Windows, Claude Code runs hooks in Git Bash or, without it, in PowerShell. The note works in both (tried with PowerShell 7.4 on Linux); the design library folder reaches the session only through bash. Codex on Windows was not tried.
 
 ## Platforms
 

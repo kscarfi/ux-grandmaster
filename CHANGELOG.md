@@ -8,16 +8,16 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ### Fixed
 
-- **`uxg contrast` could report success without measuring anything.** Color formats it did not know (`oklch()`, `lab()`, `color()` and others) were skipped, and the command printed "Checked 0 pair(s)" with exit code 0. It now reads every CSS Color 4 format and exits with 2 when a pair was not measured.
-- **`uxg funnel --time` missed users.** It kept only the first time of each step, so a person who did a later step early and then completed all steps in order was dropped. It now looks for each step after the one before it.
+- **`uxg contrast` could report success without measuring anything.** Color formats it did not know (`oklch()`, `lab()`, `color()` and others) were skipped, and the command printed "Checked 0 pair(s)" with exit code 0. It now reads every CSS Color 4 format and the color objects of token files (DTCG, `hex`, `r`/`g`/`b`, `$ref`), and exits with 2 when a pair was not measured.
+- **`uxg funnel --time` missed users.** It kept only the first time of each step, so a person who did a later step early and then completed all steps in order was dropped. It now looks for each step after the one before it. A step can also be listed twice (`view,cart,view`), which crashed with `--segment`.
 - **`uxg decision add` could give a number twice** after a decision was deleted. It continues from the highest number.
-- `uxg axe` refuses a theme it does not know instead of testing the wrong one, and `uxg scan --fail-on` ends with an error code for CI.
+- `uxg axe` refuses a theme it does not know instead of testing the wrong one, and `uxg scan --fail-on` ends with an error code for CI. `scan` refuses a second folder instead of leaving it out silently.
 - **Install size in Claude Code: 522 MB to 4 MB on disk.** Claude Code installs the packages of a lockfile in the plugin's root, development ones too. They moved to `dev/`.
 - **The session note did not arrive without Node.js.** The hook prints a file now. It also runs when a session is resumed, and tells the agent which design library folder the user chose; that setting had no effect before.
 - **GitHub Copilot CLI** never got the session note, and showed the last seven skills, the router among them, without a description. An always-on rule carries the note, and all descriptions are short enough to fit.
 - **Codex** shows skill names only, so nothing told it when to use them. A session hook carries the note (Codex asks once whether to trust it).
 - Reviewers could be told to start another reviewer, and did not know where the `uxg` script was. The skills now decide in one place who reviews, and pass the full command.
-- Three eval graders looked for the script in a form the agents rarely use, and reported "did not run" for runs that did.
+- Three eval graders looked for the script in a form the agents rarely use, and reported "did not run" for runs that did. Four others asked the judge to compare with a source it could not see.
 - Documentation said that Qwen Code loads the short commands and the context file. It loads the skills only.
 
 ### Added
@@ -25,7 +25,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 - Agents for Claude Code and GitHub Copilot CLI have a `tools` list: read, search, look and measure, but not edit files or start agents.
 - Short commands for GitHub Copilot CLI and Grok Build (formerly Cursor).
 - `uxg contrast` takes several pairs in one command, and hex colors without `#`.
-- `improving-ui`: a pass for forms (visible labels). `mapping-flows-and-ia`: a walk by the `usability-walker`. `researching-users-and-markets`: one scout per angle, and an answer to the decision behind the question.
+- `improving-ui`: a pass for forms (visible labels). `mapping-flows-and-ia`: a walk by the `usability-walker`. `researching-users-and-markets`: one scout per angle, and an answer to the decision behind the question. `using-ux-grandmaster`: names the skills to load before a single screen is designed.
 - Evals: a case for every skill, cases in which the session reviews its own work, 20 short trigger requests, and `scripts/run-evals.mjs` with pinned models, a cost limit, a run without the session note and a run of the directory edition. A weekly workflow runs them when the repository has an API key.
 - `check-skills` checks path notes, `compatibility`, commands and options that do not exist, agent tools, description length, and dates that are more than 90 days old. CI installs the development tools, so no check is skipped there.
 - `npm run check:install` covers Codex and Qwen Code, the installed size, and the session hook.
