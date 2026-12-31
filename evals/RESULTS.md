@@ -257,7 +257,7 @@ Cases in which a run of either version lost a grader:
 
 Reruns after these changes (3 runs each), and of `improve-looks-amateur` after a clearer rule about one main button:
 
-| Case | 1.2.0 | 1.3.0, first run | 1.3.0, as released | Graders failed as released |
+| Case | 1.2.0 | 1.3.0, first run | 1.3.0, after the fixes | Graders failed after the fixes |
 |---|---|---|---|---|
 | `artifact-landing-quality` | 0.94 | 0.94 | 1.00 | None. |
 | `build-then-critique` | 0.67 | 0.67 | 1.00 | None. |
@@ -269,6 +269,8 @@ Reruns after these changes (3 runs each), and of `improve-looks-amateur` after a
 | `states-transaction-list` | 0.87 | 0.73 | 0.93 | `states-designed` 1 |
 
 `states-transaction-list` ran twice after the router change: 1.00, then 0.93 with the last text, so 5 of 6 runs passed everything.
+
+Only `artifact-landing-quality` and `states-transaction-list` ran on the final text. The others ran before the CSS paragraph was added to `designing-in-code` and before the two rules described below were removed.
 
 With the reruns in place of the first runs, the 39 work cases average 0.98, and 106 of 117 runs passed every grader. Below 1.2.0: `design-system-tokens` (0.87 against 0.93), `framing-gate-dashboard` (0.89 against 1.00), `verify-before-done` (0.89 against 1.00). Only cases that had lost points or were at risk were rerun, so this second number favors 1.3.0; the first table is the fair comparison.
 
