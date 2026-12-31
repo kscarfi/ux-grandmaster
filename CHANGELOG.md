@@ -9,7 +9,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 ### Fixed
 
 - **`uxg contrast` could report success without measuring anything.** Color formats it did not know (`oklch()`, `lab()`, `color()` and others) were skipped, and the command printed "Checked 0 pair(s)" with exit code 0. It now reads every CSS Color 4 format and exits with 2 when a pair was not measured.
-- **`uxg funnel` ignored order.** People who did a later step before an earlier one were counted. Steps now have to happen in order.
+- **`uxg funnel --time` missed users.** It kept only the first time of each step, so a person who did a later step early and then completed all steps in order was dropped. It now looks for each step after the one before it.
 - **`uxg decision add` could give a number twice** after a decision was deleted. It continues from the highest number.
 - `uxg axe` refuses a theme it does not know instead of testing the wrong one, and `uxg scan --fail-on` ends with an error code for CI.
 - **Install size in Claude Code: 522 MB to 1.1 MB.** Claude Code installs the packages of a lockfile in the plugin's root, development ones too. They moved to `dev/`.

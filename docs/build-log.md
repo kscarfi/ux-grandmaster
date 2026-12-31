@@ -21,6 +21,7 @@ A public record of how UX Grandmaster is built: the decisions, and every mistake
 | 16 | Wrote "did it run the script" graders that expected `uxg.mjs contrast` with nothing in between. Agents quote the path, so runs that did measure were scored as if they had not. | Reading the traces of failed runs. | The three graders accept any path and quoting. Earlier scores in `RESULTS.md` stay as recorded; they are too low where this grader failed. |
 | 17 | While preparing 1.3.0, concluded from such a score that 1.2.0 never measured contrast. | Reading the trace before writing it down. | Not published. A failed grader is checked in the trace first. |
 | 18 | Explained the missing descriptions in Codex with a size limit, by analogy with Copilot. The cause is a Codex default that hides plugin skill descriptions. | Trying a plugin with two short skills: still no descriptions. | Documented the real cause. |
+| 20 | Described the funnel fix the wrong way round in the changelog ("counted people it should not have"). The error was that it missed people. | Running the same commands on 1.2.0 and 1.3.0 side by side for the release report. | Changelog corrected. |
 | 19 | Documented that Qwen Code gets the commands and the context file, without looking at a session. | Reading its loader and a session. | README and `platforms.md` say skills only. |
 
 ## 2026-12-07
