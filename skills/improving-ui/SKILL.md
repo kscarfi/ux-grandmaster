@@ -1,6 +1,6 @@
 ---
 name: improving-ui
-description: Makes an existing interface look more professional with specific changes to hierarchy, spacing, type, color and states, without a redesign. Use when a UI "looks off", "looks amateur" or "needs polish".
+description: Makes an existing interface look better, cleaner or more modern with specific changes to hierarchy, layout, spacing, typography, color and states, without a redesign. Use when a UI or a vibe-coded app "looks off", "looks amateur", "needs polish" or feels crowded, dated or inconsistent.
 license: MIT
 compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:

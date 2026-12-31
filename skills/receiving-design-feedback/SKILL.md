@@ -1,6 +1,6 @@
 ---
 name: receiving-design-feedback
-description: Handles feedback on a design. Use when someone comments on, objects to or asks for changes to a design ("make the logo bigger", "the CEO hates the blue"), or when a critique report comes back.
+description: Handles feedback on a design. Use when someone comments on, objects to or asks for changes to a design ("make the logo bigger", "the CEO hates the blue"), when feedback is vague or people disagree, or when a critique report comes back.
 license: MIT
 compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
@@ -32,6 +32,8 @@ Ask, one question at a time, when the concern is unclear.
 | **Expert judgment** | "This pattern confused users on our last project." | Weigh it; look for evidence. |
 | **Taste** | "I don't like the green." | Discuss against the brief and the brand; it is valid input, not a fact. |
 | **Constraint** | "Legal requires this text." | Binding. Design the best version within it. |
+
+When two people want opposite things, do not split the difference. Write both concerns in one line each, hold them against the brief and the evidence, recommend one, and name the person who decides.
 
 ## 3. Respond
 

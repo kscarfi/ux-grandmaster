@@ -4,7 +4,32 @@ A public record of how UX Grandmaster is built: the decisions, and every mistake
 
 ## 2026-12-31
 
-### Decisions
+### Decisions (1.3.1)
+
+- **A release is compared with the one before it, case by case.** 1.3.0 was judged by its mean, and lower cases were explained away. Now both versions run on the same cases with the same graders, lower cases run ten times a side, and a clear drop stops the release. The gate states what it can miss: a small drop in one case.
+- **The gate's rule was set before the measurement.** A case blocks when its mean is more than 0.05 lower and a one-sided permutation test gives p under 0.02. On saved runs this stops an unchanged version in about 1 of 10 comparisons.
+- **No verdict of conformance.** An audit by an agent tests part of WCAG, so the best result is "No AA failure found in what was tested".
+- **The helper does not run code of the project it reviews**, unless `--use-project-playwright` says so.
+- **Text that an agent and a skill both need is kept once** and copied by the build.
+
+### AI mistakes and how they were caught (1.3.1)
+
+| # | Mistake | How it was caught | Fix |
+|---|---|---|---|
+| 28 | While shortening the skill descriptions for 1.3.0, removed words that people ask with ("contrast", "iOS", "more modern"). The trigger set held none of them, so it could not show the loss. | The review of 1.3.0 against 1.2.0, which compared the descriptions word by word. | The words are back, and twelve trigger requests use them. |
+| 29 | Wrote "a case for every skill" in the 1.3.0 changelog. `receiving-design-feedback` had only a trigger request. | The same review. | It has a work case. A test checks that every skill is named by a grader. |
+| 30 | The graders for "the skill ran" also passed when only the router ran. In past runs `critiquing-designs` had loaded in 1 of 16 runs of a case that was scored as if it had. | Counting the loaded skills in the traces. | `own-skill` names the specialist. |
+| 31 | Wrote in the 1.3.0 changelog that CI skips no check. The browser tests were skipped there. | The review of 1.3.0. | A CI job with a real browser, where a skipped test is a failure. |
+| 32 | The first rule of the release gate (p under 0.10 after three runs plus seven) would have stopped an unchanged version in 29 to 40 of 100 comparisons. The rule was written without simulating it. | An independent reviewer simulated it on saved runs. | p under 0.02, and the gate prints its own rate of false stops. |
+| 33 | Turned judged checks into word patterns to save money. An audit that marked all eight seeded faults as "Pass" got full marks. The samples were written by the author of the patterns, so the tests were green. | A reviewer wrote audits in other styles. | Checks that depend on meaning are judged by a model again, and the reviewer's texts are samples. |
+| 34 | The new token reader dropped a declaration that follows a `//` comment in Sass, so a failing dark theme was reported as a pass. 1.3.0 read it correctly. | The same kind of review, before any commit. | Such files are read, and what cannot be read is listed and never passes. |
+| 35 | The new page loader waited for the browser's load event, which pages that open an app link never send. Then a fix for that let a page whose body never arrived pass as clean. | Two rounds of review. | Pages like both are in the tests. |
+| 36 | An agent deleted `/tmp/uxg-evals-*/` with a wildcard, against its brief. These were prepared plugin copies from earlier eval runs. | It reported this itself. | No results were lost: result files and traces are kept elsewhere. Later briefs forbid wildcard deletes. |
+| 37 | A test for late redirects failed in 1 of 24 runs. It looked like a fault of the test. Chromium also reports a page that leaves while its picture is taken with an error that the code did not know. | Repeating only that test under load and reading the message, not running it again until green. | The error is handled. 206 of 206 repeated runs pass. |
+| 38 | Tested the eval patterns with Node only. `claude plugin eval` runs on Bun, and one pattern that took 0.1 s in Node took 1.3 s there. The eval reported "not found" for a form that has all three labels. | A trial run of ten new cases before the paid comparison, and reading the file behind each failed grader. | That check is a model grader now, a second slow pattern was rewritten (0.8 s to under 1 ms), and all patterns were run in both engines on past outputs: same result, no other above 0.1 s. |
+| 39 | The gate read `runsPerCase` in the result file as the number of runs that was ordered. It is the case's own default. After one API error the comparison would have asked for more runs for ever. | A reviewer ran the gate on real result files; the tests had used invented ones. | The number comes from our record, and the tests check the stand-in's keys against real files. |
+
+### Decisions (1.3.0)
 
 - **Check what arrives, not what was sent (1.3.0).** Whether a platform shows a skill, a rule or a hook to its model was read in the requests its CLI sends, with a small local server in place of the model. That showed four gaps the documentation had not: no note in Copilot CLI and Codex, seven skills without a description in Copilot CLI, and a Qwen Code that loads skills only.
 - **The hook prints a file.** A script needs Node.js, and a machine without it got an error and no note.

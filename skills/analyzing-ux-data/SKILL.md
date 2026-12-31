@@ -1,6 +1,6 @@
 ---
 name: analyzing-ux-data
-description: Analyzes product and UX data with computed numbers and caveats. Use for analytics, event logs, CSV exports, survey numbers or A/B results, and for questions about drop-off, funnels, retention or whether a test won.
+description: Analyzes product and UX data with computed numbers and caveats. Use for analytics, event logs, CSV exports, survey numbers or A/B results, and for questions about drop-off, where a funnel leaks, retention, cohorts, segments or whether a test won.
 license: MIT
 compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
@@ -27,7 +27,11 @@ Look at the file before analyzing: columns, row count, date range, one row per w
 | Did the test win? | `uxg ab-test --control <users>,<conversions> --variant <users>,<conversions>` |
 | How many users does a test need? | `uxg ab-test --plan --baseline <rate> --mde <change>` |
 
+If a file has dates such as 05/01/2026, ask which part is the day and pass `--date-format`. Do not report a cohort cell marked "so far" as a retention rate.
+
 For anything else, write a small script and keep it with the analysis so it can be rerun. Do not compute in your head.
+
+**Survey numbers.** Before the results, give the number of answers, the response rate and how people were invited: a link in the app only reaches people who still use it. Give a share with its count and a 95% interval ("62%, 31 of 50, 48% to 74%"). Show a rating question as a distribution, not only as an average. Open answers are research notes: use `synthesizing-research`.
 
 ## 3. Look for the segment
 

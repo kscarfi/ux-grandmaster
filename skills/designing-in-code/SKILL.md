@@ -1,6 +1,6 @@
 ---
 name: designing-in-code
-description: Designs screens and prototypes directly in code, with tokens, semantic markup, real controls and responsive layout. Use when the deliverable is HTML, CSS, React, Vue, Svelte, SwiftUI or any working front end.
+description: Designs screens and prototypes directly in code, with tokens, semantic markup, real controls and responsive layout. Use when the deliverable is a web front end (HTML, CSS, React, Vue, Svelte) or native UI code (SwiftUI, Jetpack Compose, Flutter, React Native), and to turn a design into code.
 license: MIT
 compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
@@ -30,7 +30,7 @@ Code is a design surface. Build it so it looks right, works for everyone and sur
 ## 3. Style
 
 - Tokens as CSS custom properties, `var(--…)`. No raw colors, sizes or font names in components.
-- Mobile first: design at 360 px, then widen. Use flexible layouts (grid, flex, `min()`, `clamp()`), not fixed widths.
+- Mobile first: design at 360 px, make sure it still holds at 320 px (the reflow width of WCAG 1.4.10), then widen. Use flexible layouts (grid, flex, `min()`, `clamp()`), not fixed widths.
 - Visible focus styles, never `outline: none` without a replacement.
 - Respect `prefers-reduced-motion` and, when the product supports it, `prefers-color-scheme`.
 - Touch targets of at least 44 by 44 pt on Apple platforms (HIG, Buttons) and 48 by 48 dp on Android (Android accessibility guide); never below 24 by 24 CSS px without enough space around them (WCAG 2.2, 2.5.8).
@@ -48,8 +48,22 @@ Add a simple way to see each state: a state switcher in a prototype, URL paramet
 
 "Plain HTML and CSS" or "no JavaScript" does not remove states. CSS can show them: a success and a failure section that appear with `:target` (in a prototype, `<form action="#sent">` opens the element with `id="sent"`), field errors with `:user-invalid`, and one link per state for the reviewer. Say what the real server or script has to do later.
 
-## 6. Check
+## 6. Frameworks and native code
 
-- `uxg screenshot <file> --widths 360,768,1280` and look at the images.
+The rules above are the same in every framework; only the names change. Use the project's own components first.
+
+| Stack | Labels and names | Text that scales | States to preview |
+|---|---|---|---|
+| React, Vue, Svelte | `label` tied to its input (`htmlFor` in React), a unique id per instance (`useId` in React) | `rem`, not `px`, for text | One story or route per state |
+| SwiftUI | `Label` or `.accessibilityLabel` on icon-only buttons, `LabeledContent` or a visible title for fields | Text styles (`.font(.body)`), not fixed sizes | `ContentUnavailableView` for empty, `ProgressView` for loading, one `#Preview` per state |
+| Jetpack Compose | `contentDescription` on icons that act, `null` on decorative ones, `label` on text fields | `sp` through `MaterialTheme.typography` | One `@Preview` per state |
+| Flutter | `tooltip` on `IconButton`, `Semantics` around custom controls, `labelText` on fields | `Theme.of(context).textTheme`, and leave text scaling on | One widget per state, or a golden test |
+| React Native | `accessibilityLabel` and `accessibilityRole` on `Pressable`, a visible `Text` label for each `TextInput` | Leave `allowFontScaling` on | One story per state |
+
+For native apps, load `following-platform-guidelines` too: navigation, target sizes and gestures come from the platform. `uxg screenshot` and `uxg axe` read web pages only, so take native screenshots from a simulator or an emulator, or say that nothing was rendered.
+
+## 7. Check
+
+- `uxg screenshot <file> --widths 320,360,768,1280` and look at the images.
 - `uxg axe <file>` and `uxg contrast` for new color pairs.
 - Then `critiquing-designs` and `verifying-before-handoff`.

@@ -1,6 +1,6 @@
 ---
 name: collaborating-across-disciplines
-description: Helps designers work with product, engineering, research, marketing and leadership. Use for kickoffs, roles, design QA with developers, pushback, conflict, scope talks or getting design involved earlier.
+description: Helps designers work with product, engineering, research, marketing and leadership. Use for kickoffs, roles, design reviews, design QA with developers, pushback, conflict, scope talks or getting design involved earlier.
 license: MIT
 compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:

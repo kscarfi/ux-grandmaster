@@ -31,13 +31,15 @@ Answer three questions:
 5. **Risks, trade-offs and open questions**, stated plainly.
 6. **The ask again**, with the decision needed and by when.
 
+When there is a time slot, give each part its minutes, keep a fifth to a third of the slot for questions, and add the minutes up before you hand the outline over. When the sum is over the slot, cut a part, not the questions.
+
 For executives, compress to one slide or a short memo: problem, recommendation, impact on the metric, cost and risk, decision needed.
 
 ## 3. Show it well
 
 - Real screens with real copy and data, refined with `refining-generated-designs`.
 - One idea per slide or section. Use the user's journey as the order.
-- Show numbers with their source and uncertainty; never present a guess as a measurement.
+- Show numbers with their source and uncertainty; never present a guess as a measurement. A number that is neither from the user nor from a tool you ran on their data is marked as an assumption, durations and sample sizes included. A check that ran on assumed numbers has not passed: say what it needs.
 - Prepare answers for the obvious objections, with evidence.
 
 ## 4. Running a review or critique

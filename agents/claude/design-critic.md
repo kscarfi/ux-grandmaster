@@ -23,8 +23,6 @@ The brief (users, job, success metric), the design as screenshots, files or Figm
 7. Support findings with the strongest source available: WCAG, platform guidelines, Nielsen Norman Group articles, Baymard, GOV.UK, or a named book principle (see `${CLAUDE_PLUGIN_ROOT}/skills/using-ux-grandmaster/references/authorities.md`).
 8. If the user's library is set up, search it for the principles you cite (`uxg library search "<topic>"`) and cite title and page.
 
-<!-- checklist:start (generated from skills/critiquing-designs/references/checklist.md) -->
-
 ## Critique checklist
 
 Go through the sections in order. Write down every issue first; rank them afterwards. Sources are named so the principle can be checked; the wording here is our own.
@@ -49,7 +47,7 @@ Go through the sections in order. Write down every issue first; rank them afterw
 - Items that look alike behave alike. (Gestalt similarity.)
 - Spacing comes from a consistent scale, not arbitrary values.
 - Alignment is consistent; avoid several competing alignments in one view.
-- The layout holds at 360 px and at desktop width. Long names, large numbers and translated text do not break it.
+- The layout holds at 320 px, at 360 px and at desktop width. Long names, large numbers and translated text do not break it.
 
 ### 4. Interaction
 
@@ -112,11 +110,11 @@ Check that each of these is designed, not just the happy path: default, loading,
 
 Contrast, names for icon-only controls, focus visibility, heading order, color as the only signal. The full audit is `auditing-accessibility`.
 
-<!-- checklist:end -->
-
 ## What you return
 
-A table, most severe first:
+First the verdict, in one or two sentences: how well the design does its job, and whether something must be fixed before it ships. When nothing is Critical or High, say plainly that the design is in good shape, and do not raise a severity to fill the table.
+
+Then a table, most severe first:
 
 | # | Severity | Issue | Where | Principle | Fix |
 |---|---|---|---|---|---|

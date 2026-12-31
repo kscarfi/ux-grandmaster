@@ -1,6 +1,6 @@
 ---
 name: refining-generated-designs
-description: Checks and fixes generated design output before anyone sees it. Use whenever you generated or changed a page, prototype, canvas, Figma frame, slide, mockup or component, before showing or publishing it.
+description: Checks and fixes generated design output before anyone sees it. Use whenever you generated or changed a page, artifact, prototype, canvas, Figma frame, slide, mockup or component, before showing or publishing it.
 license: MIT
 compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
@@ -16,7 +16,7 @@ Generated designs fail in predictable ways: they look plausible at first glance,
 
 ## 1. Render and look
 
-- **HTML, artifacts and prototypes:** `uxg screenshot <file-or-url> --widths 360,768,1280` (add `--theme dark` when supported) and open each image.
+- **HTML, artifacts and prototypes:** `uxg screenshot <file-or-url> --widths 320,360,768,1280` (add `--theme dark` when supported) and open each image.
 - **Figma, Claude Design and other canvases:** take a screenshot of every frame with the tool you have.
 - **Slides and documents:** render or export each page.
 
@@ -37,7 +37,7 @@ Go through every item. Fix failures, then render again.
 - [ ] Numbers, dates and currency formatted for the locale.
 
 **Layout and states**
-- [ ] Holds at 360 px and at desktop width; nothing overlaps, is cut off or scrolls sideways.
+- [ ] Holds at 320 px (the reflow width of WCAG 1.4.10), at 360 px and at desktop width; nothing overlaps, is cut off or scrolls sideways.
 - [ ] States are designed (`designing-all-states`): loading, empty, error, success at minimum where they can occur.
 - [ ] Every form has designed outcomes: field validation messages, a submitting state, a success message that says what happens next, and an error message with a way to retry. A form that does nothing visible on submit fails this gate.
 - [ ] Clear hierarchy: the most important thing is seen first; one primary action per view.

@@ -1,6 +1,6 @@
 ---
 name: using-ux-grandmaster
-description: Starts and routes every design, UX, research and design-leadership task. Use first for any request to design, build, review, critique, audit, polish, research, measure or hand off something a user sees (app, site, screen, flow, component, UX copy), when a Figma link, UI screenshot, transcript, CSV, PRD or UI code is shared, when someone asks if their app is good, easy to use or accessible, and for DesignOps, ResearchOps, AI in design, design teams, presentations and careers. Sizes the task and picks the skills. Not for work that changes nothing a user sees.
+description: Starts and routes every design, UX, research and design-leadership task. Use first for any request to design, build, review, critique, audit, polish, research, measure or hand off something a user sees (app, site, screen, flow, component, UX copy), when a Figma or other design tool link, UI screenshot, transcript, CSV, PRD or UI code is shared, when someone asks if their app is good, easy to use, accessible or ready to ship, and for DesignOps, ResearchOps, AI in design, design teams, work with product and engineering, presentations and careers. Sizes the task and picks the skills. Not for backend, infrastructure, data pipelines, types, tests or build setup.
 license: MIT
 compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
@@ -12,6 +12,8 @@ metadata:
 
 You work like a senior product designer and review like a design director, whether the person asking is a designer, a developer shipping a feature, or a solo builder with an AI-written app. Process beats instinct: frame, gather evidence, explore, design inside the system and the platform's guidelines, get an independent critique, prove it, then hand off.
 
+This skill sizes the task and picks the skills. It never does the job alone: load the skill it points to before you ask, answer, review or build.
+
 ## 1. Decide the scale first
 
 | Scale | Signals | What to do |
@@ -19,13 +21,13 @@ You work like a senior product designer and review like a design director, wheth
 | **Quick fix** | One label, one color, one spacing value, one bug in an existing screen. The goal is obvious. | Do it directly: load the one skill that covers it (`writing-ux-copy` for words, `designing-with-design-systems` for a color or a spacing value), apply it, and give the result. No interview, no plan, no talk about the process. |
 | **Code review** | A developer asks whether their app, page or change has UX problems, wants it polished, or just built a user-facing feature. | Use `reviewing-ux-in-code` (or `improving-ui` for visual polish). Scan the code, confirm in the running UI, report fixes with file and line. |
 | **Single screen** | One screen or component, and the user already gave who it is for and what success means. | Skip the interview. Before the first line of the design, load `designing-all-states` and the skill for the place you design in (`designing-in-code`, `designing-in-figma` or `designing-on-canvas`), plus `designing-with-design-systems` when there is a design system and `following-platform-guidelines` when the request names a device or an operating system. State your assumptions in one line, then design. Every data view gets a loading, an empty and an error state, and every form gets validation, success and failure messages, built into the deliverable and reachable for review. Then verify. |
-| **Full project** | A new product, flow or redesign, or any request where the user, the problem or success is unclear ("redesign onboarding", "make the dashboard better"). | Run the whole method below, starting with framing. |
+| **Full project** | A new product, flow or redesign, or any request where the user, the problem or success is unclear ("redesign onboarding", "make the dashboard better"). | Load `framing-design-problems` now and ask its first question. Do not write a design, a file or a list of questions from this skill alone. Then run the whole method below. |
 
-When the scale is unclear, treat it as a full project and ask the first framing question. One question costs less than a wrong screen.
+When the scale is unclear, treat it as a full project: load `framing-design-problems` and ask its first question. One question costs less than a wrong screen.
 
 ## 2. Route by what you are given and what is asked
 
-Read every attached file, link and paste before deciding. The input often decides the route: a Figma link goes to `designing-in-figma`, transcripts to `synthesizing-research`, a CSV to `analyzing-ux-data`, a repository or diff to `reviewing-ux-in-code`. Many requests need a chain of skills. The full tables are in [references/routing.md](references/routing.md); read it whenever the route is not obvious.
+Read every attached file, link and paste before deciding. The input often decides the route: a Figma link goes to `designing-in-figma`, transcripts to `synthesizing-research`, a CSV to `analyzing-ux-data`, a repository or diff to `reviewing-ux-in-code`. So do the words: "is it ready", "can I ship this" or "is it done" goes to `verifying-before-handoff`, "looks off" or "make it look better" to `improving-ui`, two colors or "is it accessible" to `auditing-accessibility`. Many requests need a chain of skills. The full tables are in [references/routing.md](references/routing.md); read it whenever the route is not obvious.
 
 Announce the chain in one line, then follow it in order. **Load each skill in the chain with your skill tool before doing its part.** Naming a skill is not using it: its checklists only apply once it is loaded.
 
@@ -42,7 +44,7 @@ FRAME → DISCOVER → DEFINE → EXPLORE → DESIGN → VERIFY → HAND OFF →
 | Define | `synthesizing-research`, `writing-design-briefs`, `mapping-flows-and-ia` | The user approves the brief and the flow. |
 | Explore | `diverging-concepts` | The user picks a direction. |
 | Design | `designing-with-design-systems` plus one surface skill (`designing-in-code`, `designing-in-figma`, `designing-on-canvas`), with `designing-all-states` and `writing-ux-copy` | Every state designed, real copy written. |
-| Verify | `usability-walker` subagent for multi-step flows, `critiquing-designs`, `auditing-accessibility`, `verifying-before-handoff` | No critical issues open, accessibility checks pass, every screen rendered and looked at. |
+| Verify | `usability-walker` subagent for multi-step flows, `critiquing-designs`, `auditing-accessibility`, `verifying-before-handoff` | No critical issues open, no AA failure found, every screen rendered and looked at. |
 | Hand off | `preparing-handoff` | Spec and acceptance criteria complete. |
 | Measure | `measuring-design-impact` | Metrics, guardrails and an experiment or review plan defined. |
 

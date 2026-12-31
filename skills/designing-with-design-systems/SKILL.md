@@ -1,6 +1,6 @@
 ---
 name: designing-with-design-systems
-description: Designs inside the team's existing design system instead of inventing one. Use before designing or building any screen in a product, and when tokens, components, a style guide, DESIGN.md or Figma variables come up.
+description: Designs inside the team's existing design system instead of inventing one. Use before designing or building any screen in a product, and when tokens, components, a style guide, DESIGN.md, Figma variables or a dark theme come up.
 license: MIT
 compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:

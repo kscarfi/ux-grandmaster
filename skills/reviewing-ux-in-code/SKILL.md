@@ -1,6 +1,6 @@
 ---
 name: reviewing-ux-in-code
-description: Finds UX and accessibility problems in an app's code and running UI, with file and line. Use to check, review or polish the UX of an app, site or pull request on any platform, or after building a user-facing feature.
+description: Finds UX and accessibility problems in an app's code and running UI, with file and line. Use for a UX audit or review of an app, site or pull request on any platform (web, iOS, Android, Flutter, React Native), for "is my app easy to use" or "what's wrong with my UI", or after building a user-facing feature.
 license: MIT
 compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
@@ -27,7 +27,9 @@ Run `uxg scan <folder>` (add `--json` to process the results). It:
 - detects the platforms (web, Apple platforms, Android and its form factors, XR headsets, Flutter, React Native) and lists their official guidelines;
 - flags candidates: missing labels and names, placeholder labels, click handlers on non-buttons, removed focus outlines, disabled zoom, tiny text, raw errors shown to users, missing loading, error and empty states, destructive actions without confirmation, small touch targets, fixed font sizes, and more (`uxg scan --rules` lists them).
 
-Every scan finding is a candidate. Open the file, read the context, and keep it only if it is real. Note false positives in one line so the user trusts the rest.
+Every scan finding is a candidate. Open the file, read the context, and keep it only if it is real. Note false positives in one line so the user trusts the rest. Check `list-without-empty-state` with care: the scan cannot see whether a list can be empty.
+
+When the output says "Partial scan" or "No source files found", say so in the review, then scan the missing part or read it yourself. A partial scan is never a clean result.
 
 ## 3. Read the code for what a scanner cannot see
 

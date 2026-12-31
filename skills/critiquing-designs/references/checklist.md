@@ -22,7 +22,7 @@ Go through the sections in order. Write down every issue first; rank them afterw
 - Items that look alike behave alike. (Gestalt similarity.)
 - Spacing comes from a consistent scale, not arbitrary values.
 - Alignment is consistent; avoid several competing alignments in one view.
-- The layout holds at 360 px and at desktop width. Long names, large numbers and translated text do not break it.
+- The layout holds at 320 px, at 360 px and at desktop width. Long names, large numbers and translated text do not break it.
 
 ## 4. Interaction
 

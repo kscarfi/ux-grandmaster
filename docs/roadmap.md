@@ -11,9 +11,9 @@ How UX Grandmaster was built up to 1.0, and what each phase still needs. Each ph
 ## Phase 1: Evals before skills
 
 - [x] First five cases: framing gate, seeded critique, accessibility audit, funnel diagnosis, trigger silence
-- [x] An eval case for every skill, in `claude plugin eval` format (1.3.0)
+- [x] An eval case for every skill, in `claude plugin eval` format (1.3.1; in 1.3.0 `receiving-design-feedback` had only a trigger request)
 - [ ] Three or more cases for each core skill
-- [x] Trigger set: 12 requests that should start a skill and 8 near misses that should not (1.3.0)
+- [x] Trigger set: 24 requests that should start a skill and 12 near misses that should not (1.3.1)
 - [x] Fixtures written from scratch: a screen with seeded issues and an analytics CSV with a known answer
 - [x] Baseline without the plugin: the no-plugin arm in [RESULTS.md](../evals/RESULTS.md)
 
@@ -81,5 +81,5 @@ Every skill states what to do when subagents, hooks or MCP tools are missing.
 ## Open questions
 
 - **A browser inside evals:** `uxg screenshot` and `uxg axe` still cannot run in an eval. `EVAL_UX_GRANDMASTER_HOME` (1.3.0) makes a runtime outside the home folder reachable, and both packages are found. But in Claude Code 2.1.358 shell commands in an eval run on a read-only file system, and Chromium needs a folder to write to (tried 2026-12-31). Until that changes, the browser commands are tested by `scripts/test/browser-cli.test.mjs`, and eval graders accept a report that says the page was not rendered.
-- **Three cases for each core skill:** every skill has one, the framing and trigger cases have more.
+- **Three cases for each core skill:** every skill has one, the framing, accessibility, critique and trigger cases have more.
 - **Small claims without evidence:** in write-ups by a small model (Haiku 5.5), a judge that can see the source still finds a wrong count ("4 of 5" for three people) or a claim nobody checked ("the most used blue"). This happens with 1.2.0, with 1.3.0 and without the plugin. Two rules were tried in `synthesizing-research` and `building-design-systems` and removed, because 3 runs each showed no clear effect. A script that recounts participants could work better than a rule.

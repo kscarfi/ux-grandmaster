@@ -21,8 +21,11 @@ Status values:
 | `commands/*.md` | Claude Code, Grok Build | Short commands. User-only in Claude Code (`disable-model-invocation: true`). |
 | `commands/*.toml` | Gemini CLI | The same short commands in TOML. Gemini CLI reads only `.toml` here and Claude Code only `.md`, so both can share the folder. Generated from one list in `scripts/build-platforms.mjs`. |
 | `hooks/*.json` | Claude Code, Codex | Generated. See the next section. |
+| `.gitattributes` | Git | Line endings are LF on every system, so the check for generated files also works on Windows. |
 | `dev/` | Contributors | Development tools with their own lockfile. Claude Code runs `npm ci` for a lockfile in the plugin's root, development packages included; that made 1.2.0 take 522 MB on disk. |
 | `assets/icon.png` | Agent Plugins clients and the Claude plugin directory | Square PNG. Agent Plugins recommends 512 px; the Claude directory accepts 512 to 2048 px. |
+
+`node scripts/build-platforms.mjs` writes the generated files, and with `--check` it fails when one is out of date or when a folder of generated files holds a file it does not write. A text that a skill and an agent both need stands between `<!-- shared:NAME -->` and `<!-- /shared:NAME -->` in both sources: the build copies it from the skill to the agent and leaves the markers out of the platform copies and the directory edition.
 
 ## Hooks: why there is no root `hooks.json`
 
@@ -92,13 +95,18 @@ Subagents, hooks and slash commands are not part of the portable Agent Plugins c
 
 ## Claude directory edition
 
-The Claude directory (claude.ai/directory/manage) accepts only text plugins from organizations that are not Verified: no hooks, scripts, `package.json` or lockfiles. On 2026-11-22 the portal blocked the full repository for these reasons. The `claude-directory` branch holds a text-only edition with every skill and agent, built by `npm run build:directory`; in that edition the skills measure with the tools the agent has instead of the `uxg` scripts. To update it, run the build and replace the branch contents with `dist/claude-directory/`.
+The Claude directory (claude.ai/directory/manage) accepts only text plugins from organizations that are not Verified: no hooks, scripts, `package.json` or lockfiles. On 2026-11-22 the portal blocked the full repository for these reasons. The `claude-directory` branch holds a text-only edition, built by `npm run build:directory`: 33 of the 34 skills (without `writing-grandmaster-skills`, which works on this repository and its evals), the four agents and the six short commands. In that edition the skills measure with the tools the agent has instead of the `uxg` scripts. To update it, run the build on a clean commit and replace the branch contents with `dist/claude-directory/`.
+
+To tell a stale build:
+
+- The build prints the commit it was made from and writes it to `dist/claude-directory.build.json`, with `"dirty": true` when the sources had uncommitted changes. The file stands next to the folder, because the portal accepts no file it does not know. Compare its `commit` with `git rev-parse HEAD`. A build that was refused leaves its text in the folder and no such file: do not submit a folder without one.
+- The branch has no such file. Put the commit in the branch's commit message. To check, build again and compare: the output has no dates, so `diff -r --exclude=.git dist/claude-directory <checkout of the branch>` prints nothing when the branch is current.
 
 ## Submission checklist
 
 Each of these cost a review round once. Check them before every submission.
 
-- **Run `npm run check` and `npm run check:install` on the commit you submit.** `check` includes the awesome-copilot vally lint (after `npm run setup:dev`) and `claude plugin validate --strict` on the full plugin and on the directory edition.
+- **Run `npm run check:release` on the commit you submit.** It includes the awesome-copilot vally lint, `claude plugin validate --strict` on the full plugin and on the directory edition, the install test for Claude Code, the browser tests and the secret scan, and it fails when one of them cannot run. It needs `npm run setup:dev`, `node scripts/uxg.mjs setup`, `claude` and `gitleaks`. `npm run check` runs with what the machine has and lists at the end what it did not check. `npm run check:install` also tries the other agent CLIs it finds.
 - **Every skill stands alone.** No link may leave the skill's folder; copy a shared reference into the skill's `references/`. `check-skills` enforces this and keeps the copies identical.
 - **No pointer skills.** A skill that only sends the agent to another skill is noise in the skill list; make it a platform command. `check-skills` fails a skill with under 8 lines of method.
 - **awesome-copilot issue form:** open it from the "External plugin submission" form, never with a plain issue (the intake only runs on the form's hidden marker). Leave "Plugin path" empty for a plugin at the repository root: `/` fails with "Plugin path escapes repository directory". Give the release tag as `refs/tags/vX.Y.Z` and the full 40-character SHA of that tag's commit (`git rev-parse vX.Y.Z^{commit}`).
@@ -107,15 +115,17 @@ Each of these cost a review round once. Check them before every submission.
 - **Claude directory edition, text:** the directory's policy check refuses, in every file but the top-level README, changelog and license: install, download and shell commands, package manager names, variables such as `$TOKEN`, settings, credentials, hook and agent instruction file names, command-line options, web addresses and bare domains. It matches words, so harmless text can trip it. Addresses may stay only in the manifest's link fields, and only while no other file names the README, a URL or a link field. `DESIGN.md` counts as a bare domain. `build-submission.mjs claude-directory` rewrites these and fails on any that remain (refusal of 1.2.0, 2026-12-09).
 - **Claude directory warnings that are expected:** the portal lists `icon`, `documentationUrl`, `supportUrl`, `privacyPolicyUrl` and `termsOfServiceUrl` as unrecognized `plugin.json` fields. They are the directory's own listing fields (plugins reference, "Directory listing fields"); Claude Code ignores them at load time, and the portal's warning says to keep listing fields. `claude plugin validate --strict` passes with them.
 
-## Directory submissions (2026-12-07)
+## Directory submissions
+
+What this repository records, with the date of the record. The directories themselves were not asked again for 1.3.0, and no submission of 1.3.0 is recorded.
 
 | Directory | How | Status |
 |---|---|---|
-| Claude directory | Developer portal, `claude-directory` branch (text-only edition) | 1.1.0: one commit passed the scan, the next (privacy link change only) went to a content policy review; waiting for the reviewer |
-| Cursor Marketplace | Publisher application form | Submitted |
+| Claude directory | Developer portal, `claude-directory` branch (text-only edition) | 1.2.0 was refused twice: for files in `.claude-plugin/commands/`, then for commands and web addresses in its text (2026-12-09). The branch has held a corrected 1.2.0, built from commit `554e8cd`, since 2026-12-10. No answer to it is recorded. |
+| Cursor Marketplace | Publisher application form | Submitted (2026-11-22) |
 | GitHub Copilot (awesome-copilot) | External plugin issue, tag `v1.1.1` | Approved 2026-12-07: github/awesome-copilot#6666. The reviewer suggested removing skills that only redirect to other skills, done in 1.2.0. (#6565 was closed because it bypassed the form.) |
-| Antigravity Marketplace | Interest form | Submitted |
-| Gemini CLI extension gallery | `gemini-cli-extension` repository topic, daily crawl | Waiting for crawl |
-| OpenAI (ChatGPT and Codex) | Developer portal, archive from `node scripts/build-submission.mjs openai` | Draft saved; the portal is not accepting skills-only submissions |
-| mcp.directory | Submit-skill form, link to `skills/using-ux-grandmaster/SKILL.md` | Submitted |
+| Antigravity Marketplace | Interest form | Submitted (2026-11-22) |
+| Gemini CLI extension gallery | `gemini-cli-extension` repository topic, daily crawl | Waiting for the crawl (2026-11-22) |
+| OpenAI (ChatGPT and Codex) | Developer portal, archive from `node scripts/build-submission.mjs openai` | Draft saved; the portal did not accept skills-only submissions (2026-11-22) |
+| mcp.directory | Submit-skill form, link to `skills/using-ux-grandmaster/SKILL.md` | Submitted (2026-11-22) |
 | Factory | Not open to outside submissions | Users add this repository as a marketplace |

@@ -1,6 +1,6 @@
 ---
 name: critiquing-designs
-description: Gets a severity-ranked critique from a reviewer who did not make the design. Use to review or give feedback on a screen, flow, mockup, Figma frame or built UI, and after designing anything, before calling it done.
+description: Gets a severity-ranked critique from a reviewer who did not make the design. Use to review or give feedback on a screen, flow, mockup, Figma frame or built UI, for a heuristic evaluation, for questions about layout or hierarchy, and after designing anything, before calling it done.
 license: MIT
 compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
@@ -48,6 +48,8 @@ If the reviewer reads code, also ask it to check the states it cannot see in scr
 4. At the top of the report, state: "Self-review with the fresh-eyes protocol. No independent reviewer was available."
 
 ## 3. Report format
+
+Open with the verdict in one or two sentences: how well the design does its job, and whether something must be fixed before it ships. When nothing is Critical or High, say plainly that the design is in good shape. Do not raise a severity to fill the table.
 
 | # | Severity | Issue | Where | Principle | Fix |
 |---|---|---|---|---|---|

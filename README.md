@@ -98,7 +98,7 @@ UX Grandmaster works best when the agent knows about it from the first message. 
 
 | Platform | How the note arrives | What you do |
 |---|---|---|
-| Claude Code | Session hook | Nothing |
+| Claude Code | Session hook | Nothing. The edition in the Claude directory has no hook: add the paragraph below to your project's `CLAUDE.md` |
 | GitHub Copilot CLI | Always-on rule | Nothing |
 | Gemini CLI | Context file (`GEMINI.md`) | Nothing |
 | Grok Build (formerly Cursor), Antigravity | Always-on rule (`rules/AGENTS.md`) | Nothing |
@@ -108,10 +108,10 @@ UX Grandmaster works best when the agent knows about it from the first message. 
 ```markdown
 When a request involves designing, building, reviewing or researching anything a user sees,
 load the using-ux-grandmaster skill first, before writing any design, code or review.
-Work that changes nothing a user sees (backend, types, tests, renames) does not use it.
+Backend, data pipeline, type, test and rename work does not use it.
 ```
 
-The helper scripts need [Node.js](https://nodejs.org) 20 or later. Rendering and axe checks also need a one-time `node scripts/uxg.mjs setup`, which installs Playwright and axe-core into `~/.ux-grandmaster/runtime`.
+The helper scripts need [Node.js](https://nodejs.org) 20 or later. Rendering and axe checks also need a one-time `node scripts/uxg.mjs setup`, which installs Playwright and axe-core into `~/.ux-grandmaster/runtime`. A Playwright in your own project is used only with `--use-project-playwright`, because that runs the project's code.
 
 ## How it works
 
@@ -174,9 +174,9 @@ One command-line tool, `scripts/uxg.mjs`. The core commands have no dependencies
 
 | Command | What it does |
 |---|---|
-| `scan` | Likely UX and accessibility problems in web, SwiftUI, Jetpack Compose, Flutter and React Native code, with file and line, plus the platform guidelines that apply |
+| `scan` | Likely UX and accessibility problems in web, SwiftUI, Jetpack Compose, Flutter and React Native code, with file and line, plus the platform guidelines that apply. Says when a scan is partial |
 | `figma` | Reads a Figma file through the REST API: frames, text, the colors and type in use, and PNG exports |
-| `contrast` | WCAG 2.2 ratio and APCA for color pairs, token files or a list of pairs |
+| `contrast` | WCAG 2.2 ratio and APCA for color pairs, a list of pairs or a token file, in every theme |
 | `axe` | axe-core WCAG 2.2 A and AA checks in a real browser |
 | `screenshot` | Renders a page at several widths; reports sideways overflow and console errors |
 | `funnel`, `cohort`, `ab-test` | Funnels by segment, retention, experiment results with a sample ratio check, sample size |
@@ -203,7 +203,7 @@ Point UX Grandmaster at a folder of design books and papers you own, and it cite
 
 ## Evals
 
-The suite in [evals/](evals/) runs with `claude plugin eval` and covers every skill, the four subagents, and 20 short requests that should or should not start UX Grandmaster. `node scripts/run-evals.mjs` runs it on a clean copy, with pinned models and a cost limit. Fixtures are original or MIT-licensed. Every run is recorded in [evals/RESULTS.md](evals/RESULTS.md) as it came out, including failures and mistakes in our own graders.
+The suite in [evals/](evals/) runs with `claude plugin eval` and covers every skill, the four subagents, and 36 short requests that should or should not start UX Grandmaster. Two versions can be compared case by case with `--compare <ref>`. `node scripts/run-evals.mjs` runs it on a clean copy, with pinned models and a cost limit. Fixtures are original or MIT-licensed. Every run is recorded in [evals/RESULTS.md](evals/RESULTS.md) as it came out, including failures and mistakes in our own graders.
 
 ## Contributing
 

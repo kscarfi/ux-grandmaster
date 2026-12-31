@@ -1,6 +1,6 @@
 ---
 name: verifying-before-handoff
-description: Proves a design is done before saying so, by rendering and looking at every screen and state. Use before calling a screen, component, prototype or design change finished, ready, fixed or working.
+description: Proves a design is done before saying so, by rendering and looking at every screen and state. Use when someone asks if a screen, prototype or design is finished, ready to ship or ready for handoff, and before calling a design change finished, ready, fixed or working.
 license: MIT
 compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
@@ -16,7 +16,7 @@ metadata:
 
 ## 1. Render everything
 
-- **Code:** `uxg screenshot <file-or-url> --widths 360,768,1280`, plus `--theme dark` if the product has a dark theme. Use `--full-page` for long pages. Render each state (loading, empty, error) through whatever switch the page has.
+- **Code:** `uxg screenshot <file-or-url> --widths 320,360,768,1280`, plus `--theme dark` if the product has a dark theme. Use `--full-page` for long pages. Render each state (loading, empty, error) through whatever switch the page has.
 - **Figma or canvas:** take a screenshot of every frame with the tool you have.
 - If nothing can render on this platform, say so plainly and list what the user must look at themselves.
 
@@ -34,7 +34,7 @@ Open every screenshot and check, one by one:
 ## 3. Confirm the gates
 
 - [ ] `critiquing-designs` ran on this version, with no open Critical issues and High issues fixed or deferred with the user's agreement.
-- [ ] `auditing-accessibility` ran on this version and reports no AA failures.
+- [ ] `auditing-accessibility` ran on this version and found no AA failure. What it did not test is listed.
 - [ ] Decisions are logged in `design/decisions.md`.
 
 If any check fails, fix it and repeat from step 1. Do not report "done with a few known issues" unless the user agreed to each one.
@@ -43,6 +43,6 @@ If any check fails, fix it and repeat from step 1. Do not report "done with a fe
 
 Say what was verified and how, in a few lines:
 
-> Verified at 360, 768 and 1280 px, light and dark: default, loading, empty and error states. Critique: 0 critical, 2 medium open (listed). Accessibility: meets WCAG 2.2 AA by `uxg contrast` and `uxg axe`; screen reader not tested.
+> Verified at 320, 360, 768 and 1280 px, light and dark: default, loading, empty and error states. Critique: 0 critical, 2 medium open (listed). Accessibility: no AA failure found with `uxg contrast`, `uxg axe` and the checks by hand; screen reader and zoom not tested.
 
 Include the screenshot paths so the user can look too. Then go to `preparing-handoff`.

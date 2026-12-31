@@ -1,6 +1,6 @@
 ---
 name: researching-users-and-markets
-description: Runs desk research and competitive teardowns, and plans interviews, surveys and usability tests. Use to research a topic, users or competitors, for "how do others handle this", an interview guide or a test plan.
+description: Runs desk research and competitive teardowns, and plans interviews, surveys and usability tests. Use to research a topic, users, a market or competitors, for "how do others handle this", an interview guide or a test plan.
 license: MIT
 compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:

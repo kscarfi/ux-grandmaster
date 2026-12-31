@@ -1,6 +1,6 @@
 ---
 name: framing-design-problems
-description: Frames a design problem before any design work, one question at a time. Use when a request such as "redesign our onboarding" or "make the dashboard better" leaves the users, the problem or the success measure unclear.
+description: Frames a design problem before any design work, one question at a time. Use when a request such as "redesign our onboarding", "design a transfer screen" or "make the dashboard better" leaves the users, the problem or the success measure unclear.
 license: MIT
 compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
@@ -73,4 +73,6 @@ If the user says "just design it", respect that. State your assumptions about us
 
 ## When there is no way to ask
 
-If you are running without a person to answer (a batch job, an automated run), do not invent answers. Write the questions you would ask, state the assumptions you will use instead, and keep the design minimal until those assumptions are confirmed.
+When the request says that nobody will answer (a batch job, an automated run), do not invent answers. Write the questions you would ask, state the assumptions you will use instead, and keep the design minimal until those assumptions are confirmed.
+
+A question tool that fails or returns nothing is not such a case. Write the question in your reply and stop there: the person may answer later, and a design built on guesses costs them more than the wait.

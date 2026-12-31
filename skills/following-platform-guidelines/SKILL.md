@@ -1,6 +1,6 @@
 ---
 name: following-platform-guidelines
-description: Applies the official guidelines of the target platform (Apple HIG, Material and Android, Meta Horizon OS, Windows, web). Use for any specific device or OS, including watch, TV, car, Vision Pro, Android XR and Quest.
+description: 'Applies the official platform guidelines: Apple HIG (iOS, iPadOS, macOS, watchOS, tvOS, visionOS), Material and Android, Meta Horizon OS, Windows, web. Use for any specific device or OS, when an app must feel native, for Flutter and React Native apps, and for watch, TV, car, Vision Pro, Android XR and Quest.'
 license: MIT
 compatibility: Works without Node.js, but the uxg checks (contrast, axe, screenshots, scans, statistics) need Node.js 20 or later.
 metadata:
@@ -51,6 +51,6 @@ For visionOS, Android XR and Meta Horizon OS, also check: content placed in a co
 
 - Standards and platform requirements (store review rules, accessibility) win.
 - A team's design system can deviate from platform style on purpose (brand, cross-platform consistency). Follow the system, but keep platform behavior: navigation, gestures, text scaling and accessibility.
-- When iOS and Android expect different things, adapt behavior per platform even if the visual design is shared.
+- When iOS and Android expect different things, adapt behavior per platform even if the visual design is shared. This is the usual case in Flutter and React Native: check back navigation, date and time pickers, switches, dialogs, text scaling and target sizes on each system, not only on the one the team tests on.
 
 Log deliberate deviations with `uxg decision add --evidence-type standard`.

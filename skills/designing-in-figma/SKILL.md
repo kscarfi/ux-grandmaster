@@ -16,7 +16,7 @@ Figma holds the team's real components, variables and decisions. Read them befor
 
 ## 1. Find your access, in this order
 
-1. **Figma MCP server.** Look for Figma tools in this session. Use the exact names your session lists. Figma's official server (checked 2026-11-22) offers read tools such as `get_design_context`, `get_metadata`, `get_screenshot`, `get_variable_defs`, `get_comments`, `search_design_system`, `get_code_connect_map` and `get_figjam`, and, on the remote server, write tools such as `use_figma`, `create_new_file`, `upload_assets` and `generate_diagram`. Availability differs between the remote and desktop servers and by plan.
+1. **Figma MCP server.** Look for Figma tools in this session. Use the exact names your session lists. Figma's official server (checked 2026-11-22) offers read tools such as `get_design_context`, `get_metadata`, `get_screenshot`, `get_variable_defs`, `get_comments`, `search_design_system`, `get_code_connect_map` and `get_figjam`, and, on the remote server, write tools such as `use_figma`, `create_new_file`, `upload_assets` and `generate_diagram`. Availability differs between the remote and desktop servers and by plan. If the server or a tool's description names a step, a skill or a guide to load before a call, do that first, for reading as well as for writing.
 2. **Figma REST API**, when no server is connected but the user has set a personal access token in `FIGMA_TOKEN` (scope `file_content:read`):
    - `uxg figma outline <url>`: pages and frames with node ids
    - `uxg figma export <url> --node <id>`: frames as PNG, to look at
@@ -51,7 +51,6 @@ Say what you can do with what you read, and start the matching skill. When the r
 
 Only when the session has write tools and the user asked for changes:
 
-- If the server or its tool descriptions name a skill or a guide to load before a call, load that first. Figma's own server does this for its write tools.
 - Use the library's components and variables, never detached copies or raw values. Search the design system first.
 - One frame per screen and per state, named "Screen / State", at real device sizes, with auto layout.
 - After every change, take a screenshot and look at it. Then pass it through `refining-generated-designs` before showing it.

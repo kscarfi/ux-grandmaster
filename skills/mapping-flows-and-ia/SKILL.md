@@ -1,6 +1,6 @@
 ---
 name: mapping-flows-and-ia
-description: Maps task flows, information architecture and navigation before screens are drawn. Use for multi-step tasks, new sections or products, navigation changes, and requests for a user flow, sitemap, IA or journey.
+description: Maps task flows, information architecture and navigation before screens are drawn. Use for multi-step tasks (sign-up, checkout, onboarding), new sections or products, menus and navigation changes, and requests for a user flow, sitemap, IA or journey map.
 license: MIT
 metadata:
   author: Kemal Salih Carfi
@@ -54,6 +54,15 @@ Count the steps and question each one: can it be removed, merged or defaulted?
 ## 3. Navigation model
 
 Choose and justify: tab bar, side navigation, hub and spoke, or a single linear flow. Say where each main task starts and how users return to where they were.
+
+Before you add an item to the menu, count what is there. When a menu has grown too long, group by task, move what is rarely used into settings or search, and check the new groups with a tree test.
+
+**Journey map, when someone asks for one.** One person, one scenario, a clear start and end. Use this table, one row per stage:
+
+| Stage | What they do | Where (touchpoint) | What they think or feel | Problem | Evidence |
+|---|---|---|---|---|---|
+
+Fill "Evidence" with a source, or write "assumed". A map without research behind it is a list of assumptions: say so in its title. End with the two or three moments that matter most and what to do about each.
 
 ## 4. Walk it
 
