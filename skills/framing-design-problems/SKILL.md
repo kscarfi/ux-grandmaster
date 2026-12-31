@@ -71,6 +71,10 @@ Record the confirmed framing in the project, for example `design/brief.md`, so l
 
 If the user says "just design it", respect that. State your assumptions about users, job and success in three lines, mark them as assumptions, and continue. Add each one to the decision log with `uxg decision add --evidence-type assumption --revisit "<what would change it>"`.
 
+## When they did not ask for a design
+
+Ideas, options or directions to compare, an answer about data, research, copy or metrics do not need this skill first. State your assumptions about users and success, and load the skill for that result, for example `diverging-concepts` for directions. Come back here when they want one of the directions designed.
+
 ## When there is no way to ask
 
 When the request, the session's instructions or the agent that started you says that nobody will answer (a batch job, an automated run, a subagent), do not invent answers. Write the questions you would ask, state the assumptions you will use instead, and keep the design minimal until those assumptions are confirmed.

@@ -356,6 +356,8 @@ function plainPhrases() {
   [" (`uxg scan --rules` lists them)", ""],
   [/Check every theme\. One run does that for a CSS file with several themes\. [^|\n]*? \|/, "Check every theme and name it. |"],
   [/: one run covers every theme of a CSS file\. A JSON file counts as one theme, so check the generated CSS or run once for each theme\./, "."],
+  [/Answer these four questions with the command, not with a script of your own\.[^\n]*/, "When the question names a step, give the rates and intervals by segment for that step."],
+  [" (`uxg funnel` notes them)", ""],
   [/For a test that was planned with an uneven split, add [^.\n]*\. /, ""],
   [" For a test planned with an uneven split, pass the same `--split` here too.", ""],
   ["If a file has dates such as 05/01/2026, ask which part is the day and pass `--date-format`. Do not report a cohort cell marked \"so far\" as a retention rate.", "If a file has dates such as 05/01/2026, first ask whether the day or the month comes first. Do not report a period that is not over yet as a retention rate."],

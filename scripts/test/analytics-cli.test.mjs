@@ -279,6 +279,25 @@ test("funnel says when rows have no user id", () => {
   assert.match(run("funnel", csv, "--steps", "view,paid").stdout, /Note: 1 row\(s\) without a user_id were left out/);
 });
 
+test("funnel says who has a step without the step before it", () => {
+  const line = (user, event, device) => `${user},${event},2026-01-05T10:00:00Z,${device}`;
+  const rows = ["user_id,event,timestamp,device"];
+  for (let i = 0; i < 40; i++) rows.push(line(`a${i}`, "view", "ios"), line(`a${i}`, "cart", "ios"));
+  for (let i = 0; i < 7; i++) rows.push(line(`w${i}`, "cart", "web"), line(`w${i}`, "paid", "web"));
+  rows.push(line("i1", "cart", "ios"));
+  const csv = tmp("e.csv", rows.join("\n"));
+  const gap = /Note: 8 user\(s\) have "cart" but no "view" event/;
+  assert.match(run("funnel", csv, "--steps", "view,cart,paid").stdout, gap);
+  assert.match(run("funnel", csv, "--steps", "view,cart,paid", "--segment", "device").stdout, /no "view" event \(device: web 7, ios 1\), so this funnel does not count them at "cart" or later/);
+  const json = JSON.parse(run("funnel", csv, "--steps", "view,cart,paid", "--json").stdout);
+  assert.equal(json.warnings.filter((w) => /8 user\(s\) have "cart"/.test(w)).length, 1);
+  // Nobody skipped "cart" on the way to "paid", so there is no note for that pair.
+  assert.doesNotMatch(run("funnel", csv, "--steps", "view,cart,paid").stdout, /but no "cart" event/);
+  // People who stopped before a step that is listed again are no gap, and neither is a step without events.
+  assert.doesNotMatch(run("funnel", csv, "--steps", "cart,paid,cart").stdout, /but no "paid" event/);
+  assert.doesNotMatch(run("funnel", csv, "--steps", "view,refund,cart", "--allow-empty", "refund").stdout, /but no "refund" event/);
+});
+
 test("funnel mentions multiple comparisons when it compares several segments", () => {
   const csv = tmp("e.csv", EVENTS);
   assert.match(run("funnel", csv, "--steps", "view,paid", "--segment", "device").stdout, /multiple comparisons/i);

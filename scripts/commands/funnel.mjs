@@ -153,6 +153,19 @@ export function run(argv) {
     });
   };
 
+  // Users who have a step but never the step before it: often a tracking gap. A step that is
+  // listed again (a,b,a) says nothing here: its users without the step before just stopped.
+  const skipped = steps.flatMap((step, i) => {
+    const before = steps[i - 1];
+    if (i === 0 || steps.indexOf(step) < i || empty.includes(before)) return [];
+    const without = [...users.values()].filter((u) => u.times.has(step) && !u.times.has(before));
+    if (!without.length) return [];
+    const bySegment = new Map();
+    for (const u of without) bySegment.set(u.segment || "(blank)", (bySegment.get(u.segment || "(blank)") ?? 0) + 1);
+    const largest = [...bySegment].sort((x, y) => y[1] - x[1]).slice(0, 3).map(([name, n]) => `${name} ${n}`);
+    return [{ step, before, users: without.length, where: values.segment ? ` (${values.segment}: ${largest.join(", ")})` : "" }];
+  });
+
   const all = tally(users.values());
   if (all[0].users === 0) {
     return { output: `No user reached the first step "${steps[0]}". Check --steps and --event.`, code: 1 };
@@ -193,6 +206,11 @@ export function run(argv) {
         ? [`${segmentConflicts.size} user(s) appear in more than one ${values.segment}; their first value was used.`]
         : []),
       ...(withoutUser ? [`${withoutUser} row(s) without a ${values.user} were left out.`] : []),
+      ...skipped.map(
+        ({ step, before, users: n, where }) =>
+          `${n} user(s) have "${step}" but no "${before}" event${where}, so this funnel does not count them at "${step}" or later. ` +
+          `If "${before}" is not optional, check whether it was not recorded for some users or from some date on.`,
+      ),
       ...empty.map(
         (s) =>
           `"${s}" has no events in this file (--allow-empty). ` +

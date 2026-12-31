@@ -54,6 +54,7 @@ Look for the product's voice and terminology first: a content guide, the design 
 - One term per concept across the product. Make a short glossary when there is none.
 - Sentence case, unless the platform or the product's style guide says otherwise (Apple's HIG uses title case for button labels). Front-load the important word. Numerals for numbers.
 - Plain words over jargon. Write for a stressed person in a hurry.
+- Promise only what you know the product does. When a text needs a fact nobody gave you (where to start, what is saved, whether money moved), leave it out, or write "to confirm" in the note next to it. Amounts, dates and names are placeholders in a copy table and realistic sample data in a built screen.
 - No hype words, no exclamation marks in system messages, no em dashes.
 
 ## 3. Ready for translation
@@ -68,4 +69,4 @@ For a screen, give the copy as a table so it can be reviewed and handed off:
 
 | Element | Copy | Notes |
 |---|---|---|
-| Primary button | Send ₺250 | Amount updates with input |
+| Primary button | Send {amount} | Updates with the input, for example "Send ₺250" |

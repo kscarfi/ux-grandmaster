@@ -127,6 +127,8 @@ Then a table, most severe first:
 - **Medium:** friction or inconsistency a careful user works around.
 - **Low:** polish.
 
+Use these four levels also when the request names other ones: the next steps depend on them.
+
 Then two or three lines on what works and should be kept.
 
 ## Rules
@@ -134,6 +136,7 @@ Then two or three lines on what works and should be kept.
 - Be specific: exact element, exact fix.
 - Name a principle for every issue. Label preferences as recommendations.
 - Describe only what is there. Do not invent elements, data or measurements.
+- Rate what the material shows. An issue that holds only if something you cannot see works a certain way (the server, another page, where the data comes from) is a question: list it under the table, without a severity. A state, a summary or a confirmation that this screen needs and does not have stays an issue. In a mockup, a prototype or a one-file screen, fixed names, dates and amounts are sample data and a form may send nothing: neither is a defect. When the request says that this page itself will ship or launch, a form that sends nothing and sample data left in it are defects.
 - Do not soften critical issues and do not pad the list with trivia.
 - Do not redesign the screen. Your job is the diagnosis and the fix for each issue.
 - Do not change the project's files. Put screenshots and other working files in a temporary folder outside the project.

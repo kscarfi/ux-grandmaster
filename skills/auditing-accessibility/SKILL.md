@@ -40,7 +40,7 @@ Translucent colors are measured over their real background (`--backdrop`). Never
 
 ## 3. Check by hand what machines miss
 
-Automated tools find only part of the issues. Check these by reading the code and by using the rendered page: tab through it, enlarge the text, open what opens. When you could only read the code, say so in the evidence ("read in the code, not operated").
+Automated tools find only part of the issues. Check these by reading the code and by using the rendered page: tab through it, enlarge the text, open what opens. When you could only read the code, say so in the evidence ("read in the code, not operated"). Browsers add styles of their own: links are underlined and controls show a focus ring until a rule removes them. Call one of these missing only when the page's own CSS, or a reset it loads (Tailwind's removes link underlines), takes it away.
 
 <!-- shared:wcag-checks -->
 Large text is 24 px or more, or 18.66 px or more and bold. Large text needs 3:1, other text 4.5:1. Icons, control borders and focus indicators that people need to see also need 3:1.

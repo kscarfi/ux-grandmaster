@@ -47,7 +47,7 @@ Code is a design surface. Build it so it looks right, works for everyone and sur
 
 Add a simple way to see each state: a state switcher in a prototype, URL parameters, or one story per state. The person reviewing must be able to see loading, empty and error without editing code.
 
-"Plain HTML and CSS" or "no JavaScript" does not remove states. CSS can show them: a success and a failure section that appear with `:target` (in a prototype, `<form action="#sent">` opens the element with `id="sent"`), field errors with `:user-invalid`, and one link per state for the reviewer. Say what the real server or script has to do later.
+"Plain HTML and CSS" or "no JavaScript" does not remove states. CSS can show them: a success and a failure section that appear with `:target` (in a prototype, `<form action="#sent">` opens the element with `id="sent"`), field errors with `:user-invalid`, and one link per state for the reviewer. Put each state beside the content it replaces, never inside it: a rule that hides the content would hide the state too. The normal view is not a `:target` state, so link back to it with `#top`, and give no element the id `top`. Open every link once; when nothing can render, follow the rules in the code for each link. Say what the real server or script has to do later.
 
 ## 6. Frameworks and native code
 

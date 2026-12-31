@@ -19,7 +19,7 @@ A designer cannot see their own blind spots. The critique comes from fresh eyes,
 Do this before you write a word of the review. Look back in the conversation: did you make or change this design, even in an earlier turn?
 
 - **Yes, you designed or changed it in this conversation:** you cannot review it, however good your checklist is. Gather the material (step 1) and hand it to a fresh reviewer (step 2).
-- **Someone else made it and you have not worked on it:** you are the fresh eyes. Review it yourself: step 1 for the material, then [references/checklist.md](references/checklist.md) section by section, then the report in step 3. For several screens at once, you can give each one to its own reviewer.
+- **Someone else made it and you have not worked on it:** you are the fresh eyes. Review it yourself: step 1 for the material, then [references/checklist.md](references/checklist.md) section by section, then the report in step 3. This is an independent review, so do not call it a self-review. For several screens at once, you can give each one to its own reviewer.
 - **You are the reviewer someone started for this task:** review it yourself. Never start another reviewer.
 
 ## 1. Gather what the reviewer needs, and nothing else
@@ -62,6 +62,8 @@ Severity scale:
 | **High** | Causes errors, confusion or slowdowns for many users. Fix before handoff. |
 | **Medium** | Friction or inconsistency that a careful user works around. |
 | **Low** | Polish. |
+
+Rate what the material shows. An issue that holds only if something you cannot see works a certain way (the server, another page, where the data comes from) is a question: list it under the table, without a severity. A state, a summary or a confirmation that this screen needs and does not have stays an issue. In a mockup, a prototype or a one-file screen, fixed names, dates and amounts are sample data and a form may send nothing: neither is a defect. When the request says that this page itself will ship or launch, a form that sends nothing and sample data left in it are defects.
 
 Rules for the report:
 

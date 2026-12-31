@@ -52,4 +52,4 @@ Put the directions side by side. If you can make files, a single local HTML page
 
 ## 5. Gate
 
-Ask the user to pick a direction, combine specific parts, or ask for another round. Do not design one direction in detail before they choose. Log the choice and the reason with `uxg decision add`.
+Ask the user to pick a direction, combine specific parts, or ask for another round. Do not design one direction in detail before they choose. Log the choice and the reason with `uxg decision add`. When they want the chosen direction designed and nobody has confirmed the problem and the success metric yet, load `framing-design-problems` before you design it.

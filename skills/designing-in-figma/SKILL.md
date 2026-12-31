@@ -33,7 +33,7 @@ For the frames in question: a screenshot (look at it), the structure (metadata o
 
 ## 3. Route to the work
 
-Say what you can do with what you read, and start the matching skill. When the request is open ("take a look at this"), propose the two or three most useful next steps:
+Say what you can do with what you read, then load the skills from the table below that the request needs, before you judge or write anything. When the request is open ("take a look at this"), propose the two or three most useful next steps:
 
 | What the user wants | Skills |
 |---|---|
@@ -44,6 +44,7 @@ Say what you can do with what you read, and start the matching skill. When the r
 | Design system drift | `designing-with-design-systems`: raw colors and one-off sizes from the inventory, detached components |
 | Platform fit | `following-platform-guidelines` for the target device |
 | A Slides deck | `presenting-design-work` for the story and the time, `refining-generated-designs` for the slides |
+| Whether it is ready to build or to hand off | `verifying-before-handoff` |
 | Developer handoff | `preparing-handoff`, using variables, components and Code Connect |
 | Code from the design | `designing-in-code`, mapping variables to tokens and components through Code Connect or by name |
 | A flow or diagram in FigJam | `mapping-flows-and-ia` |

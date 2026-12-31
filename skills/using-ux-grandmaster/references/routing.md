@@ -33,8 +33,9 @@ Look at every file, link and paste first. The input often decides the route bett
 |---|---|
 | "Design a …" with no context | `framing-design-problems` → `writing-design-briefs` → `diverging-concepts` → design skills → verify |
 | "Build the … screen" with users and goal given | `designing-with-design-systems` + `designing-in-code` + `designing-all-states` + `writing-ux-copy` → `refining-generated-designs` → `critiquing-designs` → `auditing-accessibility` |
-| "Check my app", "is my UI good", "find UX bugs", "polish this" | `reviewing-ux-in-code` → `improving-ui` |
+| "Check my app", "is my UI good", "UX audit", "find UX bugs", "polish this" | `reviewing-ux-in-code` → `improving-ui` |
 | "Review", "critique", "feedback on this design", "heuristic evaluation" | `critiquing-designs` (+ `following-platform-guidelines` when a platform is known) |
+| "Is this the right pattern", "tabs or a dropdown", "modal or page" | `critiquing-designs` (`following-platform-guidelines` when a platform is named, `mapping-flows-and-ia` for menus and navigation) |
 | "Is this accessible", "WCAG", "a11y", "can people read this color" | `auditing-accessibility` |
 | "Is it ready", "can I ship this", "is it done" | `verifying-before-handoff` |
 | "Looks off", "looks dated", "make it look better or more modern" | `improving-ui` |

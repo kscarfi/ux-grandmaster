@@ -59,7 +59,9 @@ For anything beyond a small change, or when you wrote the code yourself, pass th
 
 ## 7. Report
 
-Lead with the few issues that matter most. Developers act on short lists.
+When the user names a file for the review, save it at that path in the working directory, not next to the code you read.
+
+Open with the verdict in one or two sentences: how good the app, screen or change is, and whether something must be fixed before it ships. When nothing is Critical or High, say plainly that what you checked is in good shape, and do not raise a severity to fill the list. Then lead with the few issues that matter most: developers act on short lists.
 
 > **Top fixes**
 > 1. **[High] Payment errors show raw API messages** (`src/checkout/Pay.tsx:88`). Users see "TypeError: failed to fetch" and do not know what to do. Principle: Nielsen heuristic 9. Fix: map errors to plain messages with a retry; log the detail.
@@ -70,9 +72,10 @@ Then the full table:
 |---|---|---|---|---|---|
 
 - Severity follows `critiquing-designs` (Critical, High, Medium, Low). Map tool levels before judging: axe critical and serious start at High, moderate at Medium, minor at Low; `uxg scan` high, medium and low keep their names. Raise a finding to Critical only when it blocks the main task, risks money, data or safety, or fails WCAG AA on a core flow.
-- "Where" is `file:line`, or the screen and element when found visually.
+- "Where" is `file:line`, or the screen and element when found visually. Count lines within that one file: `cat -n a b` numbers both files as one. When your number differs from the scan's, open the file before you call the scan wrong.
 - Cite the source: a WCAG criterion, a Nielsen heuristic, a platform guideline page, or a named principle. See [references/authorities.md](references/authorities.md).
 - Separate standards (WCAG, platform requirements) from recommendations.
+- A finding that is true only if something you cannot see works a certain way (the server, a page you were not given) is a question for the team: list it after the table, without a severity. What this code shows, such as a response that is never checked, stays a finding.
 - Add **quick wins**: fixes under an hour with visible impact, such as labels, empty states, error copy and focus styles.
 
 ## 8. Offer to fix
