@@ -80,4 +80,5 @@ Every skill states what to do when subagents, hooks or MCP tools are missing.
 
 ## Open questions
 
-- **Screenshots inside evals:** the eval sandbox hides the home folder, where the browser runtime lives. Cases that need `uxg screenshot` or `uxg axe` need the runtime reachable from inside the sandbox.
+- **A browser inside evals:** `uxg screenshot` and `uxg axe` still cannot run in an eval. `EVAL_UX_GRANDMASTER_HOME` (1.3.0) makes a runtime outside the home folder reachable, and both packages are found. But in Claude Code 2.1.358 shell commands in an eval run on a read-only file system, and Chromium needs a folder to write to (tried 2026-12-31). Until that changes, the browser commands are tested by `scripts/test/browser-cli.test.mjs`, and eval graders accept a report that says the page was not rendered.
+- **Three cases for each core skill:** every skill has one, the framing and trigger cases have more.

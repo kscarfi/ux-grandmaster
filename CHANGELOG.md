@@ -12,7 +12,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 - **`uxg funnel --time` missed users.** It kept only the first time of each step, so a person who did a later step early and then completed all steps in order was dropped. It now looks for each step after the one before it.
 - **`uxg decision add` could give a number twice** after a decision was deleted. It continues from the highest number.
 - `uxg axe` refuses a theme it does not know instead of testing the wrong one, and `uxg scan --fail-on` ends with an error code for CI.
-- **Install size in Claude Code: 522 MB to 1.1 MB.** Claude Code installs the packages of a lockfile in the plugin's root, development ones too. They moved to `dev/`.
+- **Install size in Claude Code: 522 MB to 4 MB on disk.** Claude Code installs the packages of a lockfile in the plugin's root, development ones too. They moved to `dev/`.
 - **The session note did not arrive without Node.js.** The hook prints a file now. It also runs when a session is resumed, and tells the agent which design library folder the user chose; that setting had no effect before.
 - **GitHub Copilot CLI** never got the session note, and showed the last seven skills, the router among them, without a description. An always-on rule carries the note, and all descriptions are short enough to fit.
 - **Codex** shows skill names only, so nothing told it when to use them. A session hook carries the note (Codex asks once whether to trust it).

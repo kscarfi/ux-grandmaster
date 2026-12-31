@@ -131,7 +131,7 @@ if (!has("claude")) {
   if (plain.some((r) => r.status !== 0) || !plain[0].stdout.includes("UX Grandmaster is installed")) problems.push("the session hook does not print the note");
   if (plain[1].stdout) problems.push("the library note is printed without a library");
   if (!shell({ CLAUDE_PLUGIN_OPTION_LIBRARY_PATH: "/tmp/My Books" })[1].stdout.includes("/tmp/My Books")) problems.push("the chosen library folder does not reach the session note");
-  results.push(["Claude Code", problems.length ? "fail" : "pass", problems.length ? problems.join("\n") : `${expectedSkills} skills, 6 commands, 4 agents, 1 hook, ${mb(installed)} on disk`]);
+  results.push(["Claude Code", problems.length ? "fail" : "pass", problems.length ? problems.join("\n") : `${expectedSkills} skills, 6 commands, 4 agents, 1 hook, ${mb(installed)} of files`]);
 }
 
 rmSync(work, { recursive: true, force: true });
