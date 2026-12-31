@@ -41,7 +41,9 @@ function reportOn(files) {
   });
   const report = { unread: [], notFollowed: [], noTokens: [] };
   loadThemes(list, report);
-  for (const key of Object.keys(report)) report[key] = report[key].map((line) => line.replace(dir + "/", ""));
+  // The files under their short names, also where the system writes paths with a backslash.
+  const short = (line) => Object.keys(files).reduce((text, name) => text.replace(join(dir, name), name), line);
+  for (const key of Object.keys(report)) report[key] = report[key].map(short);
   return report;
 }
 

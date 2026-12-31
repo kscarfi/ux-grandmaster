@@ -30,10 +30,12 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ### Scanning code
 
-- **`uxg scan` reads tags and brackets instead of matching text patterns.** On 131 labelled spots that the new rules had not seen, the 1.3.0 rules had a precision of 0.76 and a recall of 0.48; the first run of the new ones had 0.98 and 0.93. The same author wrote the spots and the rules, so expect somewhat less on your code. The rules were corrected after that run, and the labelled files are now regression tests (`scripts/test/corpus/`).
+- **`uxg scan` reads tags and brackets instead of matching text patterns.** On 131 labelled spots that the new rules had not seen, the 1.3.0 rules had a precision of 0.76 and a recall of 0.48; the first run of the new ones had 0.98 and 0.93. The same author wrote the spots and the rules, so this says little about other code. The rules were corrected after that run, and the labelled files, with 382 cases from a reviewer, are now regression tests (`scripts/test/corpus/`).
 - An arrow function, a comparison, a comment or a string in an attribute no longer hides or invents a finding, and an attribute that is dynamic or can come from a spread is no longer reported as missing.
-- It finds more icon buttons without a name, delete handlers without a confirmation and removed focus outlines, also in Vue, Svelte, Angular templates and styled-components, and reads SwiftUI, Jetpack Compose, Flutter and React Native by their brackets.
-- Only source files count against the limit of 20,000 (`--max-files` changes it). A partial scan and a folder without source files are named in the result, and `--fail-on` exits with 2 when nothing could be checked. Before, a folder with many other files gave "0 files scanned" and a success code.
+- It finds more icon buttons without a name, delete handlers without a confirmation (also when they set a busy flag, or end a call chain such as `.from("notes").delete()`), raw error messages in toasts and removed focus outlines, also in Vue, Svelte, Angular templates and styled-components, and reads SwiftUI, Jetpack Compose, Flutter and React Native by their brackets.
+- Only source files count against the limit of 20,000 (`--max-files` changes it). A partial scan and a folder without source files are named in the result, so a folder with many other files no longer gives "0 files scanned" and a success code.
+- **`uxg scan --fail-on` exits with 2 when it found nothing at that level but could not check everything**: no source files, more files than the limit, or a file it cannot read. 1 always means a finding. A CI step on a repository without interface code ended with 0 before and ends with 2 now.
+- The scan time grows evenly with the size of a file, also for one very long modifier chain. On ten open source projects a scan takes 1.4 to 2.0 times as long as in 1.3.0, at most 0.25 seconds more.
 - Folders such as `build`, `dist` and `vendor` are skipped only where they are build output, so `src/pages/vendor` is read.
 
 ### Running

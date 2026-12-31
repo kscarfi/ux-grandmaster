@@ -1,8 +1,10 @@
 # Gitleaks configuration: the default rules, plus one narrow exception.
+# CI pins the gitleaks version, because older ones do not know [[allowlists]].
 [extend]
 useDefault = true
 
 [[allowlists]]
-description = "Made-up Figma file key used in tests; not a credential"
-paths = ['''scripts/test/figma\.test\.mjs''']
-regexes = ['''AbCdEf123456''']
+description = "Made-up Figma file keys used in tests; not credentials"
+condition = "AND"
+paths = ['''^scripts/test/figma\.test\.mjs$''', '''^evals/figma-link-review/samples\.md$''']
+regexes = ['''AbCdEf123456''', '''MainKey12345''']
