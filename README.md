@@ -13,20 +13,17 @@ It is built for everyone who shapes a product with an AI agent:
 
 ## What it does differently
 
-Measured in the eval suite (one run per case, so read these as early signals; full results in [evals/RESULTS.md](evals/RESULTS.md)):
+Measured with Claude Haiku 5.5 as the agent and Claude Sonnet 5.6 as the judge, 3 runs per request (2026-12-31). A score is the share of checks passed:
 
 | Request | Without UX Grandmaster | With UX Grandmaster |
 |---|---|---|
-| "Design a money transfer screen for our banking app" | Built a screen at once, with no questions (Opus 0.17, Haiku 0.50) | Asked who it is for, what job and how success is measured, before designing (1.00 on both) |
-| "Build the transaction history screen" (users and goal given) | List and empty state, no loading or error state (0.40 on Opus and Haiku) | All states designed, without stopping for an interview (1.00 on both) |
-| "What did we learn?" with interview notes attached | Themes, with weaker evidence handling (Opus 0.75) | Insights tied to participants, with confidence and limits (Opus 1.00) |
-| "Make a landing page" | No designed outcome for the waitlist form (Opus 0.80) | Validation, success and error states, through the quality gate (Opus 1.00) |
-| "My 6 designers feel isolated and handoffs are messy" | A long list of good practices (0.50 on Opus and Haiku) | Three owned, measurable changes aimed at the two problems (1.00 on both) |
-| A Figma link and "check it before handoff" | | Read the file through the Figma MCP server, found missing states, labels, fee visibility and system drift, and gave a handoff verdict (1.00 on Opus and Haiku, mocked server) |
-| "Review this visionOS view" | Found the problems, did not cite Apple's guidelines (0.80) | Applied and cited Apple's visionOS guidance (1.00) |
-| "Give me directions", "How should we measure this?" | Haiku 0.67 on each | Haiku 1.00 on each |
+| "Design a money transfer screen for our banking app" | 0.50: built a screen at once, with no questions | 1.00: asked who it is for, what job and how success is measured |
+| "Build the transaction history screen" (users and goal given) | 0.40: the list, with no error state in any run | 0.93: loading, empty and error states designed |
+| "My 6 designers feel isolated and handoffs are messy" | 0.50: a long list of good practices | 1.00: a few owned, measurable changes aimed at the two problems |
+| "Review this visionOS view" | 0.87: found the problems, often without citing Apple's guidelines | 1.00: applied and cited them |
+| "Give me directions" | 0.78: directions often too similar | 0.89: more often distinct in kind |
 
-Where the model already does well, scores stay equal, and UX Grandmaster stays out of the way of backend, coding and one-line tasks.
+No gain on "Make a landing page", "How should we measure this?" and "What did we learn from these interviews?": the model does the first two well on its own, and with or without the plugin a small model still slips small unproven claims into research write-ups. UX Grandmaster stays out of the way of backend, coding and one-line tasks (24 of 24 near misses). Every result, failures included, and the comparison with 1.2.0 are in [evals/RESULTS.md](evals/RESULTS.md).
 
 ## Install
 

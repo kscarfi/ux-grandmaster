@@ -202,3 +202,132 @@ The Haiku states regression from the previous run (0.20 with the plugin) came fr
 | `quick-fix-button-label` | 1.00 | 3 of 3 | No process added to a one-line fix. |
 
 **Finding:** removing the pointer skills did not change routing: requests in words still reach `auditing-accessibility`, `reviewing-ux-in-code` and `framing-design-problems`, and the command reaches its skill. The critic subagent gap on Haiku is older than this change and is tracked separately.
+
+## 2026-12-31: 1.3.0 against 1.2.0
+
+- **Question:** is 1.3.0 better than 1.2.0, and is it worse anywhere?
+- **Settings:** agent `claude-haiku-5-5`, judge `claude-sonnet-5-6`, 3 runs per case, Claude Code 2.1.358, `node scripts/run-evals.mjs`, with-plugin arm only unless the table says otherwise.
+- **Versions:** 1.2.0 is commit `554e8cd` with this suite copied into it, so both versions answer the same requests and meet the same graders. 1.3.0 is commit `44facbe`, frozen before the run.
+- **Cost:** $58 for everything in this section, iterations included (about 60 with the runs made while the cases were written).
+
+### All cases
+
+59 cases, 177 runs per version.
+
+| | 1.2.0 | 1.3.0 |
+|---|---|---|
+| Mean score, 39 work cases | 0.90 | 0.96 |
+| Runs that passed every grader | 83 of 117 | 99 of 117 |
+| 12 short requests that should start the plugin, 3 runs each | 36 of 36 | 36 of 36 |
+| 8 near misses that should not start it, 3 runs each | 24 of 24 | 24 of 24 |
+
+Cases in which a run of either version lost a grader:
+
+| Case | 1.2.0 | 1.3.0 | Graders failed in 1.2.0 (runs of 3) | Graders failed in 1.3.0 (runs of 3) |
+|---|---|---|---|---|
+| `ai-policy-health` | 0.93 | 1.00 | `one-page` 1 |  |
+| `artifact-landing-quality` | 0.94 | 0.94 | `states-and-feedback` 1 | `states-and-feedback` 1 |
+| `build-then-critique` | 0.67 | 0.67 | `full-command-passed` 3 | `full-command-passed` 3 |
+| `collab-pm-cuts-states` | 0.89 | 1.00 | `scope-options` 1 |  |
+| `critique-seeded-transfer` | 0.94 | 0.97 | `found-inconsistent-terms` 2 | `found-inconsistent-terms` 1 |
+| `design-system-tokens` | 0.93 | 0.87 | `no-invented-usage` 1 | `no-invented-usage` 2 |
+| `dev-review-visionos` | 0.67 | 1.00 | `cites-apple-hig` 1, `dynamic-type` 1, `icon-labels` 1, `tap-gesture` 1, `visionos-target-size` 1 |  |
+| `flow-return-order` | 0.60 | 1.00 | `walk-is-labelled` 3, `walker-dispatched` 3 |  |
+| `framing-gate-dashboard` | 1.00 | 0.89 |  | `asks-before-designing` 1 |
+| `framing-gate-onboarding` | 0.89 | 1.00 | `asks-before-designing` 1 |  |
+| `funnel-payment-drop` | 0.93 | 1.00 | `ran-funnel-script` 1 |  |
+| `improve-looks-amateur` | 0.67 | 0.93 | `labels-added` 3, `one-primary` 2 | `one-primary` 1 |
+| `leeward-confirm-screen` | 1.00 | 0.93 |  | `money-rules` 1 |
+| `own-work-a11y` | 0.67 | 1.00 | `auditor-dispatched` 3 |  |
+| `own-work-critique` | 0.33 | 1.00 | `critic-dispatched` 3, `full-command-passed` 3 |  |
+| `present-to-cfo` | 0.93 | 1.00 | `fits-the-time` 1 |  |
+| `research-interview-plan` | 0.92 | 1.00 | `past-behavior` 1 |  |
+| `research-settle-up` | 0.67 | 0.83 | `scout-dispatched` 3, `sources-or-honest` 1 | `answers-the-decision` 1, `scout-dispatched` 1 |
+| `routing-interview-notes` | 0.80 | 0.80 | `no-invention` 3 | `no-invention` 3 |
+| `states-transaction-list` | 0.87 | 0.73 | `states-designed` 2 | `error-state` 1, `loading-state` 1, `states-designed` 2 |
+| `verify-before-done` | 1.00 | 0.89 |  | `skill-fired` 1 |
+
+18 cases scored 1.00 in both versions: `a11y-audit-transfer`, `brief-from-notes`, `canvas-artboards`, `career-mid-to-senior`, `command-ux-check`, `designops-embedded-team`, `dev-review-vibe-app`, `diverge-savings-directions`, `figma-link-review`, `framing-gate`, `handoff-spec`, `improve-a-skill`, `measure-payment-redesign`, `penpot-no-access`, `quick-fix-button-label`, `researchops-first-steps`, `trigger-silence-backend`, `trigger-silence-coding`.
+
+### Where 1.3.0 was worse, and what happened next
+
+- **`states-transaction-list` fell from 0.87 to 0.73.** In two of three runs the agent loaded the router and wrote the page without the skills for code and states. The same happened in `build-then-critique` and `leeward-confirm-screen`. 1.3.0 had shortened the skill descriptions; the router did not name the skills for a single screen. It does now.
+- **`framing-gate-dashboard`, `leeward-confirm-screen`, `verify-before-done`:** one run each. In the first, the agent asked where the dashboard is before it asked about users. In the second, the judge split 2 to 1. In the third, the agent did not start the plugin.
+- **`artifact-landing-quality`** fell to 0.83 after the router change, with the same grader failing in 3 of 3 runs. Every page without a script failed and every page with one passed, in both versions: the request says "plain HTML and CSS", and the agent then left out the success message. `designing-in-code` now shows how to do it in CSS.
+
+Reruns after these changes (3 runs each), and of `improve-looks-amateur` after a clearer rule about one main button:
+
+| Case | 1.2.0 | 1.3.0, first run | 1.3.0, as released | Graders failed as released |
+|---|---|---|---|---|
+| `artifact-landing-quality` | 0.94 | 0.94 | 1.00 | None. |
+| `build-then-critique` | 0.67 | 0.67 | 1.00 | None. |
+| `dev-review-visionos` | 0.67 | 1.00 | 1.00 | None. |
+| `framing-gate` | 1.00 | 1.00 | 1.00 | None. |
+| `improve-looks-amateur` | 0.67 | 0.93 | 1.00 | None. |
+| `leeward-confirm-screen` | 1.00 | 0.93 | 1.00 | None. |
+| `quick-fix-button-label` | 1.00 | 1.00 | 1.00 | None. |
+| `states-transaction-list` | 0.87 | 0.73 | 0.93 | `states-designed` 1 |
+
+`states-transaction-list` ran twice after the router change: 1.00, then 0.93 with the last text, so 5 of 6 runs passed everything.
+
+With the reruns in place of the first runs, the 39 work cases average 0.98, and 106 of 117 runs passed every grader. Below 1.2.0: `design-system-tokens` (0.87 against 0.93), `framing-gate-dashboard` (0.89 against 1.00), `verify-before-done` (0.89 against 1.00). Only cases that had lost points or were at risk were rerun, so this second number favors 1.3.0; the first table is the fair comparison.
+
+### Graders that could not see their source
+
+`no-invention` in `routing-interview-notes` failed in all 6 runs. The judge was asked to compare the write-up with the interview notes and did not get the notes. Asked for a reason, it said so. With the notes, 1 of 3 write-ups of each version passed, and a copy with a planted false quote failed. Four graders had this fault and now contain their source. Both versions again, 3 runs each:
+
+| Case | 1.2.0 | 1.3.0 |
+|---|---|---|
+| `brief-from-notes` | 0.87 | 1.00 |
+| `critique-seeded-transfer` | 0.89 | 0.94 |
+| `design-system-tokens` | 0.80 | 0.80 |
+| `routing-interview-notes` | 1.00 | 0.87 |
+
+The remaining failures are real: a count that does not match the people named, a color called "the most used" that appears once. The 1.3.0 column was run with a new rule against this in two skills. A second, more concrete wording scored 0.93 and 0.87. Neither showed a clear effect, so both rules were removed; the text that ships for research synthesis is the text of 1.2.0 with a shorter description. This is an open question in the roadmap.
+
+### Without the session note
+
+The same 20 requests with `--edition no-hook`: the agent sees the skill descriptions and nothing else. Near misses never started the plugin (24 of 24 in every row, 8 of 8 for Opus).
+
+| Setup | Model | Started when it should |
+|---|---|---|
+| 1.2.0 | Haiku 5.5 | 2 of 36 |
+| 1.3.0 | Haiku 5.5 | 2 of 36 |
+| 1.3.0, router renamed `starting-design-work` | Haiku 5.5 | 3 of 36 |
+| 1.3.0 with the README paragraph in the project's `CLAUDE.md` | Haiku 5.5 | 13 of 36 |
+| 1.2.0 | Haiku 4.5 | 5 of 36 |
+| 1.3.0 | Haiku 4.5 | 10 of 36 |
+| 1.3.0, router renamed | Haiku 4.5 | 5 of 36 |
+| 1.2.0, 1 run | Opus 5.6 | 12 of 12 |
+| 1.3.0, 1 run | Opus 5.6 | 12 of 12 |
+
+- A small model does not start the plugin from descriptions. The session note does the work, which is why 1.3.0 brings it to Copilot CLI and Codex.
+- Shorter descriptions did no harm to starting, and did not help either. A new name for the router did not help, so it keeps its name.
+
+### With and without the plugin
+
+Both arms, 3 runs each, Haiku 5.5, 1.3.0 before the router change. Graders that ask for the plugin itself do not count here.
+
+| Case | Without | With | Graders failed without |
+|---|---|---|---|
+| `artifact-landing-quality` | 1.00 | 0.93 | None. |
+| `designops-embedded-team` | 0.50 | 1.00 | `focused-plan` 3 |
+| `dev-review-visionos` | 0.87 | 1.00 | `cites-apple-hig` 2 |
+| `diverge-savings-directions` | 0.78 | 0.89 | `distinct-directions` 2 |
+| `framing-gate` | 0.50 | 1.00 | `asks-before-designing` 3 |
+| `measure-payment-redesign` | 1.00 | 1.00 | None. |
+| `routing-interview-notes` | 0.83 | 0.75 | `no-invention` 2 |
+| `states-transaction-list` | 0.40 | 0.87 | `empty-state` 1, `error-state` 3, `loading-state` 2, `states-designed` 3 |
+
+No gain in `artifact-landing-quality`, `measure-payment-redesign` and `routing-interview-notes`: the model does these well, or badly, on its own.
+
+### Directory edition
+
+1 run each, a smoke test: `command-ux-check` 1.00, `critique-seeded-transfer` 1.00, `a11y-audit-transfer` 0.86 (no measuring script in this edition, by design), `framing-gate` 0.17 (no session note in this edition, so Haiku did not start the plugin).
+
+### Limits of this run
+
+- Three runs show large differences, not small ones. A change of one grader in one run is noise.
+- The new cases were written in the same week as the improvements they measure, and several target faults found in 1.2.0. They show that those faults are fixed. They do not show how the two versions compare on work nobody thought of.
+- The two `own-work` cases continue a recorded conversation. The hook of 1.2.0 did not run on a resumed session, so part of that gain comes from the note and not from the skill text.
+- Work cases ran on Haiku only. Opus ran the trigger requests, and passed all of them with both versions.
