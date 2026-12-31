@@ -49,5 +49,6 @@ Personas, journey maps and jobs-to-be-done statements are useful only when built
 
 - Synthetic data is not research. If some input was generated (AI personas, simulated interviews), label it and keep it out of the evidence counts.
 - Do not let the loudest participant become the whole story.
+- Before you deliver, read every sentence against the raw material once more. A cause, a need or a number that nobody stated is your interpretation: write "may", "we think" or "to check", or take it out. Watch the **because** and **so** parts of the insights and the "Opportunities": "calls support twice a month" does not say that they want a chat window.
 
 Then continue to `writing-design-briefs`.

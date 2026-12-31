@@ -53,6 +53,12 @@ Cases with the tag `dispatch` check that the right subagent starts. `own-work-cr
 
 20 short requests with the tag `trigger-set`, one skill call each. The 12 `trigger-yes-*` cases describe a design need without naming a skill, and most without the word "design". The 8 `trigger-no-*` cases are near misses: a type error in a button, a snapshot update, a CSS class rename, a software design pattern, a database design.
 
+## Writing graders
+
+- A model grader sees only its own text and the file or answer it points to. If it has to compare with a source (notes, a stylesheet, the request), put that source in the grader. Four graders did not, and one of them failed honest work in every run (found 2026-12-31).
+- Look at the trace before you believe a failed grader, and at one passing run before you believe a passing one.
+- Do not copy a fixture's content into a skill to make a case pass.
+
 ## Fixtures
 
 - `fixtures/transfer-screen/index.html`: a transfer screen written for these evals, with seeded problems. The answer key lives only in the graders.
