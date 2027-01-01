@@ -30,7 +30,7 @@ Write the research question and what decision it informs: "How do neobanks let p
 4. **Prefer primary sources:** the product itself, its official docs, the original study or dataset. A blog post about a study is secondary.
 5. **Triangulate key claims.** A claim the design depends on needs at least two independent sources, one of them primary.
 6. **Date everything:** when the source was published or updated, and when you read it. Products change; say so when a source may be out of date.
-7. **Log sources** as you go, in `research/sources.md`: claim, title, link, your summary, primary or secondary, publication date and the date you read it. Before you report, check that no field is missing, that no source is older than 24 months unless you say so, and that each key claim has two sources, one of them primary.
+7. **Log sources** as you go, in one Markdown file named `sources` in the project's `research` folder (create it if it is missing): claim, title, link, your summary, primary or secondary, publication date and the date you read it. Before you report, check that no field is missing, that no source is older than 24 months unless you say so, and that each key claim has two sources, one of them primary.
 8. **Check the user's library** for principles and earlier research: a search of the user's design library.
 
 ## 3. Competitive teardown

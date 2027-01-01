@@ -80,7 +80,7 @@ This edition has no helper scripts. Measure with the tools you have (a short scr
 | axe-core | Automated accessibility checks in a real browser |
 | Screenshots | Renders at several widths, to look at before saying done |
 | Funnel, cohort, A/B test | Funnel conversion, retention, experiment results and sample size |
-| Source log | Research sources in `research/sources.md`, with date and triangulation checks |
+| Source log | Research sources in the Markdown file `sources` in the project's `research` folder, with date and triangulation checks |
 | Decision log | Decisions in `design/decisions.md`, one entry each: title, what was decided, why, the evidence type (research, data, principle, standard, stakeholder or assumption), the source, and what would change it |
 
 ## 7. The user's design library

@@ -14,7 +14,7 @@ Most UX problems are visible in the code before anyone sees the screen: a missin
 
 ## 1. Scope it
 
-Ask at most one question if it is unclear: the whole app, one feature, or the current change (what differs from the main branch)? Default to the current change when there is one, otherwise the main user flows.
+Ask at most one question if it is unclear: the whole app, one feature, or the current change (uncommitted edits, or what this branch adds to the main branch)? Default to the current change when there is one, otherwise the main user flows.
 
 Find out who uses the app and for what, from the project's docs, the code, or one question. "A budgeting app for freelancers" changes what matters.
 

@@ -22,7 +22,7 @@ Guidelines change every year. Read the official page for the topic at hand; do n
 
 How to read them:
 
-- **Apple HIG:** every page has a Markdown version: add a dot and the letters md to the end of the page's address. The normal page is empty without a full browser. Read the page for the component or pattern you are designing.
+- **Apple HIG:** every page has a Markdown version. Read the Markdown version when you can. Read the page for the component or pattern you are designing.
 - **Android and Material:** read the design pages on Android's developer site; Material 3 pages need a full browser to render, so prefer the Android pages or a browser tool for them.
 - **Meta Horizon OS:** start from the Horizon design index for agents on Meta's developer site.
 - **No web access:** use the numbers in the reference file and say they were checked on its date.

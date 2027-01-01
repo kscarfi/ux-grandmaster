@@ -34,7 +34,7 @@ Note any tracking change in the same period: it can fake a result.
 
 ## 3. Choose the method
 
-- **A/B test** when traffic allows and the change can be split. Compute the sample size, do not guess it. For example, to detect a rise from 59% to 62% (3 points, absolute) with a two-sided test at alpha 0.05 and power 0.8, you need about 4,170 users per group.
+- **A/B test** when traffic allows and the change can be split. Compute the sample size, do not guess it. For example, to detect a rise from 59% to 62% (3 points, absolute) with a two-sided test (alpha 5%, power 80%), you need about 4,170 users per group.
 
   State the baseline, the minimum detectable effect (absolute or relative), alpha and power. For an uneven split, add the control group's share. Translate the result into duration from real daily traffic, rounded up to whole weeks.
 - **Before and after** when a test is impossible. Compare equal periods, watch for seasonality and other launches, and say that the evidence is weaker.

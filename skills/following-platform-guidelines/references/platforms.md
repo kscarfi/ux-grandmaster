@@ -4,7 +4,7 @@ Checked on 2026-11-20. Numbers are quoted from the official page named next to t
 
 ## Apple
 
-Entry point: the Human Interface Guidelines on Apple's developer site. Each page has a Markdown version: add a dot and the letters md to the end of its address.
+Entry point: the Human Interface Guidelines on Apple's developer site. Each page has a Markdown version.
 
 Pages to read on the official site, by name:
 
