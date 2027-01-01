@@ -6,7 +6,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ### Fixed
 
-- The Claude directory refused 1.3.1 for two code blocks that the published 1.2.0 has too. The directory edition now writes them as text, and its build fails on code blocks, indented code, tags, code that looks like an address, and changed lines that name a file. Sentences that still spoke of commands this edition does not have now say what to do instead: the sample size example, the sample ratio rule and the source log.
+- The Claude directory refused 1.3.1 three times, first for two code blocks that the published 1.2.0 has too, and accepted it on 2027-01-01. The directory edition now writes them as text, and its build fails on code blocks, indented code, tags, code that looks like an address, and changed lines that name a file. Sentences that still spoke of commands this edition does not have now say what to do instead: the sample size example, the sample ratio rule and the source log.
 - The reference to the walk in `mapping-flows-and-ia` named a step; it is section 4.
 
 ## [1.3.1] - 2026-12-31

@@ -1,6 +1,6 @@
 {
-  "version": "1.2.0",
-  "commit": "9e2dac20ea1c2239f76dd607c5dd2d926975a065",
+  "version": "1.3.1",
+  "commit": "5e9fb8e43b3b081e5ff32c79e6b51fd85c74d865",
   "lines": {
     ".claude-plugin/plugin.json": [
       "    \"url\": \"https://kscarfi.com\"",
@@ -37,9 +37,6 @@
     "skills/measuring-design-impact/SKILL.md": [
       "A short plan: hypothesis, metrics with definitions, events, method, sample size and duration, decision rule (\"ship if the primary improves and no guardrail worsens beyond X\"), and a review date. Save it in the project, for example `design/measurement-plan.md`."
     ],
-    "skills/preparing-handoff/SKILL.md": [
-      "Save as `design/handoff/<screen>.md`, or in the team's ticket or docs system. Link decisions from `design/decisions.md` that a developer might question."
-    ],
     "skills/refining-generated-designs/SKILL.md": [
       "- [ ] None of the patterns in [taste.md](references/taste.md): no default gradients, glass cards, emoji icons, three identical feature cards, fake device chrome, hype copy."
     ],
@@ -53,9 +50,6 @@
       "7. **Avoid AI design tropes.** See [references/taste.md](references/taste.md).",
       "| Decision log | Decisions in `design/decisions.md` |",
       "Read [references/claude-code.md](references/claude-code.md) once per session for subagents, questions and short commands."
-    ],
-    "skills/verifying-before-handoff/SKILL.md": [
-      "- [ ] Decisions are logged in `design/decisions.md`."
     ],
     "skills/writing-design-briefs/SKILL.md": [
       "Show the brief in short parts (problem and users first, then success and scope, then the rest) and ask for corrections after each. Revise until the user approves it. Save the approved version as `design/brief.md`."
