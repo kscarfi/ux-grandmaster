@@ -33,7 +33,7 @@ Open every screenshot and check, one by one:
 
 - [ ] `critiquing-designs` ran on this version, with no open Critical issues and High issues fixed or deferred with the user's agreement.
 - [ ] `auditing-accessibility` ran on this version and found no AA failure. What it did not test is listed.
-- [ ] For a design you made: its decisions are logged in `design/decisions.md`. A missing log never makes someone else's design not ready.
+- [ ] For a design you made: its decisions are in the decision log (the Markdown file `decisions` in the project's `design` folder). A missing log never makes someone else's design not ready.
 
 If a check fails while you finish your own work, or when you were asked to get the design ready, fix it and repeat from step 1. A critique or an audit still counts for this version when the only changes since then are fixes for what it found: look at each fix and measure it again yourself, and do not start the reviewer a second time. Only a fixed Critical issue needs the critique once more, on the new version. When the message only asks whether it is ready, change nothing, also when you made it and also when a skill from this list says to fix: say what blocks it and offer the fixes. Do not report "done with a few known issues" unless the user agreed to each one.
 

@@ -26,7 +26,9 @@ When you are asked to design, build or improve something and the scale is unclea
 
 ## 2. Route by what you are given and what is asked
 
-Read every attached file, link and paste before deciding. The input often decides the route: a Figma link goes to `designing-in-figma`, transcripts to `synthesizing-research`, a CSV to `analyzing-ux-data`, a repository or diff to `reviewing-ux-in-code`. So do the words: "is it ready", "can I ship this" or "is it done" goes to `verifying-before-handoff`, "looks off" or "make it look better" to `improving-ui`, two colors or "is it accessible" to `auditing-accessibility`, a request for ideas, options or directions for a product, a feature or a screen to `diverging-concepts` (options for a label or a message go to `writing-ux-copy`), where or why people drop off to `analyzing-ux-data`. Many requests need a chain of skills. The full tables are in [references/routing.md](references/routing.md); read it whenever the route is not obvious.
+Read every attached file, link and paste before deciding. The input often decides the route: a Figma link goes to `designing-in-figma`, transcripts to `synthesizing-research`, a CSV to `analyzing-ux-data`, a repository or diff to `reviewing-ux-in-code`. Many requests need a chain of skills. The full tables are in [references/routing.md](references/routing.md); read it whenever the route is not obvious.
+
+The words of the request decide the route too: "is it ready", "can I ship this" or "is it done" goes to `verifying-before-handoff`, "looks off" or "make it look better" to `improving-ui`, two colors or "is it accessible" to `auditing-accessibility`, a request for ideas, options or directions for a product, a feature or a screen to `diverging-concepts` (options for a label or a message go to `writing-ux-copy`), where or why people drop off to `analyzing-ux-data`.
 
 Announce the chain in one line, then follow it in order. **Load each skill in the chain with your skill tool before doing its part.** Naming a skill is not using it: its checklists only apply once it is loaded.
 
@@ -73,6 +75,8 @@ For anything larger than a quick fix, say at the start, in one line, which skill
 
 This edition has no helper scripts. Measure with the tools you have (a short script you write, a browser or design tool check), say how each number was produced, and never state a number you did not measure.
 
+Keep two logs in the project. The source log is one Markdown file named `sources` in the `research` folder. In the decision log, give each decision its own entry: a title, what was decided, why, the evidence type (research, data, principle, standard, stakeholder or assumption), the source, and what would change it.
+
 | Measurement | Use it for |
 |---|---|
 | Code scan | Likely UX and accessibility problems in a codebase, with file and line, plus the platform guidelines that apply |
@@ -80,8 +84,8 @@ This edition has no helper scripts. Measure with the tools you have (a short scr
 | axe-core | Automated accessibility checks in a real browser |
 | Screenshots | Renders at several widths, to look at before saying done |
 | Funnel, cohort, A/B test | Funnel conversion, retention, experiment results and sample size |
-| Source log | Research sources in the Markdown file `sources` in the project's `research` folder, with date and triangulation checks |
-| Decision log | Decisions in `design/decisions.md`, one entry each: title, what was decided, why, the evidence type (research, data, principle, standard, stakeholder or assumption), the source, and what would change it |
+| Source log | Research sources with date and triangulation checks |
+| Decision log | Decisions in `design/decisions.md` |
 
 ## 7. The user's design library
 
