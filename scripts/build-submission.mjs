@@ -246,7 +246,7 @@ This edition has no helper scripts. Measure with the tools you have (a short scr
 | axe-core | Automated accessibility checks in a real browser |
 | Screenshots | Renders at several widths, to look at before saying done |
 | Funnel, cohort, A/B test | Funnel conversion, retention, experiment results and sample size |
-| Source log | Research sources in \`research/sources.md\`, with date and triangulation checks |
+| Source log | Research sources in the Markdown file \`sources\` in the project's \`research\` folder, with date and triangulation checks |
 | Decision log | Decisions in \`design/decisions.md\`, one entry each: title, what was decided, why, the evidence type (research, data, principle, standard, stakeholder or assumption), the source, and what would change it |
 
 `;
@@ -405,7 +405,7 @@ function plainPhrases() {
   [" (`uxg setup --check`)", ""],
   // measuring-design-impact
   // 4,168 is the output of this command. With other numbers the pattern does not match, and the build stops at the code block.
-  [/:\n\n\s*```bash\n\s*uxg ab-test --plan --baseline 0\.59 --mde 0\.03\n\s*```/, ". For example, to detect a rise from 59% to 62% (3 points, absolute) with a two-sided test at alpha 0.05 and power 0.8, you need about 4,170 users per group."],
+  [/:\n\n\s*```bash\n\s*uxg ab-test --plan --baseline 0\.59 --mde 0\.03\n\s*```/, ". For example, to detect a rise from 59% to 62% (3 points, absolute) with a two-sided test (alpha 5%, power 80%), you need about 4,170 users per group."],
   // Code blocks. The check refused 40097dc for the two below, also without a command in them.
   [/```\n(FRAME →[^\n]*)\n```/, "**$1**"],
   [/Mermaid works in most places:\n\n```mermaid\nflowchart TD\n {2}A\[Home\][\s\S]*?\n```/, mermaidInWords()],
@@ -432,8 +432,8 @@ function plainPhrases() {
 // The build fails when one of these no longer finds its sentence.
 function finishingPhrases() {
   return [
-  ["the current change (`git diff`)?", "the current change (what differs from the main branch)?"],
-  ["(`git diff` against the main branch)", "(what differs from the main branch)"],
+  ["the current change (`git diff`)?", "the current change (uncommitted edits, or what this branch adds to the main branch)?"],
+  ["(`git diff` against the main branch)", "(uncommitted edits, or what this branch adds to the main branch)"],
   ["types, tests or build setup.", "types, tests or build tooling."],
   ["## 2. Compute with scripts", "## 2. Compute, do not estimate"],
   ["| Question | Command |", "| Question | What to compute |"],
@@ -451,9 +451,7 @@ function finishingPhrases() {
   ["Save as `design/handoff/<screen>.md`, or in", "Save it in `design/handoff/`, one Markdown file per screen, or in"],
   ["Send {amount}", "Send [amount]"],
   ["custom properties, `var(--…)`.", "custom properties, read with the CSS `var` function."],
-  ["every page has a Markdown version. Read the Markdown version when you can.", "every page has a Markdown version: add a dot and the letters md to the end of the page's address. The normal page is empty without a full browser."],
-  ["Apple's developer site. Each page has a Markdown version.", "Apple's developer site. Each page has a Markdown version: add a dot and the letters md to the end of its address."],
-  ["as you go: an entry in the source log (claim, title, your summary, primary or secondary, publication date). Run a check of the source log before reporting.", "as you go, in `research/sources.md`: claim, title, link, your summary, primary or secondary, publication date and the date you read it. Before you report, check that no field is missing, that no source is older than 24 months unless you say so, and that each key claim has two sources, one of them primary."],
+  ["as you go: an entry in the source log (claim, title, your summary, primary or secondary, publication date). Run a check of the source log before reporting.", "as you go, in one Markdown file named `sources` in the project's `research` folder (create it if it is missing): claim, title, link, your summary, primary or secondary, publication date and the date you read it. Before you report, check that no field is missing, that no source is older than 24 months unless you say so, and that each key claim has two sources, one of them primary."],
   ["Screenshots and an axe-core check read web pages only, so", "A browser screenshot and an axe-core check work on web pages only, so"],
   ["- Screenshots at 320, 360, 768 and 1280 px and look at the images.", "- Take screenshots at 320, 360, 768 and 1280 px and look at the images."],
   ["- An axe-core check and a contrast check for new color pairs.", "- Run an axe-core check on the page, and a contrast check on new color pairs."],
@@ -483,6 +481,17 @@ function plainForDirectory(text) {
     rows.trim().split("\n").map((r) => `- ${r.split("|")[1].trim()}`).join("\n") + "\n",
   );
   return t;
+}
+
+// Names with a dot that the published 1.2.0 has. The check reads a name such as "sources.md" as a
+// web address (md is a country's domain), and refuses an update with one the live version lacks.
+// Add a name here only after a version with it is published.
+function publishedDottedNames() {
+  return new Set([
+    "authorities.md", "brief.md", "checklist.md", "claude-code.md", "decisions.md", "measurement-plan.md",
+    "platforms.md", "routing.md", "taste.md", "Pay.tsx",
+    "button.primary.fill", "color.indigo", "fill.surface.raised", "space.lg", "text.default",
+  ]);
 }
 
 function directoryRefuses() {
@@ -532,6 +541,13 @@ export function directoryTextFindings(stage) {
       if (what.endsWith("code block") && !rel.endsWith(".md")) continue;
       const m = re.exec(text);
       if (m) found.push(`  ${rel}: ${what} ("${text.slice(Math.max(0, m.index - 30), m.index + 40).replace(/\n/g, " ")}")`);
+    }
+    if (rel !== ".claude-plugin/plugin.json") {
+      const published = publishedDottedNames();
+      const names = new Set([...text.matchAll(/[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)*\.\p{L}[\p{L}\p{N}_-]+/gu)].map((m) => m[0]));
+      for (const name of names) {
+        if (!published.has(name)) found.push(`  ${rel}: a name that reads as a new web address ("${name}")`);
+      }
     }
     if (rel.endsWith(".md")) {
       // Text cut for this edition must not leave a skill or agent that is not in it, or a broken sentence.

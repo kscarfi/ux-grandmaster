@@ -154,6 +154,8 @@ refused("a code block", /improving-ui\/SKILL\.md: code block/, "Like this:\n\n``
 refused("an indented code block", /indented code block/, "Like this:\n\n    Home → Done");
 refused("code that looks like an address", /looks like an address/, "Read `window.top` first.");
 refused("a command of another program", /: shell command \(/, "Look at `git diff` first.");
+refused("a file name the published version does not have", /new web address \("sources\.md"\)/, "Keep them in `research/sources.md`.");
+refused("a sentence with no space after its stop", /new web address \("step\.Then"\)/, "Finish the step.Then go on.");
 refused("a tag", /: tag \(/, 'Use `<form action="#sent">` here.');
 refused("a comment of the build", /build marker/, "<!-- checklist:start -->");
 
