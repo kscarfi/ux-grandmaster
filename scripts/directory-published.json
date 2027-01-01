@@ -1,0 +1,64 @@
+{
+  "version": "1.2.0",
+  "commit": "9e2dac20ea1c2239f76dd607c5dd2d926975a065",
+  "lines": {
+    ".claude-plugin/plugin.json": [
+      "    \"url\": \"https://kscarfi.com\"",
+      "  \"homepage\": \"https://github.com/kscarfi/ux-grandmaster\",",
+      "  \"repository\": \"https://github.com/kscarfi/ux-grandmaster\",",
+      "  \"icon\": \"./assets/icon.png\",",
+      "  \"documentationUrl\": \"https://github.com/kscarfi/ux-grandmaster#readme\",",
+      "  \"supportUrl\": \"https://github.com/kscarfi/ux-grandmaster/issues\",",
+      "  \"privacyPolicyUrl\": \"https://kscarfi.github.io/ux-grandmaster/privacy/\",",
+      "  \"termsOfServiceUrl\": \"https://github.com/kscarfi/ux-grandmaster/blob/main/LICENSE\""
+    ],
+    "commands/brief.md": [
+      "Use UX Grandmaster's `framing-design-problems` skill on the request below. When the user confirms the problem statement and the success metric, continue with `writing-design-briefs` and save the approved brief to `design/brief.md`."
+    ],
+    "skills/building-design-systems/SKILL.md": [
+      "| **Primitive** | `color.indigo.600`, `space.4` | Only the semantic layer. |",
+      "| **Semantic** | `text.default`, `fill.surface.raised`, `space.lg` | Components and screens. |",
+      "| **Component** (optional) | `button.primary.fill` | One component. |"
+    ],
+    "skills/critiquing-designs/SKILL.md": [
+      "- **The brief:** who it is for, the job, the success metric (from `design/brief.md` or the framing).",
+      "3. Go through [references/checklist.md](references/checklist.md) in order, section by section, writing down every issue before judging any of them."
+    ],
+    "skills/following-platform-guidelines/SKILL.md": [
+      "Guidelines change every year. Read the official page for the topic at hand; do not rely on memory. [references/platforms.md](references/platforms.md) lists the entry points and the key numbers checked on the date shown there."
+    ],
+    "skills/framing-design-problems/SKILL.md": [
+      "Read what is already available before asking: the request itself, files in the project (briefs, research, analytics, `design/decisions.md`, a design system), and earlier messages. Do not ask for anything you can find.",
+      "Record the confirmed framing in the project, for example `design/brief.md`, so later steps and other agents can read it."
+    ],
+    "skills/improving-ui/SKILL.md": [
+      "Avoid the patterns in [taste.md](references/taste.md)."
+    ],
+    "skills/measuring-design-impact/SKILL.md": [
+      "A short plan: hypothesis, metrics with definitions, events, method, sample size and duration, decision rule (\"ship if the primary improves and no guardrail worsens beyond X\"), and a review date. Save it in the project, for example `design/measurement-plan.md`."
+    ],
+    "skills/preparing-handoff/SKILL.md": [
+      "Save as `design/handoff/<screen>.md`, or in the team's ticket or docs system. Link decisions from `design/decisions.md` that a developer might question."
+    ],
+    "skills/refining-generated-designs/SKILL.md": [
+      "- [ ] None of the patterns in [taste.md](references/taste.md): no default gradients, glass cards, emoji icons, three identical feature cards, fake device chrome, hype copy."
+    ],
+    "skills/reviewing-ux-in-code/SKILL.md": [
+      "> 1. **[High] Payment errors show raw API messages** (`src/checkout/Pay.tsx:88`). Users see \"TypeError: failed to fetch\" and do not know what to do. Principle: Nielsen heuristic 9. Fix: map errors to plain messages with a retry; log the detail.",
+      "- Cite the source: a WCAG criterion, a Nielsen heuristic, a platform guideline page, or a named principle. See [references/authorities.md](references/authorities.md)."
+    ],
+    "skills/using-ux-grandmaster/SKILL.md": [
+      "Read every attached file, link and paste before deciding. The input often decides the route: a Figma link goes to `designing-in-figma`, transcripts to `synthesizing-research`, a CSV to `analyzing-ux-data`, a repository or diff to `reviewing-ux-in-code`. Many requests need a chain of skills. The full tables are in [references/routing.md](references/routing.md); read it whenever the route is not obvious.",
+      "1. **Evidence over opinion.** Tie each design decision to research, data, a standard, a platform guideline or a named principle, cited from the strongest source available: see [references/authorities.md](references/authorities.md) (product evidence, WCAG, platform owners, Nielsen Norman Group, Baymard, UK government guidance, research). Log important ones in the decision log. When you have no evidence, say it is an assumption.",
+      "7. **Avoid AI design tropes.** See [references/taste.md](references/taste.md).",
+      "| Decision log | Decisions in `design/decisions.md` |",
+      "Read [references/claude-code.md](references/claude-code.md) once per session for subagents, questions and short commands."
+    ],
+    "skills/verifying-before-handoff/SKILL.md": [
+      "- [ ] Decisions are logged in `design/decisions.md`."
+    ],
+    "skills/writing-design-briefs/SKILL.md": [
+      "Show the brief in short parts (problem and users first, then success and scope, then the rest) and ask for corrections after each. Revise until the user approves it. Save the approved version as `design/brief.md`."
+    ]
+  }
+}

@@ -85,6 +85,16 @@ describe("Claude directory edition", () => {
     for (const word of ["? yes →", "? no →", "confirmed →", "failed →"]) assert.ok(flow.includes(word), word);
   });
 
+  // The portal refused 7dcf866 for five changed lines with names that 1.2.0 has on other lines.
+  test("the lines that name a file are the published ones", () => {
+    const { lines } = JSON.parse(readFileSync(join(ROOT, "scripts", "directory-published.json"), "utf8"));
+    const named = texts(stage).flatMap(({ file, text }) => text.split("\n").filter((l) => /[\w-]\.[A-Za-z][\w-]+/.test(l)).map((l) => ({ file, l })));
+    assert.ok(named.length > 15, `${named.length} lines`);
+    assert.deepEqual(named.filter(({ file, l }) => !lines[file]?.includes(l)), []);
+    const router = readFileSync(join(stage, "skills", "using-ux-grandmaster", "SKILL.md"), "utf8");
+    for (const s of ["The words of the request decide the route too: \"is it ready\"", "drop off to `analyzing-ux-data`.\n", "give each decision its own entry"]) assert.ok(router.includes(s), s);
+  });
+
   test("no marker of the build is left", () => assert.deepEqual(holding(stage, /<!--/), []));
 
   test("no text points to a skill, agent or file that is not there", () => {
@@ -154,8 +164,9 @@ refused("a code block", /improving-ui\/SKILL\.md: code block/, "Like this:\n\n``
 refused("an indented code block", /indented code block/, "Like this:\n\n    Home → Done");
 refused("code that looks like an address", /looks like an address/, "Read `window.top` first.");
 refused("a command of another program", /: shell command \(/, "Look at `git diff` first.");
-refused("a file name the published version does not have", /new web address \("sources\.md"\)/, "Keep them in `research/sources.md`.");
-refused("a sentence with no space after its stop", /new web address \("step\.Then"\)/, "Finish the step.Then go on.");
+refused("a file name the published version does not have", /reads as a web address \("sources\.md"\)/, "Keep them in `research/sources.md`.");
+refused("a sentence with no space after its stop", /reads as a web address \("step\.Then"\)/, "Finish the step.Then go on.");
+refused("a changed line with a file name that is published on another line", /reads as a web address \("taste\.md"\)/, "Read [references/taste.md](references/taste.md) again.");
 refused("a tag", /: tag \(/, 'Use `<form action="#sent">` here.');
 refused("a comment of the build", /build marker/, "<!-- checklist:start -->");
 
