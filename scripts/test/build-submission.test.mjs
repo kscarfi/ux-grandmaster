@@ -73,6 +73,18 @@ describe("Claude directory edition", () => {
     assert.deepEqual(holding(stage, /\bscripts\/|\.mjs\b|Node\.js/), []);
   });
 
+  // The portal refused 40097dc for the blocks in these two skills.
+  test("code blocks are written as text, with everything they say", () => {
+    assert.deepEqual(holding(stage, /^[ \t]*(?:```|~~~)/m), []);
+    const read = (name) => readFileSync(join(stage, "skills", name, "SKILL.md"), "utf8");
+    const source = (name) => readFileSync(join(ROOT, "skills", name, "SKILL.md"), "utf8");
+    assert.ok(read("using-ux-grandmaster").includes(/```\n(FRAME[^\n]*)\n```/.exec(source("using-ux-grandmaster"))[1]));
+    const chart = /```mermaid\n([\s\S]*?)```/.exec(source("mapping-flows-and-ia"))[1];
+    const flow = read("mapping-flows-and-ia");
+    for (const [, label] of chart.matchAll(/[[{]([^\]}]+)[\]}]/g)) for (const word of label.match(/\w+/g)) assert.ok(flow.includes(word), `${label}: ${word}`);
+    for (const word of ["? yes →", "? no →", "confirmed →", "failed →"]) assert.ok(flow.includes(word), word);
+  });
+
   test("no marker of the build is left", () => assert.deepEqual(holding(stage, /<!--/), []));
 
   test("no text points to a skill, agent or file that is not there", () => {
@@ -138,6 +150,11 @@ refused("a reference to the skill it leaves out", /names a skill this edition do
 refused("a command without plain words for it", /No plain wording for `uxg figma outline/, "Run `uxg figma outline <url>`.");
 refused("an option without plain words for it", /command-line option \(".*--no-such-option/, "Add `--no-such-option <x>`.");
 refused("a web address", /web address/, "See https://example.com/page for more.");
+refused("a code block", /improving-ui\/SKILL\.md: code block/, "Like this:\n\n```\nHome → Done\n```");
+refused("an indented code block", /indented code block/, "Like this:\n\n    Home → Done");
+refused("code that looks like an address", /looks like an address/, "Read `window.top` first.");
+refused("a command of another program", /: shell command \(/, "Look at `git diff` first.");
+refused("a tag", /: tag \(/, 'Use `<form action="#sent">` here.');
 refused("a comment of the build", /build marker/, "<!-- checklist:start -->");
 
 test("a refused directory build leaves no stamp that vouches for it", () => {

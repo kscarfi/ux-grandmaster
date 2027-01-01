@@ -2,6 +2,15 @@
 
 A public record of how UX Grandmaster is built: the decisions, and every mistake the AI builder made with how it was caught. Newest entries at the top.
 
+## 2027-01-01
+
+### AI mistakes
+
+| # | Mistake | How it was caught | Fix |
+|---|---|---|---|
+| 51 | Called 1.3.1 released when `main`, the tag and the GitHub release were done. The `claude-directory` branch, which the Claude directory reads, still held 1.2.0. | Kemal pressed "Submit latest version" and the portal found nothing new. | The branch now has 1.3.1, and the submission checklist names it as a step of every release. |
+| 52 | Took for granted that text of a kind that was published once stays accepted. The portal refused 1.3.1 for two code blocks that 1.2.0 has too. The build looked only for what earlier refusals had named. | The portal's automatic policy check. | The build covers every kind the portal's message names and fails on them. Two independent readers went through the edition before it was pushed again. |
+
 ## 2026-12-31
 
 ### Decisions (1.3.1)

@@ -70,4 +70,4 @@ This step is part of the work, not an extra. When the flow is written down, star
 
 ## 5. Gate
 
-The flow has a short list of where a first-time user may get stuck, taken from the walk in step 4. No list means the walk did not happen: go back and do it. Then the user agrees on the flow before screens are designed. Then use `diverging-concepts` or go straight to the design skills, designing one screen per step and every state from `designing-all-states`.
+The flow has a short list of where a first-time user may get stuck, taken from the walk in section 4. No list means the walk did not happen: go back and do it. Then the user agrees on the flow before screens are designed. Then use `diverging-concepts` or go straight to the design skills, designing one screen per step and every state from `designing-all-states`.
