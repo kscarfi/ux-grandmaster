@@ -44,7 +44,7 @@ Look at every file, link and paste first. The input often decides the route bett
 | "Research …", "how do competitors …", "interview guide", "usability test plan", "survey" | `researching-users-and-markets` → `synthesizing-research` |
 | "Give me ideas", "options", "directions" | `diverging-concepts` |
 | "User flow", "IA", "navigation", "journey map" | `mapping-flows-and-ia` |
-| "Where will users get stuck", "walk through this flow" | `mapping-flows-and-ia` (step 4: the `usability-walker` subagent) |
+| "Where will users get stuck", "walk through this flow" | `mapping-flows-and-ia` (section 4: the `usability-walker` subagent) |
 | "What should this button say", "error message" | `writing-ux-copy` |
 | "Our design system …", "tokens", "dark mode" | `designing-with-design-systems` or `building-design-systems` |
 | "For iPhone / iPad / Mac / Android / Vision Pro / Android XR / Quest / watch / TV / car", "should feel native", Flutter, React Native | `following-platform-guidelines` + the design or review skills |

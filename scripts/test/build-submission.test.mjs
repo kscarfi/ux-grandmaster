@@ -73,6 +73,28 @@ describe("Claude directory edition", () => {
     assert.deepEqual(holding(stage, /\bscripts\/|\.mjs\b|Node\.js/), []);
   });
 
+  // The portal refused 40097dc for the blocks in these two skills.
+  test("code blocks are written as text, with everything they say", () => {
+    assert.deepEqual(holding(stage, /^[ \t]*(?:```|~~~)/m), []);
+    const read = (name) => readFileSync(join(stage, "skills", name, "SKILL.md"), "utf8");
+    const source = (name) => readFileSync(join(ROOT, "skills", name, "SKILL.md"), "utf8");
+    assert.ok(read("using-ux-grandmaster").includes(/```\n(FRAME[^\n]*)\n```/.exec(source("using-ux-grandmaster"))[1]));
+    const chart = /```mermaid\n([\s\S]*?)```/.exec(source("mapping-flows-and-ia"))[1];
+    const flow = read("mapping-flows-and-ia");
+    for (const [, label] of chart.matchAll(/[[{]([^\]}]+)[\]}]/g)) for (const word of label.match(/\w+/g)) assert.ok(flow.includes(word), `${label}: ${word}`);
+    for (const word of ["? yes →", "? no →", "confirmed →", "failed →"]) assert.ok(flow.includes(word), word);
+  });
+
+  // The portal refused 7dcf866 for five changed lines with names that 1.2.0 has on other lines.
+  test("the lines that name a file are the published ones", () => {
+    const { lines } = JSON.parse(readFileSync(join(ROOT, "scripts", "directory-published.json"), "utf8"));
+    const named = texts(stage).flatMap(({ file, text }) => text.split("\n").filter((l) => /[\w-]\.[A-Za-z][\w-]+/.test(l)).map((l) => ({ file, l })));
+    assert.ok(named.length > 15, `${named.length} lines`);
+    assert.deepEqual(named.filter(({ file, l }) => !lines[file]?.includes(l)), []);
+    const router = readFileSync(join(stage, "skills", "using-ux-grandmaster", "SKILL.md"), "utf8");
+    for (const s of ["The words of the request decide the route too: \"is it ready\"", "drop off to `analyzing-ux-data`.\n", "give each decision its own entry"]) assert.ok(router.includes(s), s);
+  });
+
   test("no marker of the build is left", () => assert.deepEqual(holding(stage, /<!--/), []));
 
   test("no text points to a skill, agent or file that is not there", () => {
@@ -138,6 +160,14 @@ refused("a reference to the skill it leaves out", /names a skill this edition do
 refused("a command without plain words for it", /No plain wording for `uxg figma outline/, "Run `uxg figma outline <url>`.");
 refused("an option without plain words for it", /command-line option \(".*--no-such-option/, "Add `--no-such-option <x>`.");
 refused("a web address", /web address/, "See https://example.com/page for more.");
+refused("a code block", /improving-ui\/SKILL\.md: code block/, "Like this:\n\n```\nHome → Done\n```");
+refused("an indented code block", /indented code block/, "Like this:\n\n    Home → Done");
+refused("code that looks like an address", /looks like an address/, "Read `window.top` first.");
+refused("a command of another program", /: shell command \(/, "Look at `git diff` first.");
+refused("a file name the published version does not have", /reads as a web address \("sources\.md"\)/, "Keep them in `research/sources.md`.");
+refused("a sentence with no space after its stop", /reads as a web address \("step\.Then"\)/, "Finish the step.Then go on.");
+refused("a changed line with a file name that is published on another line", /reads as a web address \("taste\.md"\)/, "Read [references/taste.md](references/taste.md) again.");
+refused("a tag", /: tag \(/, 'Use `<form action="#sent">` here.');
 refused("a comment of the build", /build marker/, "<!-- checklist:start -->");
 
 test("a refused directory build leaves no stamp that vouches for it", () => {

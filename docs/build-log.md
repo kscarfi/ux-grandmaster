@@ -2,6 +2,17 @@
 
 A public record of how UX Grandmaster is built: the decisions, and every mistake the AI builder made with how it was caught. Newest entries at the top.
 
+## 2027-01-01
+
+### AI mistakes
+
+| # | Mistake | How it was caught | Fix |
+|---|---|---|---|
+| 51 | Called 1.3.1 released when `main`, the tag and the GitHub release were done. The `claude-directory` branch, which the Claude directory reads, still held 1.2.0. | Kemal pressed "Submit latest version" and the portal found nothing new. | The branch now has 1.3.1, and the submission checklist names it as a step of every release. |
+| 52 | Took for granted that text of a kind that was published once stays accepted. The portal refused 1.3.1 for two code blocks that 1.2.0 has too. The build looked only for what earlier refusals had named. | The portal's automatic policy check. | The build covers every kind the portal's message names and fails on them. Two independent readers went through the edition before it was pushed again. |
+| 53 | The fix for row 52 added the file name `research/sources.md` to two skills, and the portal refused 1.3.1 a second time, for a new web address. The December refusals had already shown that `.md` can count as a domain. The two readers had checked the text before this change, and nobody checked it after. | The portal's automatic policy check. | The name is gone, and so is a sentence of the same fix that told how to build an address in words: that reads as a way around the check. Rule: the last check comes after the last change. |
+| 54 | Took that file name for the whole cause, because it was the only new one, and pushed. The portal refused a third time for the same reason. The comparison had looked at names in the whole plugin and not at the changed lines: five of 379 named a file. | The portal's automatic policy check. A web search then found two other plugins with the same refusal; one had traced it to changed lines. | Those lines are back to their published wording or name no file, and the build compares line by line. The next version (`5e9fb8e`) was accepted. It also had two smaller precautions, and the portal does not name the text, so the cause is well supported but not proven. Rule: search for the message before the first guess, not after the second. |
+
 ## 2026-12-31
 
 ### Decisions (1.3.1)

@@ -20,12 +20,22 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 // Comments that build-platforms.mjs uses to copy a block. No agent needs to read them.
 const SHARED_MARKER = /<!-- \/?shared:[\w-]+ -->\n/g;
 const target = process.argv[2];
+// See changedLinesWithNames().
+const NAME_WITH_DOT = /[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)*\.\p{L}[\p{L}\p{N}_-]+/u;
+const PUBLISHED = join(ROOT, "scripts", "directory-published.json");
+// The rewordings of finishingPhrases() that found their sentence in this build.
+const finished = new Set();
+
 if (target === "claude-directory") {
   await buildClaudeDirectory();
   process.exit(0);
 }
+if (target === "claude-directory-published" && process.argv[3]) {
+  recordPublished(process.argv[3]);
+  process.exit(0);
+}
 if (target !== "openai") {
-  console.error("Usage: node scripts/build-submission.mjs openai|claude-directory");
+  console.error("Usage: node scripts/build-submission.mjs openai|claude-directory|claude-directory-published <commit>");
   process.exit(2);
 }
 
@@ -131,6 +141,8 @@ async function buildClaudeDirectory() {
     writeFileSync(
       file,
       readFileSync(file, "utf8")
+        // "tools:" straight after a full stop can read as an address, when a check joins the lines.
+        .replace(/^(description: [^\n]*\n)(tools: [^\n]*\n)/m, "$2$1")
         .replace(RUN_NOTE, EDITION_NOTE)
         .replace(/and the uxg command/g, "and the design system, if any")
         .replace(/<!-- checklist:(?:start|end)[^\n]*-->\n\n?/g, "")
@@ -187,7 +199,10 @@ async function buildClaudeDirectory() {
     if (!file.endsWith(".md") || file === join(stage, "README.md")) continue;
     writeFileSync(file, plainForDirectory(readFileSync(file, "utf8")));
   }
-  const findings = directoryTextFindings(stage);
+  const findings = [
+    ...directoryTextFindings(stage),
+    ...finishingPhrases().filter(([from]) => !finished.has(String(from))).map(([from]) => `  no text holds this sentence any more, so its rewording does nothing ("${String(from).slice(0, 70)}")`),
+  ];
   if (findings.length) {
     console.error(`Text the directory's policy check refuses:\n${findings.join("\n")}`);
     process.exit(1);
@@ -232,6 +247,8 @@ function measuringSection() {
   return `## 6. Measuring
 
 This edition has no helper scripts. Measure with the tools you have (a short script you write, a browser or design tool check), say how each number was produced, and never state a number you did not measure.
+
+Keep two logs in the project. The source log is one Markdown file named \`sources\` in the \`research\` folder. In the decision log, give each decision its own entry: a title, what was decided, why, the evidence type (research, data, principle, standard, stakeholder or assumption), the source, and what would change it.
 
 | Measurement | Use it for |
 |---|---|
@@ -311,6 +328,19 @@ function flagWords() {
   };
 }
 
+// The example flow of mapping-flows-and-ia, without a code block.
+function mermaidInWords() {
+  // Labels without round brackets: Mermaid refuses them in a box without quotes.
+  return `A Mermaid flowchart works in most places: a box for each step, a diamond for each decision, a label on each branch. Give the user the diagram, not a list. This is what the diagram of a money transfer holds, with "Saved recipient?" and "Confirm" as its decisions:
+
+- Home → Choose recipient → Saved recipient?
+- Saved recipient? yes → Enter amount
+- Saved recipient? no → Add IBAN → Enter amount
+- Enter amount → Review: amount, fee, arrival time → Confirm
+- Confirm, confirmed → Sent
+- Confirm, failed → Error: keep details, retry → back to Review`;
+}
+
 function plainPhrases() {
   return [
   [SHARED_MARKER, ""],
@@ -343,7 +373,7 @@ function plainPhrases() {
   [/ \(`uxg decision`\)/g, ""],
   [/ \(`uxg ab-test` checks it\.\)/, ""],
   [/`uxg decision add --evidence-type stakeholder` \(or `research`, `data`, `standard`\)\./, "Log it in the decision log with the evidence type: stakeholder (or research, data, standard)."],
-  [/Check the sample ratio first\. `uxg ab-test [^`]*` stops on a mismatch\./, "Check the sample ratio first, and stop on a mismatch."],
+  [/Check the sample ratio first\. `uxg ab-test [^`]*` stops on a mismatch\./, "Check the sample ratio first, against the split you planned (not always 50/50). On a mismatch, do not read the result until assignment, logging and bot filtering are checked."],
   ["open it with `uxg screenshot` to check it renders", "take screenshots of it to check it renders"],
   [/(?:with|using) `uxg decision(?: add)?(?: [^`]*)?`/g, "in the decision log"],
   [/\bfigma\.com link/g, "Figma link"],
@@ -356,7 +386,7 @@ function plainPhrases() {
   [" (`uxg scan --rules` lists them)", ""],
   [/Check every theme\. One run does that for a CSS file with several themes\. [^|\n]*? \|/, "Check every theme and name it. |"],
   [/: one run covers every theme of a CSS file\. A JSON file counts as one theme, so check the generated CSS or run once for each theme\./, "."],
-  [/Answer these four questions with the command, not with a script of your own\.[^\n]*/, "When the question names a step, give the rates and intervals by segment for that step."],
+  [/Answer these four questions with the command, not with a script of your own\.[^\n]*/, "Give the rates and intervals by segment for the move the question is about: when people leave after step b, that is the move from b to the next step. When no step is named, use the move with the lowest rate."],
   [" (`uxg funnel` notes them)", ""],
   [/For a test that was planned with an uneven split, add [^.\n]*\. /, ""],
   [" For a test planned with an uneven split, pass the same `--split` here too.", ""],
@@ -385,7 +415,15 @@ function plainPhrases() {
   [" (see `using-ux-grandmaster/references/authorities.md`)", " (the authorities list in the `using-ux-grandmaster` skill)"],
   [" (`uxg setup --check`)", ""],
   // measuring-design-impact
-  [/```bash\n(\s*)uxg ab-test --plan --baseline ([\d.]+) --mde ([\d.]+)\n\s*```/, "$1For example: baseline conversion $2, smallest change worth detecting $3."],
+  // 4,168 is the output of this command. With other numbers the pattern does not match, and the build stops at the code block.
+  [/:\n\n\s*```bash\n\s*uxg ab-test --plan --baseline 0\.59 --mde 0\.03\n\s*```/, ". For example, to detect a rise from 59% to 62% (3 points, absolute) with a two-sided test (alpha 5%, power 80%), you need about 4,170 users per group."],
+  // Code blocks. The check refused 40097dc for the two below, also without a command in them.
+  [/```\n(FRAME →[^\n]*)\n```/, "**$1**"],
+  [/Mermaid works in most places:\n\n```mermaid\nflowchart TD\n {2}A\[Home\][\s\S]*?\n```/, mermaidInWords()],
+  // Code that looks like an address (the check names window.top), and a tag.
+  ["`MaterialTheme.typography`", "`typography` of `MaterialTheme`"],
+  ["`Theme.of(context).textTheme`", "`textTheme` of the active `Theme`, read from the `context`"],
+  ['`<form action="#sent">` opens', "a form with the action `#sent` opens"],
   // DESIGN.md reads as a web address (.md is a country domain).
   ["- `DESIGN.md`:", "- A design guide for agents, one Markdown file:"],
   [/`DESIGN\.md`|\ba DESIGN\.md\b|DESIGN\.md/g, "a design guide for agents"],
@@ -397,6 +435,42 @@ function plainPhrases() {
   [/\bURLs?\b/g, "page"],
   // Short commands: Claude Code appends the arguments when the text has no placeholder.
   [/\n\nRequest: \$ARGUMENTS\n?/g, "\n"],
+  ];
+}
+
+// Wording for the finished text: words the check could read as a command, a setting or an
+// install step, and sentences that still speak of a script this edition does not have.
+// The build fails when one of these no longer finds its sentence.
+function finishingPhrases() {
+  return [
+  ["the current change (`git diff`)?", "the current change (uncommitted edits, or what this branch adds to the main branch)?"],
+  ["(`git diff` against the main branch)", "(uncommitted edits, or what this branch adds to the main branch)"],
+  ["types, tests or build setup.", "types, tests or build tooling."],
+  ["## 2. Compute with scripts", "## 2. Compute, do not estimate"],
+  ["| Question | Command |", "| Question | What to compute |"],
+  ["from the script output.", "from the calculation you ran."],
+  ["(the screenshot script reports sideways overflow)", "(look closely at the narrow widths)"],
+  ["Console errors reported by the screenshot script are fixed.", "Errors the browser reports while the page loads are fixed."],
+  ["**The user's library,** if set up:", "**The user's library,** if there is one:"],
+  ["If the user's design library is set up, search it with a search of the user's design library and cite the page.", "If the user has a design library you can search, search it and cite the page."],
+  ["If the user's library is set up, search it", "If the user has a library you can search, search it"],
+  ["the Figma link and node ids.", "the Figma link and the ids of the frames."],
+  ["\"Where\" is `file:line`, or", "\"Where\" is the file and the line number, or"],
+  ["Respecting reduced-motion settings (2.3.3)", "Respecting the reduced-motion preference (2.3.3)"],
+  ["Report the tool, its version and the settings.", "Report the tool, its version and how you ran it."],
+  ["into settings or search", "into a preferences page or search"],
+  ["Save as `design/handoff/<screen>.md`, or in", "Save it in `design/handoff/`, one Markdown file per screen, or in"],
+  // Lines that changed since the published version and name a file (see changedLinesWithNames).
+  ["Link decisions from `design/decisions.md` that", "From the decision log (the Markdown file `decisions` in the project's `design` folder), link those that"],
+  ["its decisions are logged in `design/decisions.md`.", "its decisions are in the decision log (the Markdown file `decisions` in the project's `design` folder)."],
+  ["then [references/checklist.md](references/checklist.md) section by section, then the report", "then this skill's checklist (the `checklist` file in its `references` folder) section by section, then the report"],
+  [/ So do the words: ("is it ready"[^\n]*?\.)( Many requests need a chain of skills\.[^\n]*)\n/, "$2\n\nThe words of the request decide the route too: $1\n"],
+  ["Send {amount}", "Send [amount]"],
+  ["custom properties, `var(--…)`.", "custom properties, read with the CSS `var` function."],
+  ["as you go: an entry in the source log (claim, title, your summary, primary or secondary, publication date). Run a check of the source log before reporting.", "as you go, in one Markdown file named `sources` in the project's `research` folder (create it if it is missing): claim, title, link, your summary, primary or secondary, publication date and the date you read it. Before you report, check that no field is missing, that no source is older than 24 months unless you say so, and that each key claim has two sources, one of them primary."],
+  ["Screenshots and an axe-core check read web pages only, so", "A browser screenshot and an axe-core check work on web pages only, so"],
+  ["- Screenshots at 320, 360, 768 and 1280 px and look at the images.", "- Take screenshots at 320, 360, 768 and 1280 px and look at the images."],
+  ["- An axe-core check and a contrast check for new color pairs.", "- Run an axe-core check on the page, and a contrast check on new color pairs."],
   ];
 }
 
@@ -412,12 +486,46 @@ function plainForDirectory(text) {
     const starts = /^\s*(?:(?:[-*]|\d+\.)\s+(?:\[[ x]\]\s+)?)?$|\|\s*$|[.!?][*"')]*\s+$/.test(before) && !/\b(?:e\.g|i\.e|vs)\.\s+$/.test(before);
     return starts ? words[0].toUpperCase() + words.slice(1) : words;
   });
+  for (const [from, to] of finishingPhrases()) {
+    if (from instanceof RegExp ? !from.test(t) : !t.includes(from)) continue;
+    finished.add(String(from));
+    t = from instanceof RegExp ? t.replace(from, to) : t.replaceAll(from, to);
+  }
   // Tables whose last column is a web address become lists of page names.
   t = t.replace(/^\| (Platform|Topic|Framework) \| Page \|\n\|---\|---\|\n((?:\|[^\n]*\| https?:\/\/[^\n]*\|\n)+)/gm, (m, head, rows) =>
     "Pages to read on the official site, by name:\n\n" +
     rows.trim().split("\n").map((r) => `- ${r.split("|")[1].trim()}`).join("\n") + "\n",
   );
   return t;
+}
+
+// A name with a dot reads as a web address ("sources.md": md is a country's domain). The portal
+// refused 77294d7 and 7dcf866 for "a new web address" although 7dcf866 has none. The best
+// explanation so far: it takes every line an update changes, and a file name in such a line counts
+// as new even when the published version has the same name elsewhere. So a line with such a name
+// must stand word for word in the same file of the published version.
+function changedLinesWithNames(rel, text) {
+  const published = new Set(JSON.parse(readFileSync(PUBLISHED, "utf8")).lines[rel] ?? []);
+  return text.split("\n").filter((line) => !published.has(line)).flatMap((line) => NAME_WITH_DOT.exec(line)?.[0] ?? []);
+}
+
+// Run this after the directory has published a version, with that version's commit on the
+// claude-directory branch. It records the lines changedLinesWithNames() compares with.
+function recordPublished(commit) {
+  const git = (...args) => {
+    const r = spawnSync("git", args, { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 26 });
+    if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr}`);
+    return r.stdout;
+  };
+  const lines = {};
+  for (const file of git("ls-tree", "-r", "--name-only", commit).trim().split("\n")) {
+    if (!/\.(md|txt|json|ya?ml)$/.test(file)) continue;
+    const named = git("show", `${commit}:${file}`).split("\n").filter((line) => NAME_WITH_DOT.test(line));
+    if (named.length) lines[file] = named;
+  }
+  const version = JSON.parse(git("show", `${commit}:.claude-plugin/plugin.json`)).version;
+  writeFileSync(PUBLISHED, `${JSON.stringify({ version, commit: git("rev-parse", commit).trim(), lines }, null, 2)}\n`);
+  console.log(`Recorded ${Object.values(lines).flat().length} lines of version ${version}.`);
 }
 
 function directoryRefuses() {
@@ -428,6 +536,7 @@ function directoryRefuses() {
   ["names the README or a link field", /\b(?:readme|urls?|homepage|changelog)\b/i],
   ["dependency or setting wording", /\bdependenc|\bsystem setting/i],
   ["shell command", /`uxg\b|\buxg (?:contrast|axe|screenshot|scan|decision|library|sources|ab-test|funnel|cohort|setup)\b/],
+  ["shell command", /`(?:git|node|bash|sh|cd|docker|make|python3?) [^`]*`/],
   ["install or download step", /\binstall|\bdownload/i],
   ["package manager", /\b(?:npm|npx|pnpm|yarn|pip|brew|curl|wget)\b/],
   ["variable", /\$[A-Za-z_{]/],
@@ -436,6 +545,11 @@ function directoryRefuses() {
   ["output of a script it does not have", /list-without-empty-state|\bpartial scan\b|\bone run\b|"so far"|\bthe inventory\b|\bthe result has a note\b|\blists pairs\b|keep their names/i],
   ["character code", /&#\d+;|&[a-z]+;/],
   ["link with a space in the target", /\]\([^)]*\s[^)]*\)/],
+  // Refused in 40097dc (v1.3.1, 2027-01-01), although 1.2.0 was published with the same blocks.
+  ["code block", /^[ \t]*(?:```|~~~)/m],
+  ["indented code block", /^(?: {4}|\t)[ \t]*\S/m],
+  ["code that looks like an address", /\b(?:window|document|location|self|parent)\.[a-z]+\b|`[A-Z]\w+\.[a-z]\w*(?:\([^`]*)?`/],
+  ["tag", /<\/?[a-z][a-z0-9-]*(?:\s[^>]*)?>/],
   ];
 }
 
@@ -458,9 +572,11 @@ export function directoryTextFindings(stage) {
       if (what === "web address" && rel === ".claude-plugin/plugin.json") continue;
       if (what === "bare domain" && rel === ".claude-plugin/plugin.json") continue;
       if (what === "names the README or a link field" && rel === ".claude-plugin/plugin.json") continue;
+      if (what.endsWith("code block") && !rel.endsWith(".md")) continue;
       const m = re.exec(text);
       if (m) found.push(`  ${rel}: ${what} ("${text.slice(Math.max(0, m.index - 30), m.index + 40).replace(/\n/g, " ")}")`);
     }
+    for (const name of changedLinesWithNames(rel, text)) found.push(`  ${rel}: a changed line with a name that reads as a web address ("${name}")`);
     if (rel.endsWith(".md")) {
       // Text cut for this edition must not leave a skill or agent that is not in it, or a broken sentence.
       for (const [, name] of text.matchAll(/`(?:ux-grandmaster:)?([a-z]+ing-[a-z-]+)`/g)) {

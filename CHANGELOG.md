@@ -4,6 +4,11 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Fixed
+
+- The Claude directory refused 1.3.1 three times, first for two code blocks that the published 1.2.0 has too, and accepted it on 2027-01-01. The directory edition now writes them as text, and its build fails on code blocks, indented code, tags, code that looks like an address, and changed lines that name a file. Sentences that still spoke of commands this edition does not have now say what to do instead: the sample size example, the sample ratio rule and the source log.
+- The reference to the walk in `mapping-flows-and-ia` named a step; it is section 4.
+
 ## [1.3.1] - 2026-12-31
 
 ### Skills and agents
@@ -172,7 +177,9 @@ First public release.
 - For developers: `uxg scan` finds UX problems in code with file and line; `reviewing-ux-in-code`, `improving-ui` and `following-platform-guidelines` (Apple, Android, Android XR, Meta Horizon OS, Windows, web) skills; `ux-check` short command.
 - Platform manifests for Claude Code, Agent Plugins clients, Cursor, Antigravity, Gemini CLI and Factory Droid, generated from one source.
 
-[Unreleased]: https://github.com/kscarfi/ux-grandmaster/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/kscarfi/ux-grandmaster/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/kscarfi/ux-grandmaster/releases/tag/v1.3.1
+[1.3.0]: https://github.com/kscarfi/ux-grandmaster/commit/7fc7a4b824d35d46f88c11fd766eb5a902a9c3e5
 [1.2.0]: https://github.com/kscarfi/ux-grandmaster/releases/tag/v1.2.0
 [1.1.1]: https://github.com/kscarfi/ux-grandmaster/releases/tag/v1.1.1
 [1.1.0]: https://github.com/kscarfi/ux-grandmaster/releases/tag/v1.1.0
