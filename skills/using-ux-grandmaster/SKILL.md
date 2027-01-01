@@ -1,6 +1,6 @@
 ---
 name: using-ux-grandmaster
-description: Starts and routes every design, UX, research and design-leadership task. Use first for any request to design, build, review, critique, audit, polish, research, measure or hand off something a user sees (app, site, screen, flow, component, UX copy), when a Figma or other design tool link, UI screenshot, transcript, CSV, PRD or UI code is shared, when someone asks if their app is good, easy to use, accessible or ready to ship, and for DesignOps, ResearchOps, AI in design, design teams, work with product and engineering, presentations and careers. Sizes the task and picks the skills. Not for backend, infrastructure, data pipelines, types, tests or build setup.
+description: Starts and routes every design, UX, research and design-leadership task. Use first for any request to design, build, review, critique, audit, polish, research, measure or hand off something a user sees (app, site, screen, flow, component, UX copy), when a Figma or other design tool link, UI screenshot, transcript, CSV, PRD or UI code is shared, when someone asks if their app is good, easy to use, accessible or ready to ship, and for DesignOps, ResearchOps, AI in design, design teams, work with product and engineering, presentations and careers. Sizes the task and picks the skills. Not for backend, infrastructure, data pipelines, types, tests or build tooling.
 license: MIT
 metadata:
   author: Kemal Salih Carfi
@@ -32,9 +32,7 @@ Announce the chain in one line, then follow it in order. **Load each skill in th
 
 ## 3. The method
 
-```
-FRAME → DISCOVER → DEFINE → EXPLORE → DESIGN → VERIFY → HAND OFF → MEASURE
-```
+**FRAME → DISCOVER → DEFINE → EXPLORE → DESIGN → VERIFY → HAND OFF → MEASURE**
 
 | Phase | Skill | Gate before the next phase |
 |---|---|---|
@@ -82,8 +80,8 @@ This edition has no helper scripts. Measure with the tools you have (a short scr
 | axe-core | Automated accessibility checks in a real browser |
 | Screenshots | Renders at several widths, to look at before saying done |
 | Funnel, cohort, A/B test | Funnel conversion, retention, experiment results and sample size |
-| Source log | Research sources with date and triangulation checks |
-| Decision log | Decisions in `design/decisions.md` |
+| Source log | Research sources in `research/sources.md`, with date and triangulation checks |
+| Decision log | Decisions in `design/decisions.md`, one entry each: title, what was decided, why, the evidence type (research, data, principle, standard, stakeholder or assumption), the source, and what would change it |
 
 ## 7. The user's design library
 

@@ -27,20 +27,14 @@ For each main task in the brief:
 - **Errors and recovery:** what can fail at each step and how the user gets back on track.
 - **Exits:** success, cancel, and "come back later" with what is saved.
 
-Draw it as a diagram the user can read. Mermaid works in most places:
+Draw it as a diagram the user can read. A Mermaid flowchart works in most places: a box for each step, a diamond for each decision, a label on each branch. Give the user the diagram, not a list. This is what the diagram of a money transfer holds, with "Saved recipient?" and "Confirm" as its decisions:
 
-```mermaid
-flowchart TD
-  A[Home] --> B[Choose recipient]
-  B --> C{Saved recipient?}
-  C -- yes --> D[Enter amount]
-  C -- no --> E[Add IBAN] --> D
-  D --> F[Review: amount, fee, arrival time]
-  F --> G{Confirm}
-  G -- confirmed --> H[Sent]
-  G -- failed --> I[Error: keep details, retry]
-  I --> F
-```
+- Home → Choose recipient → Saved recipient?
+- Saved recipient? yes → Enter amount
+- Saved recipient? no → Add IBAN → Enter amount
+- Enter amount → Review: amount, fee, arrival time → Confirm
+- Confirm, confirmed → Sent
+- Confirm, failed → Error: keep details, retry → back to Review
 
 Count the steps and question each one: can it be removed, merged or defaulted?
 
@@ -54,7 +48,7 @@ Count the steps and question each one: can it be removed, merged or defaulted?
 
 Choose and justify: tab bar, side navigation, hub and spoke, or a single linear flow. Say where each main task starts and how users return to where they were.
 
-Before you add an item to the menu, count what is there. When a menu has grown too long, group by task, move what is rarely used into settings or search, and check the new groups with a tree test.
+Before you add an item to the menu, count what is there. When a menu has grown too long, group by task, move what is rarely used into a preferences page or search, and check the new groups with a tree test.
 
 **Journey map, when someone asks for one.** One person, one scenario, a clear start and end. Use this table, one row per stage:
 
@@ -69,4 +63,4 @@ This step is part of the work, not an extra. When the flow is written down, star
 
 ## 5. Gate
 
-The flow has a short list of where a first-time user may get stuck, taken from the walk in step 4. No list means the walk did not happen: go back and do it. Then the user agrees on the flow before screens are designed. Then use `diverging-concepts` or go straight to the design skills, designing one screen per step and every state from `designing-all-states`.
+The flow has a short list of where a first-time user may get stuck, taken from the walk in section 4. No list means the walk did not happen: go back and do it. Then the user agrees on the flow before screens are designed. Then use `diverging-concepts` or go straight to the design skills, designing one screen per step and every state from `designing-all-states`.

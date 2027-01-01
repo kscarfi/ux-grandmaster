@@ -68,4 +68,4 @@ For a screen, give the copy as a table so it can be reviewed and handed off:
 
 | Element | Copy | Notes |
 |---|---|---|
-| Primary button | Send {amount} | Updates with the input, for example "Send ₺250" |
+| Primary button | Send [amount] | Updates with the input, for example "Send ₺250" |

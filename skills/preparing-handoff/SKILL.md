@@ -37,4 +37,4 @@ Write testable criteria in Given, When, Then form, including at least one for an
 
 ## Format
 
-Save as `design/handoff/<screen>.md`, or in the team's ticket or docs system. Link decisions from `design/decisions.md` that a developer might question.
+Save it in `design/handoff/`, one Markdown file per screen, or in the team's ticket or docs system. Link decisions from `design/decisions.md` that a developer might question.

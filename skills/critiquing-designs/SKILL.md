@@ -22,10 +22,10 @@ Do this before you write a word of the review. Look back in the conversation: di
 
 ## 1. Gather what the reviewer needs, and nothing else
 
-- **The design, as the user would see it.** Rendered screenshots at mobile and desktop widths, Figma screenshots, or the files themselves. Prefer images over code: users see pixels. Pass file paths or links, not descriptions; save images that exist only in this conversation, or give the Figma link and node ids.
+- **The design, as the user would see it.** Rendered screenshots at mobile and desktop widths, Figma screenshots, or the files themselves. Prefer images over code: users see pixels. Pass file paths or links, not descriptions; save images that exist only in this conversation, or give the Figma link and the ids of the frames.
 - **The brief:** who it is for, the job, the success metric (from `design/brief.md` or the framing).
 - **The design system,** if there is one: where its rules live (a design guide for agents, docs, tokens).
-- **The user's library,** if set up: the reviewer may search it.
+- **The user's library,** if there is one: the reviewer may search it.
 
 Do **not** pass your own reasoning, your design rationale or what you think is good about it. The reviewer judges the result, not the intent.
 

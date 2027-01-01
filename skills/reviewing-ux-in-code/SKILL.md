@@ -14,7 +14,7 @@ Most UX problems are visible in the code before anyone sees the screen: a missin
 
 ## 1. Scope it
 
-Ask at most one question if it is unclear: the whole app, one feature, or the current change (`git diff`)? Default to the current change when there is one, otherwise the main user flows.
+Ask at most one question if it is unclear: the whole app, one feature, or the current change (what differs from the main branch)? Default to the current change when there is one, otherwise the main user flows.
 
 Find out who uses the app and for what, from the project's docs, the code, or one question. "A budgeting app for freelancers" changes what matters.
 
@@ -70,7 +70,7 @@ Then the full table:
 |---|---|---|---|---|---|
 
 - Severity follows `critiquing-designs` (Critical, High, Medium, Low). Map tool levels before judging: axe critical and serious start at High, moderate at Medium, minor at Low. Raise a finding to Critical only when it blocks the main task, risks money, data or safety, or fails WCAG AA on a core flow.
-- "Where" is `file:line`, or the screen and element when found visually. When your number differs from the scan's, open the file before you call the scan wrong.
+- "Where" is the file and the line number, or the screen and element when found visually. When your number differs from the scan's, open the file before you call the scan wrong.
 - Cite the source: a WCAG criterion, a Nielsen heuristic, a platform guideline page, or a named principle. See [references/authorities.md](references/authorities.md).
 - Separate standards (WCAG, platform requirements) from recommendations.
 - A finding that is true only if something you cannot see works a certain way (the server, a page you were not given) is a question for the team: list it after the table, without a severity. What this code shows, such as a response that is never checked, stays a finding.

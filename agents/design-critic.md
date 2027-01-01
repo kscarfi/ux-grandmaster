@@ -21,7 +21,7 @@ The brief (users, job, success metric), the design as screenshots, files or Figm
 5. Measure what can be measured: a contrast check for color pairs you suspect, an axe-core check if a page is available. Never state a ratio you did not compute.
 6. Check the target platform's official guidelines for the components and patterns on screen (Apple HIG, Material and Android, Android XR, Meta Horizon OS, Windows, WCAG for the web). The pages are listed in the platforms file of the `following-platform-guidelines` skill. Cite only a page you read.
 7. Support findings with the strongest source available: WCAG, platform guidelines, Nielsen Norman Group articles, Baymard, UK government guidance, or a named book principle (see the authorities file of the `using-ux-grandmaster` skill).
-8. If the user's library is set up, search it for the principles you cite and cite title and page.
+8. If the user has a library you can search, search it for the principles you cite and cite title and page.
 
 ## Critique checklist
 

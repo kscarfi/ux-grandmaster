@@ -16,16 +16,16 @@ Numbers are computed, not estimated, and every conclusion says how sure it is.
 
 Look at the file before analyzing: columns, row count, date range, one row per what (event, user, session), missing values, duplicates. Write this down in two or three lines. Ask what each column means if it is not clear.
 
-## 2. Compute with scripts
+## 2. Compute, do not estimate
 
-| Question | Command |
+| Question | What to compute |
 |---|---|
 | Where do people drop off? | A funnel by step, over time, split by segment |
 | Do people come back? | A weekly retention cohort |
 | Did the test win? | A two-proportion test on users and conversions per group, after a sample ratio check |
 | How many users does a test need? | A sample size calculation from the baseline rate and the smallest change worth detecting |
 
-When the question names a step, give the rates and intervals by segment for that step.
+Give the rates and intervals by segment for the move the question is about: when people leave after step b, that is the move from b to the next step. When no step is named, use the move with the lowest rate.
 
 If a file has dates such as 05/01/2026, first ask whether the day or the month comes first. Do not report a period that is not over yet as a retention rate.
 
@@ -52,7 +52,7 @@ Before concluding, check each one and say what you found:
 ## 5. Report
 
 - **Answer first:** one or two sentences that answer the question.
-- **Evidence:** the key numbers with intervals and counts, from the script output.
+- **Evidence:** the key numbers with intervals and counts, from the calculation you ran.
 - **Caveats:** what the pitfall checklist found.
 - **What it does not show:** usually the why.
 - **Next step:** how to learn the why (usability test, session replays, error logs, a survey), or the experiment to run.

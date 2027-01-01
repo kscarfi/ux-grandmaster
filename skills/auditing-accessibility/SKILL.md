@@ -26,7 +26,7 @@ An audit reports. Do not change the page during it; offer the fixes afterwards.
 
 ## 2. Measure
 
-Run what can be run. Report the tool, its version and the settings.
+Run what can be run. Report the tool, its version and how you ran it.
 
 | Check | How |
 |---|---|
@@ -55,7 +55,7 @@ Large text is 24 px or more, or 18.66 px or more and bold. Large text needs 3:1,
 - **Tooltips and popovers (1.4.13):** what appears on hover or focus can be closed without moving the pointer or the focus, for example with Escape (not needed when it covers nothing or reports an input error), stays when the pointer moves onto it, and does not vanish by itself while the pointer or the focus is still there. Closing when they leave is fine. A tooltip that the browser draws from a `title` attribute is exempt.
 - **Target size (2.5.8):** targets are at least 24 by 24 CSS px, or have enough space around them.
 - **Structure (1.3.1, 2.4.6):** what looks like a heading, list or table is marked up as one, and headings describe their section. One h1 and no skipped levels are good practice, not a success criterion: report them as recommendations, never as a Fail.
-- **Motion (2.3.1, 2.2.2):** nothing flashes more than three times a second; moving content can be paused. Respecting reduced-motion settings (2.3.3) is AAA but expected.
+- **Motion (2.3.1, 2.2.2):** nothing flashes more than three times a second; moving content can be paused. Respecting the reduced-motion preference (2.3.3) is AAA but expected.
 - **Dragging (2.5.7) and authentication (3.3.8):** dragging has a single-pointer alternative; login does not require a memory or puzzle test.
 - **Help and repeated questions (3.2.6, 3.3.7):** help is in the same place; users are not asked twice for the same data.
 - **Money, legal and data (3.3.4):** a payment, a contract or a deletion can be reversed, checked or confirmed before it counts.

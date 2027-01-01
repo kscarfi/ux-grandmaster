@@ -23,11 +23,11 @@ metadata:
 Open every screenshot and check, one by one:
 
 - [ ] It matches the brief: the main job can be done on it.
-- [ ] Nothing is cut off, overlapping, unstyled or scrolling sideways (the screenshot script reports sideways overflow).
+- [ ] Nothing is cut off, overlapping, unstyled or scrolling sideways (look closely at the narrow widths).
 - [ ] Real copy, no lorem ipsum, no placeholder data left behind.
 - [ ] Every state required by `designing-all-states` exists and looks intended.
 - [ ] Only design system components and tokens are used (search the code for raw hex values and pixel numbers).
-- [ ] Console errors reported by the screenshot script are fixed.
+- [ ] Errors the browser reports while the page loads are fixed.
 
 ## 3. Confirm the gates
 

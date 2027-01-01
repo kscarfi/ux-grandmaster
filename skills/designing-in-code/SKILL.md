@@ -28,7 +28,7 @@ Code is a design surface. Build it so it looks right, works for everyone and sur
 
 ## 3. Style
 
-- Tokens as CSS custom properties, `var(--…)`. No raw colors, sizes or font names in components.
+- Tokens as CSS custom properties, read with the CSS `var` function. No raw colors, sizes or font names in components.
 - Mobile first: design at 360 px, make sure it still holds at 320 px (the reflow width of WCAG 1.4.10), then widen. Use flexible layouts (grid, flex, `min()`, `clamp()`), not fixed widths.
 - Visible focus styles, never `outline: none` without a replacement.
 - Respect `prefers-reduced-motion` and, when the product supports it, `prefers-color-scheme`.
@@ -45,7 +45,7 @@ Code is a design surface. Build it so it looks right, works for everyone and sur
 
 Add a simple way to see each state: a state switcher in a prototype, query parameters, or one story per state. The person reviewing must be able to see loading, empty and error without editing code.
 
-"Plain HTML and CSS" or "no JavaScript" does not remove states. CSS can show them: a success and a failure section that appear with `:target` (in a prototype, `<form action="#sent">` opens the element with `id="sent"`), field errors with `:user-invalid`, and one link per state for the reviewer. Put each state beside the content it replaces, never inside it: a rule that hides the content would hide the state too. The normal view is not a `:target` state, so link back to it with `#top`, and give no element the id `top`. Open every link once; when nothing can render, follow the rules in the code for each link. Say what the real server or script has to do later.
+"Plain HTML and CSS" or "no JavaScript" does not remove states. CSS can show them: a success and a failure section that appear with `:target` (in a prototype, a form with the action `#sent` opens the element with `id="sent"`), field errors with `:user-invalid`, and one link per state for the reviewer. Put each state beside the content it replaces, never inside it: a rule that hides the content would hide the state too. The normal view is not a `:target` state, so link back to it with `#top`, and give no element the id `top`. Open every link once; when nothing can render, follow the rules in the code for each link. Say what the real server or script has to do later.
 
 ## 6. Frameworks and native code
 
@@ -55,14 +55,14 @@ The rules above are the same in every framework; only the names change. Use the 
 |---|---|---|---|
 | React, Vue, Svelte | `label` tied to its input (`htmlFor` in React), a unique id per instance (`useId` in React) | `rem`, not `px`, for text | One story or route per state |
 | SwiftUI | `Label` or `.accessibilityLabel` on icon-only buttons, `LabeledContent` or a visible title for fields | Text styles (`.font(.body)`), not fixed sizes | `ContentUnavailableView` for empty, `ProgressView` for loading, one `#Preview` per state |
-| Jetpack Compose | `contentDescription` on icons that act, `null` on decorative ones, `label` on text fields | `sp` through `MaterialTheme.typography` | One `@Preview` per state |
-| Flutter | `tooltip` on `IconButton`, `Semantics` around custom controls, `labelText` on fields | `Theme.of(context).textTheme`, and leave text scaling on | One widget per state, or a golden test |
+| Jetpack Compose | `contentDescription` on icons that act, `null` on decorative ones, `label` on text fields | `sp` through `typography` of `MaterialTheme` | One `@Preview` per state |
+| Flutter | `tooltip` on `IconButton`, `Semantics` around custom controls, `labelText` on fields | `textTheme` of the active `Theme`, read from the `context`, and leave text scaling on | One widget per state, or a golden test |
 | React Native | `accessibilityLabel` and `accessibilityRole` on `Pressable`, a visible `Text` label for each `TextInput` | Leave `allowFontScaling` on | One story per state |
 
-For native apps, load `following-platform-guidelines` too: navigation, target sizes and gestures come from the platform. Screenshots and an axe-core check read web pages only, so take native screenshots from a simulator or an emulator, or say that nothing was rendered.
+For native apps, load `following-platform-guidelines` too: navigation, target sizes and gestures come from the platform. A browser screenshot and an axe-core check work on web pages only, so take native screenshots from a simulator or an emulator, or say that nothing was rendered.
 
 ## 7. Check
 
-- Screenshots at 320, 360, 768 and 1280 px and look at the images.
-- An axe-core check and a contrast check for new color pairs.
+- Take screenshots at 320, 360, 768 and 1280 px and look at the images.
+- Run an axe-core check on the page, and a contrast check on new color pairs.
 - Then `critiquing-designs` and `verifying-before-handoff`.

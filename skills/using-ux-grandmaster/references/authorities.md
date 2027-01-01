@@ -12,7 +12,7 @@ When a finding or decision needs support, cite the strongest source that applies
    - Baymard Institute (e-commerce and checkout usability; much of it is paid, cite only what is publicly readable).
    - UK government Design System and Service Manual (patterns tested with the public, strong on forms and accessibility).
 5. **Peer-reviewed research:** ACM CHI and other HCI venues, for questions where it exists.
-6. **Books and practitioner guides:** for principles, named with author and title (for example Jakob Nielsen's ten usability heuristics, Jeff Gothelf's *Lean UX*, Adham Dannaway's *Practical UI*, Adam Wathan and Steve Schoger's *Refactoring UI*, Susan Weinschenk's *100 Things Every Designer Needs to Know About People*). If the user's design library is set up, search it with a search of the user's design library and cite the page.
+6. **Books and practitioner guides:** for principles, named with author and title (for example Jakob Nielsen's ten usability heuristics, Jeff Gothelf's *Lean UX*, Adham Dannaway's *Practical UI*, Adam Wathan and Steve Schoger's *Refactoring UI*, Susan Weinschenk's *100 Things Every Designer Needs to Know About People*). If the user has a design library you can search, search it and cite the page.
 7. **Articles and blog posts:** useful for ideas, weak as evidence. Check the author and date.
 
 ## Rules

@@ -34,9 +34,7 @@ Note any tracking change in the same period: it can fake a result.
 
 ## 3. Choose the method
 
-- **A/B test** when traffic allows and the change can be split. Compute the sample size, do not guess it:
-
-    For example: baseline conversion 0.59, smallest change worth detecting 0.03.
+- **A/B test** when traffic allows and the change can be split. Compute the sample size, do not guess it. For example, to detect a rise from 59% to 62% (3 points, absolute) with a two-sided test at alpha 0.05 and power 0.8, you need about 4,170 users per group.
 
   State the baseline, the minimum detectable effect (absolute or relative), alpha and power. For an uneven split, add the control group's share. Translate the result into duration from real daily traffic, rounded up to whole weeks.
 - **Before and after** when a test is impossible. Compare equal periods, watch for seasonality and other launches, and say that the evidence is weaker.
@@ -45,7 +43,7 @@ Note any tracking change in the same period: it can fake a result.
 ## 4. Rules for the test
 
 - Fix the duration or stop rule before starting. Do not stop when it first looks significant.
-- Check the sample ratio first, and stop on a mismatch.
+- Check the sample ratio first, against the split you planned (not always 50/50). On a mismatch, do not read the result until assignment, logging and bot filtering are checked.
 - Run whole weeks. Watch for novelty effects in the first days.
 - Pre-register segments you will look at (for example device). Treat other segment findings as new hypotheses.
 - Report effect size with its interval, not only a p-value.
