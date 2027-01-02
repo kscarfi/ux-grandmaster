@@ -4,6 +4,10 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Added
+
+- **A Figma edition: the method as custom skills for the Figma agent and Figma Make.** Figma takes one Markdown file per skill, with no folders, scripts or other skills to call, so each of the 24 skills is written to stand alone and to work on frames, components, variables, comments, boards and decks. They are in `figma/skills/`, built from `figma/src/` by `node scripts/build-figma-skills.mjs`, which checks Figma's limits and this project's rules and runs in CI. [figma/README.md](figma/README.md) says how to add, test and publish them. They have not been run inside Figma yet.
+
 ### Fixed
 
 - The Claude directory refused 1.3.1 three times, first for two code blocks that the published 1.2.0 has too, and accepted it on 2027-01-01. The directory edition now writes them as text, and its build fails on code blocks, indented code, tags, code that looks like an address, and changed lines that name a file. Sentences that still spoke of commands this edition does not have now say what to do instead: the sample size example, the sample ratio rule and the source log.

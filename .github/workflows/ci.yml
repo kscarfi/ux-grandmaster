@@ -46,6 +46,8 @@ jobs:
         run: node scripts/check-skills.mjs
       - name: Platform files in sync
         run: node scripts/build-platforms.mjs --check
+      - name: Figma skills in sync
+        run: node scripts/build-figma-skills.mjs --check
 
   browser:
     name: All tests, with a browser

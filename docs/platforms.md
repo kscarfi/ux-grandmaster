@@ -93,6 +93,12 @@ Notes from the docs:
 
 Subagents, hooks and slash commands are not part of the portable Agent Plugins core. Every skill says what to do when a capability is missing. For example, when subagents are not available, the critique runs inline with a fresh-eyes checklist and says so in its report.
 
+## Figma edition
+
+Figma's agent (in Figma Design, FigJam and Slides) and Figma Make take custom skills: one Markdown file with `name` and `description` in the frontmatter, at most 65,536 characters of instructions, no folders and no scripts. Only the first skill of a prompt runs, and a skill cannot load another one. So the plugin cannot be added there as it is. `figma/skills/` holds an edition written for it: each skill stands alone, speaks of frames, components, variables, comments and boards, and names no helper, subagent or project file. `node scripts/build-figma-skills.mjs` builds it from `figma/src/` and checks Figma's limits; `--check` runs in CI. How to add, test and publish the skills, and what could not be verified, is in [figma/README.md](../figma/README.md).
+
+The limits come from the `create_custom_skill` tool of the Figma MCP server (read 2027-01-02). The edition was written from Figma's official skills (`figma/mcp-server-guide`, commit `e72fb1f`), the open list `figma/community-resources`, and Figma's pages about the agent. It has not been run inside Figma.
+
 ## Claude directory edition
 
 The Claude directory (claude.ai/directory/manage) accepts only text plugins from organizations that are not Verified: no hooks, scripts, `package.json` or lockfiles. On 2026-11-22 the portal blocked the full repository for these reasons. The `claude-directory` branch holds a text-only edition, built by `npm run build:directory`: 33 of the 34 skills (without `writing-grandmaster-skills`, which works on this repository and its evals), the four agents and the six short commands. In that edition the skills measure with the tools the agent has instead of the `uxg` scripts. To update it, run the build on a clean commit and replace the branch contents with `dist/claude-directory/`.
@@ -131,3 +137,5 @@ What this repository records, with the date of the record. 1.3.0 was not submitt
 | OpenAI (ChatGPT and Codex) | Developer portal, archive from `node scripts/build-submission.mjs openai` | Draft saved; the portal did not accept skills-only submissions (2026-11-22) |
 | mcp.directory | Submit-skill form, link to `skills/using-ux-grandmaster/SKILL.md` | Submitted (2026-11-22) |
 | Factory | Not open to outside submissions | Users add this repository as a marketplace |
+| Figma Community (skills) | In Figma: Manage skills, More actions, Publish, Community. Files from `figma/skills/`, texts from `figma/listing.json` | Not submitted (2027-01-02). The skills are written and checked, not yet run in Figma |
+| Figma's open list (`figma/community-resources`) | Pull request titled `Add [skill] NAME`, one entry per skill | Not submitted (2027-01-02) |

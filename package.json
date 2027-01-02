@@ -14,10 +14,11 @@
   },
   "scripts": {
     "test": "node --test scripts/test/*.test.mjs",
-    "check": "npm test && node scripts/check-skills.mjs && node scripts/build-platforms.mjs --check && node scripts/check-platforms.mjs --full",
-    "check:release": "UXG_REQUIRE_BROWSER=1 npm test && node scripts/check-skills.mjs && node scripts/build-platforms.mjs --check && node scripts/check-install.mjs --require claude && node scripts/check-platforms.mjs --full --require-all",
+    "check": "npm test && node scripts/check-skills.mjs && node scripts/build-platforms.mjs --check && node scripts/build-figma-skills.mjs --check && node scripts/check-platforms.mjs --full",
+    "check:release": "UXG_REQUIRE_BROWSER=1 npm test && node scripts/check-skills.mjs && node scripts/build-platforms.mjs --check && node scripts/build-figma-skills.mjs --check && node scripts/check-install.mjs --require claude && node scripts/check-platforms.mjs --full --require-all",
     "check:install": "node scripts/check-install.mjs",
     "build:platforms": "node scripts/build-platforms.mjs",
+    "build:figma": "node scripts/build-figma-skills.mjs",
     "scan:secrets": "if command -v gitleaks >/dev/null 2>&1; then gitleaks dir . --no-banner && gitleaks git . --no-banner; else echo \"gitleaks not installed: secret scan skipped\"; fi",
     "build:directory": "node scripts/build-submission.mjs claude-directory",
     "setup:dev": "npm ci --prefix dev"

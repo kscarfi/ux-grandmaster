@@ -2,6 +2,32 @@
 
 A public record of how UX Grandmaster is built: the decisions, and every mistake the AI builder made with how it was caught. Newest entries at the top.
 
+## 2027-01-02
+
+### Decisions (Figma edition)
+
+- **A separate edition, written for Figma.** Figma's agent takes one Markdown file per skill, runs only the first skill of a prompt, and has no helper, subagents or project files. The plugin's skills lean on all three, so they were rewritten as 24 skills that each stand alone, and not copied.
+- **Shared text is kept once.** Rules that every skill needs (how to read a design, how to measure contrast, where to write, the severity scale) are blocks in `figma/src/_shared/`, and the build copies them in. A correction after a test in Figma is then one edit.
+- **Results go on the canvas.** A review adds one report frame next to the design and answers briefly in chat. A skill that changes a design works on a duplicate. Figma's own showcased skills work this way.
+- **Names start with `uxg-`.** Figma advises a name that no other author is likely to use, and the skills name each other, so a rename at publishing time would break them.
+- **Checked by code where code can check.** Tests compute every contrast ratio, every sample size and the A/B check values that a skill states, and compare every WCAG number and name with W3C's list.
+- **Not verified in Figma.** The skills were written and reviewed without running them in the Figma agent. `figma/README.md` lists what only a test there can show.
+- **Three rounds, each with a different reader.** Round 1: 24 writers and 24 reviewers found 329 items with no source and 184 gaps against our method, and made 436 fixes. Round 2: six agents aligned the skills with the shared blocks (256 changes, 133 local exceptions removed), twelve checked Figma claims, numbers and dry runs (189 fixes), and a critic read the whole suite (4 high and 9 medium findings). Round 3: six agents applied those findings (237 items), six fresh ones checked them (67 dry runs, 54 contradictions between a skill and a shared block removed), one checked 679 claims of the listing against the skills and changed 10 entries, and a last sweep found no high problem. Nothing was run inside Figma.
+- **Gates of our method are kept, also where Figma makes them awkward.** A deferral counts only from the user in the conversation. A handoff spec is "complete" only with a `UX Ready` result that says Ready. A platform convention with no page read is "To confirm", never a rated finding.
+
+### AI mistakes (Figma edition)
+
+| # | Mistake | How it was caught | Fix |
+|---|---|---|---|
+| 55 | The first drafts of the 24 skills held text with no source in our method or in Figma's pages: 329 items, between 8 and 26 per skill. Examples: a shortcut for the spacing exception of WCAG 2.5.8 that is not exact for two small targets, a FigJam mode for the readiness check that our own notes rule out, and table columns that our method does not have. | Each skill went to a second agent that had not written it, with the task to find everything without a source and to follow the skill step by step on a fixed case. | The reviewers removed or corrected them (436 fixes). A second round checked each skill again against the final shared text. |
+| 56 | Passed the spacing rule of WCAG 2.5.8 into the writing contract from a note that itself said "written from memory". | A reviewer saw the mark in the note. | The criterion was read in W3C's repository, and `scripts/test/fixtures/wcag22-criteria.json` now holds all 87 criteria from there. |
+| 57 | Changed the shared blocks three times while the first reviewers were reading them. Skills that were reviewed before a change kept exceptions to rules that no longer existed. | Reviewers noticed the file times and reported it. | The blocks were frozen, and a second round aligned every skill with them. |
+| 58 | Chose the prefix `ux-` for the skill names and only read Figma's advice on unique names after 24 skills that name each other were written. | Self-review of the publishing notes before the second round. | Renamed to `uxg-` in one pass, and the build refuses a name outside the family. |
+| 59 | Wrote the test for stated contrast ratios so that it took the ratio of the next color pair for "5.47:1 in Light (#FFFFFF on #0F766E), 1.86:1 in Dark". It reported a correct skill as wrong. | The test failed, and the helper gave both numbers of the skill as correct. | The test reads both ways of writing a pair and its ratio. |
+| 60 | The task list for the third round named a skill folder that does not exist (`skills/framing-the-problem`; it is `framing-design-problems`), and told every agent not to edit `figma/listing.json` while one agent's job was to edit it. | The agents reported both and read the right folder and file. | Nothing to repair in the skills. The list was written in one pass without checking its paths against the repository. |
+| 61 | The third round, which applied the completeness findings, made rules of our method weaker in 10 places in 8 skills. Examples: a handoff spec could read "complete" after its frames had changed, an example taught the agent to accept a deferred AA failure, and the rule that an assumption must say what would change it was lost from the brief. | A fresh agent checked each group of four skills against the method after the fix. | Each place was restored by that agent. The build and the tests cannot see this kind of loss: only a reader with the method open can. |
+| 62 | Left 15 small faults in the files after three rounds: two rules that stood against a shared block without being marked as exceptions, and 13 of form (a skill named without its condition in the agreed form, two names for the list of open items, two orders for the last parts of a spec). | A last read-only sweep of all 24 built files. | Fixed by hand, except one sentence of a shared block that names a tool after "On the Figma MCP server" and not with "when you have it". |
+
 ## 2027-01-01
 
 ### AI mistakes

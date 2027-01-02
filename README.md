@@ -198,6 +198,8 @@ Web (WCAG 2.2, WAI-ARIA), Apple (iOS, iPadOS, macOS, watchOS, tvOS, visionOS, Ca
 
 With the Figma MCP server connected, UX Grandmaster reads frames, variables, components and comments, and with write access it designs using your library. Without it, set a personal access token with the `file_content:read` scope in `FIGMA_TOKEN` in your own shell, and `uxg figma` reads the file through the REST API. Penpot, Sketch, Canva, Framer, Webflow, Storybook and design system MCP servers work through whatever tools they expose.
 
+Inside Figma, the method comes as custom skills for the Figma agent and Figma Make: one Markdown file per skill, added with **Skills > Add skill** and run with a slash command. See [figma/README.md](figma/README.md).
+
 ## Your design library
 
 Point UX Grandmaster at a folder of design books and papers you own, and it cites them by title and page while it works. The index stays on your machine and nothing is uploaded. See [docs/library.md](docs/library.md).

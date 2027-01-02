@@ -1,0 +1,292 @@
+{
+  "uxg-start": {
+    "title": "Plan a design task",
+    "tagline": "The size of the task, its phase, the open gate and up to three next steps",
+    "description": "Sizes a design task before any work starts. It takes a quick look at the file (page and frame names, earlier results, your selection and one screenshot) and answers in chat with a short plan: what it read, the scale from quick fix to full project, the phase and its open gate, what is missing, and up to three next steps, each with its method in one line.\n\nTo use it, type /uxg-start and describe the task, or select frames, a board or a deck and ask what comes next. A full project whose problem is not confirmed ends with the first framing question. A quick fix gets the fix itself, not a plan.\n\nLimits: it plans and adds nothing to the file. Beyond a quick fix it does not design or review, and it cannot run other skills or check which ones you have. It reads names and one screenshot, so it can miss what the frames hold.\n\nPart of UX Grandmaster for Figma. Open source under the MIT license.",
+    "category": "Workflows",
+    "examplePrompts": [
+      "/uxg-start we need to redesign onboarding, where do I begin?",
+      "/uxg-start take a look at this",
+      "/uxg-start the brief is approved and the flow is mapped, what comes next?"
+    ],
+    "thumbnailIdea": "The chat reply as a large card with the lines Read, Scale, Phase, Open gate and Missing, three numbered next steps and a first question. Behind it a file page with nine onboarding frames, unchanged. Neutral colors, no slogan."
+  },
+  "uxg-brief": {
+    "title": "Frame the problem and write the brief",
+    "tagline": "A problem statement you confirmed and a one-page brief before anything is drawn",
+    "description": "Asks the few questions that decide a design request, one at a time: who it is for, what they are trying to do, what goes wrong today and how you know, why now, the constraints, success and scope. It first reads your message, your attachments and the names in the file. Then it plays the problem back for you to correct.\n\nWhen you confirm the problem and the success metric, it writes a one-page brief with ten sections in a frame whose name starts with UX Brief. Assumptions are marked, numbers carry their source, and each open question names an owner or says that one is still to name.\n\nTo use it, type /uxg-brief and your request. No selection is needed. Say \"go with your assumptions\" to get a draft.\n\nLimits: it draws no screens, does not check your evidence or do research, and a brief is approved only when you say so.\n\nPart of UX Grandmaster for Figma. Open source under the MIT license.",
+    "category": "Research and strategy",
+    "examplePrompts": [
+      "/uxg-brief design a money transfer screen for our banking app",
+      "/uxg-brief turn the attached PRD into a one-page brief for the selected checkout screens",
+      "/uxg-brief redesign our onboarding, and go with your assumptions where I have no answer"
+    ],
+    "thumbnailIdea": "A one-page brief frame titled \"UX Brief - Money transfer\" with a Draft label, ten short numbered sections and a few lines that start with a bold \"Assumption:\". Next to it, one chat bubble with a single question and three answer options. The rest of the canvas is empty, because nothing is drawn yet."
+  },
+  "uxg-desk-research": {
+    "title": "Research a design question from sources",
+    "tagline": "Findings with source, date and confidence, a product teardown and implications",
+    "description": "Answers a design question from sources the agent opened and read, never from memory. You get a report frame on the canvas: findings with source, date and confidence level, a teardown table of how each product does the job, what was looked for and not found, two to four implications for your product, open questions, and a source log.\n\nTo use it, type /uxg-desk-research with your question and the decision it informs. It needs web search, which is off in Figma Design until you turn it on. Without it, attach documents or select screenshots of other products. With neither, it says so and stops.\n\nLimits: it reads public pages and the material you give it, so screens behind a login stay unknown. It does not talk to users, give legal advice or review your own design. Its implications are not tested with your users.\n\nPart of UX Grandmaster for Figma. Open source under the MIT license.",
+    "category": "Research and strategy",
+    "examplePrompts": [
+      "/uxg-desk-research how do banking apps show transfer fees before confirmation?",
+      "/uxg-desk-research how do three grocery delivery apps handle out-of-stock items, so we can decide our substitution flow",
+      "/uxg-desk-research compare the selected screenshots of competitor onboarding and say what it means for ours"
+    ],
+    "thumbnailIdea": "The report frame \"UX Desk research - Transfer fees before confirmation\" on a plain light canvas. It shows a findings table with the rows F1 and F2, their sources S1 and S2 and the labels High, Medium and Low, a teardown table with one column per product, and a numbered source list with dates."
+  },
+  "uxg-research-plan": {
+    "title": "Plan user research",
+    "tagline": "Interview guide, usability test plan or survey, with screener and consent words",
+    "description": "Writes a plan for research with real people: an interview guide, a usability test plan tied to the frames of your flow, or a survey. You get one plan frame: the research question and the decision it informs, who to recruit and a screener, consent words, tasks written as goals, a check of what the prototype can do in a session, a note-taking sheet, and what the study cannot show.\n\nTo use it, select a flow or a prototype and type /uxg-research-plan with \"usability test\". Or name a topic and ask for an interview guide or a survey. In FigJam it adds an empty notes section for each participant.\n\nLimits: it does not run sessions, recruit people or write what participants say. It gives no legal advice: your legal or privacy staff confirm the consent text. A few sessions do not give percentages, and the plan says so.\n\nPart of UX Grandmaster for Figma. Open source under the MIT license.",
+    "category": "Research and strategy",
+    "examplePrompts": [
+      "/uxg-research-plan a usability test, we can get 5 customers next week",
+      "/uxg-research-plan interview guide about how freelancers handle invoices",
+      "/uxg-research-plan a survey: how many of our customers use scheduled payments"
+    ],
+    "thumbnailIdea": "A row of five phone frames of a send money flow on the left. Next to it the plan frame \"UX Research plan - Send money\" with a status line that says the study has not been run, one task in quotes with its start and end frame names, and an empty note-taking grid with the columns P1 to P5."
+  },
+  "uxg-synthesis": {
+    "title": "Turn research notes into insights",
+    "tagline": "Clusters, insights with participant counts, and ranked How might we questions",
+    "description": "Turns interview notes, transcripts or a section of FigJam sticky notes into observations, clusters and insights. Each insight says what was learned, why and what it means for the design, with the number of participants behind it, the notes it rests on and what speaks against it. You also get ranked \"How might we\" questions.\n\nTo use it, select a section of sticky notes, or attach or paste notes, then type /uxg-synthesis. In FigJam the result is a new section next to your notes. In Figma Design it is one frame. If some notes show a name and others a code, it asks one question before it counts.\n\nLimits: it does no research and adds nothing that is not in your material. Its counts hold for the sessions you gave it, not for all users. In what it writes, participants appear as codes. Your original notes are not changed.\n\nPart of UX Grandmaster for Figma. Open source under the MIT license.",
+    "category": "Research and strategy",
+    "examplePrompts": [
+      "/uxg-synthesis what did we learn from these interviews?",
+      "/uxg-synthesis cluster the selected sticky notes and show how many participants back each insight",
+      "/uxg-synthesis synthesize the attached transcript, chat only"
+    ],
+    "thumbnailIdea": "A FigJam board in two halves, on a plain light background. On the left a loose pile of sticky notes that start with P1 to P6. On the right a new section with three named clusters, each with its observations as new notes and a short insight with the line \"Evidence: 6 observations from 4 of 6 participants\"."
+  },
+  "uxg-flow": {
+    "title": "Map a flow or information architecture",
+    "tagline": "A flow as a diagram or outline. With no screens yet: where users may get stuck",
+    "description": "Maps a task flow, an information architecture or a journey before screens are drawn, or reads how your selected frames connect. On a FigJam board you get a flowchart with entry points, steps, decisions, error paths and exits. In Figma Design the path is an outline in a report frame: diagrams are drawn only on a board. A flow with no screens yet gets a short list of where a first-time user may get stuck. Selected frames are checked for dead ends, missing ways back and failures not shown.\n\nTo use it, type /uxg-flow and name a task, or select the frames of a flow and ask how they connect.\n\nLimits: the list comes from a cognitive walkthrough, a prediction, not a test with users. Frames are read, not walked: each connection is marked linked, seen or assumed. It does not draw screens, run the prototype or change its links.\n\nPart of UX Grandmaster for Figma. Open source under the MIT license.",
+    "category": "Research and strategy",
+    "examplePrompts": [
+      "/uxg-flow map the flow for resetting a password, including the failure paths",
+      "/uxg-flow show me how the selected frames connect and where the dead ends are",
+      "/uxg-flow propose an information architecture and a navigation model for the settings area"
+    ],
+    "thumbnailIdea": "A flowchart on a light FigJam board: a rounded start box, three step boxes, one diamond with a yes and a no branch, and one light red box that starts with \"Error:\" and has an arrow back to a step. Next to it a short table with the heading \"Where a first-time user may get stuck\"."
+  },
+  "uxg-directions": {
+    "title": "Explore different design directions",
+    "tagline": "Two to four directions that differ on one decision, side by side as sketches",
+    "description": "Turns a screen, a feature or a flow into two to four directions that differ on one named decision, not on layout. You get one section on the canvas with a rough gray sketch per direction, side by side, each with its idea, its main steps, who it suits, a real downside and the first thing to test. The agent may recommend one and says what you would lose by choosing it.\n\nTo use it, select a frame or name a feature, then type /uxg-directions and the goal. Then pick one, combine parts or ask for another round. Your choice is logged with its reason and the options set aside, and marked in the section with a \"Chosen:\" line.\n\nLimits: the sketches are low fidelity on purpose and are not built from your library. Nothing is tested with users, and \"works best for\" is a judgment. It does not design the chosen direction in detail.\n\nPart of UX Grandmaster for Figma. Open source under the MIT license.",
+    "category": "Research and strategy",
+    "examplePrompts": [
+      "/uxg-directions for the home screen, the goal is to make the next bill visible",
+      "/uxg-directions for a savings goals feature, before we design anything",
+      "/uxg-directions for checkout: guest checkout or account first"
+    ],
+    "thumbnailIdea": "Three gray wireframe sketches of a phone screen side by side on a light canvas, named Direction A, B and C. Each has real words in one region and a short line for its downside. A text block above them names the goal and the one decision the directions differ on."
+  },
+  "uxg-design": {
+    "title": "Design a screen from your library",
+    "tagline": "A screen from your library, with every needed state, real copy and a self-check",
+    "description": "Designs one screen from the file's own library. It searches the library for components, variables and text styles and builds each state that can happen as its own frame, with real copy. Then it checks its own frames: system use, computed contrast, leftover placeholder text, hierarchy and taste.\n\nYou get the frames in one row and, in chat, a table of all 12 states, the check, proposed additions for gaps in your library, and the assumptions to confirm.\n\nTo use it, type /uxg-design and say what the screen is for. To change a screen, select it: the change is made on a duplicate. It may ask one question before it draws.\n\nLimits: it designs one screen in one direction, only in Figma Design, and does not change your library. Its check is a self-review, not an accessibility audit or a test with users.\n\nPart of UX Grandmaster for Figma. Open source under the MIT license.",
+    "category": "Generation",
+    "examplePrompts": [
+      "/uxg-design a money transfer screen for our banking app",
+      "/uxg-design add a date range filter to the selected Orders screen, with its empty and error states",
+      "/uxg-design rebuild this wireframe as a settings page with our library components"
+    ],
+    "thumbnailIdea": "One row of four phone frames of the same transfer screen, with the names \"Transfer / Default\", \"Transfer / Loading\", \"Transfer / Error, submit failed\" and \"Transfer / Success\", on a light gray canvas. Each frame is built from library components and holds real interface text. No gradient and no device chrome."
+  },
+  "uxg-make": {
+    "title": "Build and check a Figma Make prototype",
+    "tagline": "A Make prototype with real controls, each state reachable and a check in chat",
+    "description": "Builds a screen, a flow or an app in Figma Make with real buttons, links and labeled fields, real copy and semantic markup. It plans all 12 screen states and makes each state that can happen reachable through a small state switcher for review. It does not invent product facts such as fees or limits: it asks one question or lists the assumption.\n\nAfter the build it checks its own work, as a self-review, against a gate of 13 rows and reports in chat. Each result says how it was found: operated in the preview, seen in the preview, computed, or read in the code.\n\nTo use it, type /uxg-make and what you want built, or ask it to check what is there.\n\nLimits: it works only in Figma Make. Its check is not an accessibility audit or a test with users. What it could not operate, such as keyboard order, is marked \"Not tested\".\n\nPart of UX Grandmaster for Figma. Open source under the MIT license.",
+    "category": "Generation",
+    "examplePrompts": [
+      "/uxg-make a transfer money screen for our banking app, with the fee shown",
+      "/uxg-make check what you built",
+      "/uxg-make turn the attached checkout design into a prototype with every state reachable"
+    ],
+    "thumbnailIdea": "A phone-width money transfer screen in the Figma Make preview, with the fee shown as a line of the total. Above it a small bar, labeled as a review tool, with the states Default, Loading, Error and Offline. Next to it the chat reply with check rows marked Pass and Not tested."
+  },
+  "uxg-states": {
+    "title": "Find and design missing states",
+    "tagline": "Which of 12 states each screen lacks, and the missing ones as frames on request",
+    "description": "Checks every selected screen against 12 states: default, loading, two empty states, error, partial, success, form submission, disabled and read-only, long content, permissions and offline. You get a report frame next to your screens that marks each state as designed, needs work, missing or cannot happen, with the reason and where it looked.\n\nTo use it, select one or more screens, then type /uxg-states. Then ask it to build the missing states of a screen. It duplicates the default screen once per state, uses your library's loading, empty and error components when it has them, and writes real copy. A line that needs a fact from you is listed under \"To confirm\".\n\nLimits: it does not check the hover or focus states of single components, and it cannot confirm behavior such as loading time. Your original is not changed.\n\nPart of UX Grandmaster for Figma. Open source under the MIT license.",
+    "category": "Critique",
+    "examplePrompts": [
+      "/uxg-states check the selected screens",
+      "/uxg-states build the missing states for Transactions",
+      "/uxg-states which states does this form still need? Chat only"
+    ],
+    "thumbnailIdea": "One default phone screen on the left. Next to it the report frame \"UX States - Transactions\" with a table of the 12 states and the answers Designed, Needs work, Missing and Cannot happen. To the right, two new frames named Transactions / Loading and Transactions / Error, built on request."
+  },
+  "uxg-copy": {
+    "title": "Review and write interface copy",
+    "tagline": "A copy table for your screen with the current text, the proposed text and why",
+    "description": "Reviews the interface text of the frames you select and proposes new words. It reads every visible text layer and checks labels, buttons, field hints, errors, empty states, confirmations and links against named rules: say what happens, say what to do, one term per concept, ready for translation. You get a report frame next to your screens with a term list and a copy table (current text, proposed text, reason).\n\nTo use it, select one or more frames, then type /uxg-copy. Say \"apply\" and the proposed text is written into a duplicate of the screen.\n\nLimits: it does not invent product facts and marks them \"To confirm\". It changes words only: a text to remove or a missing label is listed, not built. It reads no text inside images or hidden layers and does not translate. It is a heuristic review, not a test with users.\n\nPart of UX Grandmaster for Figma. Open source under the MIT license.",
+    "category": "Critique",
+    "examplePrompts": [
+      "/uxg-copy review the text on the selected checkout screens",
+      "/uxg-copy write the error and empty state messages for this list",
+      "/uxg-copy apply the proposed text from the UX Copy report on this page"
+    ],
+    "thumbnailIdea": "A phone screen on the left with the button \"Submit\" and the link \"Click here\". On the right the report frame \"UX Copy - Send money\" with a copy table of the columns Element, Current, Proposed and Why, where \"Submit\" becomes \"Send {amount}\" and \"Click here\" becomes \"See all fees\". Plain white background, no slogan."
+  },
+  "uxg-polish": {
+    "title": "Polish a screen that looks off",
+    "tagline": "A polished duplicate next to the original, with each change and its reason",
+    "description": "Polishes a screen that looks off, crowded or machine-made, without a redesign. It counts the font sizes, spacing values, colors and shadows in use and works through eight passes in a fixed order: hierarchy, spacing, typography, color, alignment, details, forms and states. New values come from your file's own variables and styles. If the file has none, it uses a small temporary set and says so.\n\nThe work is done on a duplicate next to the original. In chat you get the counts before and after and a table of each change with its reason. To use it, select a screen, then type /uxg-polish.\n\nLimits: real wording, fields, steps and the layout pattern stay as they are: what it would change there is listed. It does not build missing states or change your library, and it is not an accessibility audit.\n\nPart of UX Grandmaster for Figma. Open source under the MIT license.",
+    "category": "Critique",
+    "examplePrompts": [
+      "/uxg-polish this screen looks off, fix what you can without changing the layout",
+      "/uxg-polish the selected settings screen, it was generated and looks machine-made",
+      "/uxg-polish chat only: list what you would change on this frame and why"
+    ],
+    "thumbnailIdea": "The same settings screen twice, side by side: on the left the original with a gradient header, a shadow on every card and pale gray text, on the right the duplicate named Settings / Polished. Under them three lines of before and after values from the chat reply, such as the lowest text contrast going from 2.84:1 to 5.74:1."
+  },
+  "uxg-critique": {
+    "title": "Critique a design with ranked issues",
+    "tagline": "Issues ranked by severity, each with its layer, a named principle and a fix",
+    "description": "Critiques the screens you select. It looks at each screen, reads the layers for what a picture cannot show, and goes through a checklist of eleven parts, from task, hierarchy and layout to forms, copy, states, design system use and a first accessibility pass.\n\nYou get a report frame next to your screens: a verdict, the issues ranked Critical, High, Medium or Low, each with its layer, the principle it breaks and a fix, then questions, what was not tested, what works, and a gate line that says what to fix first. To use it, select one or more screens, then type /uxg-critique.\n\nLimits: it does not change your design. It is a heuristic review, not a test with users and not an accessibility audit. It cannot judge behavior that a frame does not show. If the agent made the design itself, the report says so first.\n\nPart of UX Grandmaster for Figma. Open source under the MIT license.",
+    "category": "Critique",
+    "examplePrompts": [
+      "/uxg-critique this checkout screen",
+      "/uxg-critique the three onboarding frames I selected, chat only",
+      "/uxg-critique is the hierarchy clear on this pricing page? The job is to compare plans."
+    ],
+    "thumbnailIdea": "On the left a phone screen, unchanged. On the right the report frame \"UX Critique - Checkout\" with a verdict line and rows labeled Critical, High and Medium in tinted boxes, under the columns Issue, Where, Principle and Fix. Plain light background, no slogan."
+  },
+  "uxg-walkthrough": {
+    "title": "Walk through a flow as a first-time user",
+    "tagline": "The steps where a first-time user is likely to get stuck, each with a fix",
+    "description": "Walks a flow or a prototype as a first-time user, with the cognitive walkthrough method. It reads the prototype links when it can, looks at each frame and answers four questions at every step: will the user try the right thing, notice the control, connect it with the goal, and see progress.\n\nIn Figma Design you get a report frame next to the flow: a prediction, the path walked, the places where the user is likely to get stuck, each with a severity and a fix, prototype gaps, and a test task for each of the three riskiest steps.\n\nTo use it, select the frames of a flow or the start frame of a prototype, then type /uxg-walkthrough with a task and a user.\n\nLimits: it is a prediction, not a test with users. It does not run the prototype, so transitions and timing are not tested. It does not change your design.\n\nPart of UX Grandmaster for Figma. Open source under the MIT license.",
+    "category": "Critique",
+    "examplePrompts": [
+      "/uxg-walkthrough as a first-time user who wants to send 50 euros to a friend",
+      "/uxg-walkthrough where will a new customer get stuck when booking a table? Chat only.",
+      "/uxg-walkthrough walk the checkout from Cart to Order placed as a first-time shopper on a phone"
+    ],
+    "thumbnailIdea": "A row of five phone frames joined by prototype arrows, unchanged. Next to the row the report frame \"UX Walkthrough - Send money\" with a Prediction line, a findings table with the columns Step, Question failed, Severity and Suggested fix, and one line per step with its four yes or no answers."
+  },
+  "uxg-accessibility": {
+    "title": "Audit accessibility against WCAG 2.2 AA",
+    "tagline": "Measured contrast and target sizes, a result per criterion, a Not tested list",
+    "description": "Audits the selected frames or component against WCAG 2.2 levels A and AA. It computes text and non-text contrast from the layer colors in each variable mode, measures target sizes, and gives each of the 55 criteria one result: Pass, Fail, Not tested or Does not apply.\n\nYou get a report frame next to your screens: the failures with the layer, the measured value, what is needed and a fix, what developers must be told (names, alternative text, order, keyboard, focus style), and what only the built product can show. To use it, select one or more frames, then type /uxg-accessibility.\n\nLimits: a design cannot show keyboard use, screen reader output, zoom or motion, so these are marked \"Not tested\". It never says that a design meets WCAG. It does not cover level AAA or APCA or replace testing with disabled people.\n\nPart of UX Grandmaster for Figma. Open source under the MIT license.",
+    "category": "Critique",
+    "examplePrompts": [
+      "/uxg-accessibility is this screen accessible?",
+      "/uxg-accessibility check the contrast of the selected frames in light and dark mode",
+      "/uxg-accessibility audit this checkout flow and list what developers must be told"
+    ],
+    "thumbnailIdea": "A phone screen on the left, unchanged. On the right the report frame \"UX Accessibility - Send money\" with three rows: a \"Fail\" label next to \"#777777 on #FFFFFF is 4.47:1, needs 4.5:1\", a \"Pass\" label, and a \"Not tested\" label next to \"screen reader output\". Each label is a word in a tinted box on a plain light background."
+  },
+  "uxg-platform": {
+    "title": "Check platform guidelines",
+    "tagline": "Findings against iOS, Android and other platform guidelines, with dated sources",
+    "description": "Checks the selected screens against the guidelines of their platform: iOS, Android, the web, watch, TV, car and XR. It covers seven topics: navigation, targets and input, type, components, accessibility, platform features and form factor. You get a report frame next to your screens with findings ranked by severity and open points marked \"To confirm\". Each finding names the layer, the value, the guideline with its source and date, and a fix.\n\nTo use it, select the screens, then type /uxg-platform. Name the platform if the file does not show it.\n\nLimits: behavior such as text scaling, gestures and screen reader output is not tested. Contrast is not measured. With web search off, numbers come from a table for Apple platforms, Android, Android XR and Meta Horizon OS only, checked on 2026-11-20, and no convention is rated.\n\nPart of UX Grandmaster for Figma. Open source under the MIT license.",
+    "category": "Critique",
+    "examplePrompts": [
+      "/uxg-platform check these two screens against the iOS guidelines",
+      "/uxg-platform this design ships on iOS and Android from one codebase. What must differ on each?",
+      "/uxg-platform is this icon button big enough for Android?"
+    ],
+    "thumbnailIdea": "On the left a phone screen, unchanged, with a small icon button and a back arrow at the top right. On the right the report frame \"UX Platform - Orders\" with one row labeled Medium for the small button and one labeled To confirm for the back arrow, and under the title a line that starts \"No guideline page was read: web access is off.\""
+  },
+  "uxg-system-check": {
+    "title": "Check a design against its design system",
+    "tagline": "Counts of what is on and off your design system, ranked findings and proposals",
+    "description": "Checks the frames you select against the design system of the file: its library components, variables, styles and written rules. You get a report frame next to your screens with counts by property (for example how many fills are bound to variables), the numbers of library instances, detached instances and hand-built look-alikes, ranked findings with the layer, the value, the rule and a fix, and a proposal for each thing the library lacks.\n\nTo use it, select one or more frames, then type /uxg-system-check. Afterwards you can ask it to bind the raw values that are equal to a token, on a duplicate of the frame.\n\nLimits: it reads the Figma file, not the code. It compares raw values only with the tokens it can read. It does not look inside library instances or test other modes or contrast, and it gives no score.\n\nPart of UX Grandmaster for Figma. Open source under the MIT license.",
+    "category": "Design systems",
+    "examplePrompts": [
+      "/uxg-system-check the three checkout frames I selected",
+      "/uxg-system-check this screen, chat only: which fills and text layers are not on the system?",
+      "/uxg-system-check these frames, then bind the raw values that are equal to a token on a duplicate"
+    ],
+    "thumbnailIdea": "On the left a checkout screen, unchanged. On the right the report frame \"UX System check - Checkout\" with its first line \"No score is given\", a small table with rows such as \"Fill color: 11 of 15 on system\" and \"Detached instances: 1\", and one \"Proposed addition\" block. Neutral colors, no logo."
+  },
+  "uxg-system-audit": {
+    "title": "Audit a design system library",
+    "tagline": "Counts and ranked findings for your library's variables, modes and components",
+    "description": "Audits a library file itself: its variable collections, styles and components. You get one report frame: an inventory with duplicate names and values, a check of the variable layers (do semantic variables point to primitives, are they named by role, are the modes in place), the contrast of the color pairs your components use together in every mode, and the states each control has and lacks. Each finding names the variable or component, a severity and a fix.\n\nTo use it, open the library file and type /uxg-system-audit: it counts what is there and asks how much to read. To audit one part, name one collection or select one component set.\n\nLimits: no score, no changes unless you name them, no view of your code or the files that use the library. Components get a close look 8 sets at a time. It works in Figma Design only.\n\nPart of UX Grandmaster for Figma. Open source under the MIT license.",
+    "category": "Design systems",
+    "examplePrompts": [
+      "/uxg-system-audit how healthy is this library before we publish it?",
+      "/uxg-system-audit only the Color collection: do all semantic variables point to a primitive, and does every pair hold in Dark?",
+      "/uxg-system-audit check Button and Input for missing states and empty descriptions, chat only"
+    ],
+    "thumbnailIdea": "On the left a grid of button variants from a library page, unchanged. On the right the report frame \"UX System audit\" with the library's name, three count lines and a table of color pairs with a Light and a Dark column, where one Dark ratio is marked as a miss."
+  },
+  "uxg-ready": {
+    "title": "Check if a design is ready for handoff",
+    "tagline": "Ready, not ready or cannot say yet, with each blocker and a fix for it",
+    "description": "Answers whether a screen or a flow is ready for developers. It looks at every frame you selected, up to 8 at a time, then runs six checks: can the main job be done, are the states designed, is the copy real and are fields labeled, is the design system used, does text contrast reach what WCAG 2.2 AA needs, and are targets large enough.\n\nYou get one answer first: ready, not ready or cannot say yet. A report frame next to your screens lists each blocker with its layer, the measured value, the rule behind it and a fix, and says what was not tested. To use it, select a screen or a flow, then type /uxg-ready. Nothing in your design is changed.\n\nLimits: this is a readiness check, not a full critique or a full accessibility audit. It cannot test keyboard use, screen readers or zoom. It never says that a design meets WCAG.\n\nPart of UX Grandmaster for Figma. Open source under the MIT license.",
+    "category": "Critique",
+    "categoryIfOffered": "Handoff",
+    "examplePrompts": [
+      "/uxg-ready can I hand this to dev tomorrow?",
+      "/uxg-ready check this checkout flow before handoff, chat only",
+      "/uxg-ready I fixed the blockers from the last report, check them again"
+    ],
+    "thumbnailIdea": "A phone screen on the left, unchanged. To its right the report frame \"UX Ready - Send money\" that starts with \"Not ready\", then seven short rows under Checks and two rows under Blockers with the labels Critical and High. Neutral colors, plain type, no decoration."
+  },
+  "uxg-handoff": {
+    "title": "Write a handoff spec for developers",
+    "tagline": "A 12-part developer spec and acceptance criteria, read from your frames",
+    "description": "Writes a developer spec for the selected screen, in a frame next to your screens. First it reads a UX Ready report or runs a short readiness pass. On a blocker it reports and stops: say \"write it anyway\" for a draft.\n\nThe spec has 12 parts: purpose, screenshots, layout, components, tokens, states, interactions, responsive rules, edge cases, accessibility, copy and analytics. Then come Given, When, Then acceptance criteria and open questions. What the file does not say is marked \"To confirm\".\n\nTo use it, select the frames of one screen, then type /uxg-handoff. On request you get Markdown for a ticket, or annotations on the layers.\n\nLimits: it does not change your design, draw redlines or write code, and measures no contrast or target sizes. Without a UX Ready report that says Ready, readiness is marked not verified.\n\nPart of UX Grandmaster for Figma. Open source under the MIT license.",
+    "category": "Workflows",
+    "categoryIfOffered": "Handoff",
+    "examplePrompts": [
+      "/uxg-handoff write the spec for the selected Add recipient frames",
+      "/uxg-handoff chat only, as Markdown that I can paste into a ticket",
+      "/uxg-handoff and add annotations for control names and focus order"
+    ],
+    "thumbnailIdea": "Four phone frames of one screen (Default, Loading, Error, Success) on the left, unchanged. To their right a tall white spec frame titled \"UX Handoff - Send money\" with a status line, twelve numbered parts from Purpose to Analytics, and a few lines that start with a bold \"To confirm\". Plain light background, no slogan."
+  },
+  "uxg-metrics": {
+    "title": "Plan how to measure a design",
+    "tagline": "A measurement plan next to your flow, and a readout when the counts come back",
+    "description": "Plans how to find out whether a design change works, and reads the numbers when they come back. You get a report frame next to the flow: the hypothesis, one primary metric with guardrails, each defined exactly, proposed tracking events, a method, a sample size and duration, rules for the test and a decision rule. Later, give it the counts per group: it checks the split, reports rates, lists caveats and says what the data does not show.\n\nTo use it, select the frames of a flow, then type /uxg-metrics, say what changed and give your current rate and daily traffic.\n\nLimits: it sees the design, not your product or analytics, so events are proposals and it never supplies a baseline or a result. Intervals and test results need a calculation that ran: without one you get counts, plain rates and no verdict.\n\nPart of UX Grandmaster for Figma. Open source under the MIT license.",
+    "category": "Research and strategy",
+    "examplePrompts": [
+      "/uxg-metrics we want to know if the new fee display helps. Today 59% finish the transfer and about 2,000 people start it per day",
+      "/uxg-metrics which events should we track on this checkout flow, and what is the primary metric?",
+      "/uxg-metrics control 4,812 users and 1,530 conversions, variant 4,795 and 1,583"
+    ],
+    "thumbnailIdea": "Three phone frames of a checkout flow in a row, unchanged. To the right the report frame \"UX Measurement plan - Checkout\" with a metrics table, an events table labeled \"Proposed\" and a sample size row that says how the number was produced. Plain light background, no logos."
+  },
+  "uxg-feedback": {
+    "title": "Sort design feedback and plan replies",
+    "tagline": "Each comment sorted by type of claim, with a response and a draft reply",
+    "description": "Reads the open comments on the frames you select and any feedback you paste, and sorts each point by type of claim: evidence, standard or system rule, expert judgment, taste or constraint. For each concern you get the problem behind the comment, what the file shows about it, a recommended response (agree, push back, test or ask first) and the decision still open. When two people want opposite things, it recommends one side on the goal and the evidence, not on rank.\n\nYou get a report frame next to your design, with a draft reply for each thread. To use it, select a frame with comments or paste the feedback, then type /uxg-feedback.\n\nLimits: replies are drafts. Unless you ask, nothing is posted or resolved and the design is not changed. It recommends and does not decide, and it tests no standards such as contrast.\n\nPart of UX Grandmaster for Figma. Open source under the MIT license.",
+    "category": "Workflows",
+    "examplePrompts": [
+      "/uxg-feedback sort the open comments on this frame and draft my replies",
+      "/uxg-feedback The CEO says the screen does not feel premium, sales wants the offer at the top, and support says guests miss the cancellation date. The review is tomorrow.",
+      "/uxg-feedback chat only: how should I answer the comment that asks for an orange button?"
+    ],
+    "thumbnailIdea": "On the left a phone screen with four comment pins that the team left. On the right the report frame \"UX Feedback - Booking\" with one row per concern, each with its type (Evidence, Standard or system rule, Expert judgment, Taste, Constraint) and a response word (Agree, Push back, Test, Ask first), and the draft replies under the table."
+  },
+  "uxg-present": {
+    "title": "Plan a design presentation",
+    "tagline": "The ask, the story on your screens, minutes that add up, a one-pager or a deck",
+    "description": "Plans a design presentation from the screens you select. You get the ask in one sentence, an outline of up to six parts with minutes that add up and time kept for questions, the walk through your screens in flow order, each number labeled with its source, the gaps to fill before the meeting, and the questions to expect.\n\nFor executives it adds a one-pager frame next to your screens. For other audiences it builds a deck on request, with one idea per slide. In Figma Slides the deck is the result. It can also write a review agenda or an update.\n\nTo use it, select the screens, then type /uxg-present and say who is in the room, what you need from them and how long you have.\n\nLimits: it does not judge or change the design or invent numbers, options or user tests. Duplicated screens do not update when the design changes.\n\nPart of UX Grandmaster for Figma. Open source under the MIT license.",
+    "category": "Workflows",
+    "examplePrompts": [
+      "/uxg-present to our CFO, 15 minutes, I need approval to build it",
+      "/uxg-present to the product and engineering leads, 30 minutes, I need a decision between the two directions. Make a deck.",
+      "/uxg-present design crit on Friday, 45 minutes, feedback on the flow only"
+    ],
+    "thumbnailIdea": "A one-pager frame of 1920 by 1080 with the ask as its largest text, five short blocks on the left and one duplicated screen on the right. Next to it a row of five phone screens in flow order, and a line from the chat outline that shows the minutes of the talk and the questions adding up to the 15 of the slot."
+  },
+  "uxg-case-study": {
+    "title": "Review a portfolio case study",
+    "tagline": "The gaps in your case study and a walk-through order of under ten minutes",
+    "description": "Checks one portfolio case study against the seven parts a reviewer looks for: the problem and context, your role and the team, the evidence, the options considered, the decisions and why, the result, and what you would do differently. You get each part marked shown, partly, in notes only or missing, the slides that show screens with no decision, the claims with no source, the visible client or personal data to clear, up to three things to fix first, and an order for a walk-through of under ten minutes.\n\nTo use it, select the slides or frames of one case study, then type /uxg-case-study. The result is a report frame in Figma Design and a chat reply in Figma Slides. On request it adds placeholder slides.\n\nLimits: it does not write your story, cannot confirm your role or numbers, and cannot tell what you may publish.\n\nPart of UX Grandmaster for Figma. Open source under the MIT license.",
+    "category": "Critique",
+    "examplePrompts": [
+      "/uxg-case-study what is missing in the selected slides before I send this?",
+      "/uxg-case-study I present this project in an interview on Friday. What is missing, and in what order do I walk it through?",
+      "/uxg-case-study add placeholders for the missing parts"
+    ],
+    "thumbnailIdea": "A row of case study slides on the left, most of them showing app screens. On the right the report frame \"UX Case study\" with the project's name, the seven parts with the statuses Shown, Partly and Missing, and under them a walk-through table whose minutes add up to less than ten."
+  }
+}
